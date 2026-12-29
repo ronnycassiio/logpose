@@ -2,15 +2,15 @@
 set -eu
 umask 077
 
-install -d -m 0700 /opt/logpose /opt/logpose/backups
+install -d -m 0700 /etc/easypanel/projects/logpose/app/private /opt/logpose/backups
 
-if [ ! -e /opt/logpose/postgres.env ] && [ ! -e /opt/logpose/app.env ]; then
+if [ ! -e /etc/easypanel/projects/logpose/app/private/postgres.env ] && [ ! -e /etc/easypanel/projects/logpose/app/private/app.env ]; then
     python3 - <<'PY'
 import base64
 import secrets
 from pathlib import Path
 
-directory = Path("/opt/logpose")
+directory = Path("/etc/easypanel/projects/logpose/app/private")
 password = secrets.token_urlsafe(36)
 with (directory / "postgres.env").open("x") as config:
     config.write(f"POSTGRES_USER=logpose\nPOSTGRES_DB=logpose\nPOSTGRES_PASSWORD={password}\n")
@@ -22,4 +22,4 @@ with (directory / "app.env").open("x") as config:
     config.write("META_GRAPH_API_VERSION=v25.0\n")
 PY
 fi
-[ -s /opt/logpose/postgres.env ] && [ -s /opt/logpose/app.env ]
+[ -s /etc/easypanel/projects/logpose/app/private/postgres.env ] && [ -s /etc/easypanel/projects/logpose/app/private/app.env ]

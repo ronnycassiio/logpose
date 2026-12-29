@@ -5,7 +5,7 @@ Crie um projeto dedicado, adicione um serviço Compose e selecione o arquivo
 
 Em um terminal Linux autenticado da VPS, execute
 `sudo sh deploy/easypanel/provision.sh` uma vez para gerar os segredos em
-`/opt/logpose`. O script preserva os segredos de uma instalação existente.
+`/etc/easypanel/projects/logpose/app/private`. O script preserva os segredos de uma instalação existente.
 Os arquivos são lidos como variáveis de ambiente pelo Docker Compose.
 
 O domínio HTTPS aponta para o serviço `app` na porta interna `8000`.
@@ -15,7 +15,7 @@ privado; sem ela as credenciais salvas não podem ser recuperadas. Não
 publique a porta 5432.
 
 No primeiro acesso, crie o proprietário usando o `LOGPOSE_SETUP_TOKEN` do
-arquivo privado `/opt/logpose/app.env`. O cadastro inicial só funciona enquanto
+arquivo privado `/etc/easypanel/projects/logpose/app/private/app.env`. O cadastro inicial só funciona enquanto
 o banco não contém um proprietário ou outro usuário configurado.
 
 Cada webhook usa um endereço HTTPS que contém seu token de entrega. Compartilhe

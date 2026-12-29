@@ -4,7 +4,7 @@ services:
       context: .
     image: logpose-local:secure
     env_file:
-      - /opt/logpose/app.env
+      - /etc/easypanel/projects/logpose/app/private/app.env
     depends_on:
       db:
         condition: service_healthy
@@ -31,7 +31,7 @@ services:
   db:
     image: postgres:17-alpine
     env_file:
-      - /opt/logpose/postgres.env
+      - /etc/easypanel/projects/logpose/app/private/postgres.env
     volumes:
       - pgdata:/var/lib/postgresql/data
     restart: unless-stopped
