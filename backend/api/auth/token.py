@@ -1,6 +1,6 @@
 import os
 from datetime import datetime, timedelta, timezone
-from jose import jwt
+import jwt
 
 SECRET_KEY = os.environ["SECRET_KEY"]
 if len(SECRET_KEY) < 32 or SECRET_KEY == "convergeai-secret-key-change-in-production":
@@ -18,7 +18,7 @@ def create_access_token(data: dict) -> str:
 
 def verify_token(token: str) -> dict | None:
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require": ["exp", "sub"]})
         return payload
-    except Exception:
+    except jwt.InvalidTokenError:
         return None
