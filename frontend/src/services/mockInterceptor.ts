@@ -394,7 +394,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path.startsWith("/stripe")) {
     if (path.includes("accounts")) {
-      return [{ id: 1, name: "Stripe Principal", api_key: "sk_test_***", created_at: "2026-01-10T10:00:00" }];
+      return [{ id: 1, name: "Stripe Principal", key_suffix: "demo", created_at: "2026-01-10T10:00:00" }];
     }
   }
 
@@ -407,8 +407,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path === "/facebook/accounts") {
     return [
-      { id: 1, label: "Log Pose - Oficial", account_id: "act_123456789", access_token: "mock_token_1", created_at: "2026-01-01T00:00:00" },
-      { id: 2, label: "Log Pose - Secundária", account_id: "act_987654321", access_token: "mock_token_2", created_at: "2026-02-01T00:00:00" },
+      { id: 1, label: "Log Pose - Oficial", account_id: "act_123456789", created_at: "2026-01-01T00:00:00" },
+      { id: 2, label: "Log Pose - Secundária", account_id: "act_987654321", created_at: "2026-02-01T00:00:00" },
     ];
   }
 
@@ -510,7 +510,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path === "/gemini/accounts") {
     return [
-      { id: 1, name: "Log Pose AI", api_key: "AIza***mock***", model: "gemini-2.0-flash", created_at: "2026-01-10T00:00:00" },
+      { id: 1, name: "Log Pose AI", key_suffix: "demo", model: "gemini-2.0-flash", created_at: "2026-01-10T00:00:00" },
     ];
   }
 

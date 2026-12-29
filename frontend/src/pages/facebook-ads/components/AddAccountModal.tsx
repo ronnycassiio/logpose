@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
 } from "@/components/ui/dialog";
@@ -16,28 +16,22 @@ export interface AddAccountModalProps {
   onAdd: (label: string, accountId: string, accessToken: string, businessId?: string) => void;
   onBulkAdd?: (items: { label: string; account_id: string }[], accessToken: string, businessId?: string) => void;
   isLoading?: boolean;
-  prefillToken?: string;
+  sourceAccountId?: number;
 }
 
 export function AddAccountModal({
-  open, onOpenChange, onAdd, onBulkAdd, isLoading, prefillToken,
+  open, onOpenChange, onAdd, onBulkAdd, isLoading, sourceAccountId,
 }: AddAccountModalProps) {
   const [businessId, setBusinessId] = useState("");
   const [accountItems, setAccountItems] = useState<AccountItem[]>([]);
   const [accessToken, setAccessToken] = useState("");
   const [autoMode, setAutoMode] = useState(false);
 
-  const isDuplicate = !!prefillToken;
-
-  useEffect(() => {
-    if (open && prefillToken) {
-      setAccessToken(prefillToken);
-    }
-  }, [open, prefillToken]);
+  const isDuplicate = sourceAccountId !== undefined;
 
   const handleSubmit = useCallback((e: React.FormEvent) => {
     e.preventDefault();
-    if (!accessToken.trim()) return;
+    if (!isDuplicate && !accessToken.trim()) return;
     if (accountItems.length === 0) return;
 
     const bmId = businessId.trim() || undefined;
@@ -54,7 +48,7 @@ export function AddAccountModal({
     }
 
     resetFields();
-  }, [accessToken, accountItems, businessId, onAdd, onBulkAdd]);
+  }, [accessToken, accountItems, businessId, onAdd, onBulkAdd, isDuplicate]);
 
   const resetFields = () => {
     setBusinessId("");
@@ -89,7 +83,7 @@ export function AddAccountModal({
     setAccountItems([...keptItems, ...newItems]);
   };
 
-  const canSubmit = accessToken.trim() && accountItems.length > 0;
+  const canSubmit = (isDuplicate || accessToken.trim()) && accountItems.length > 0;
   const manualIds = accountItems.map((i) => i.account_id);
 
   return (
@@ -116,12 +110,13 @@ export function AddAccountModal({
                 value={accessToken}
                 onChange={(e) => setAccessToken(e.target.value)}
                 disabled={isLoading || isDuplicate}
-                required
+                required={!isDuplicate}
                 autoComplete="off"
               />
             </div>
             <AutoImportToggle
               accessToken={accessToken}
+              sourceAccountId={sourceAccountId}
               onAccountsDiscovered={handleAccountsDiscovered}
               onBusinessIdDiscovered={(id) => setBusinessId(id)}
               onAutoModeChange={setAutoMode}

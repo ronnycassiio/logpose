@@ -68,7 +68,7 @@ export function VturbTable({ accounts, isLoading, onDelete }: VturbTableProps) {
                     <div className="flex items-center gap-1.5 text-muted-foreground">
                       <RiEyeOffLine className="size-3.5" />
                       <code className="font-mono bg-muted/50 px-1.5 py-0.5 rounded text-xs">
-                        ••••••{account.api_key.slice(-6)}
+                        ••••••{account.key_suffix}
                       </code>
                     </div>
                   </TableCell>

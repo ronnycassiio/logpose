@@ -17,8 +17,8 @@ export function useFacebookAccounts() {
     queryFn: fetchFacebookAccounts,
   });
 
-  const addAccount = async (label: string, accountId: string, accessToken: string, businessId?: string) => {
-    const newAccount = await createFacebookAccount(label, accountId, accessToken, businessId);
+  const addAccount = async (label: string, accountId: string, accessToken: string, businessId?: string, sourceAccountId?: number) => {
+    const newAccount = await createFacebookAccount(label, accountId, accessToken, businessId, sourceAccountId);
     invalidateCacheByPrefix("facebook-accounts");
     await reload();
     return newAccount;
@@ -28,8 +28,9 @@ export function useFacebookAccounts() {
     items: { label: string; account_id: string }[],
     accessToken: string,
     businessId?: string,
+    sourceAccountId?: number,
   ) => {
-    const created = await bulkCreateFacebookAccounts(items, accessToken, businessId);
+    const created = await bulkCreateFacebookAccounts(items, accessToken, businessId, sourceAccountId);
     invalidateCacheByPrefix("facebook-accounts");
     await reload();
     return created;
@@ -50,8 +51,9 @@ export function useFacebookAccounts() {
   const syncAccounts = async (
     accessToken: string,
     businessId: string,
+    sourceAccountId?: number,
   ): Promise<SyncResult> => {
-    const result = await syncFacebookAccounts(accessToken, businessId);
+    const result = await syncFacebookAccounts(accessToken, businessId, sourceAccountId);
     invalidateCacheByPrefix("facebook-accounts");
     await reload();
     return result;

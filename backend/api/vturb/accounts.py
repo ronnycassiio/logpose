@@ -5,7 +5,8 @@ from datetime import datetime
 
 from database.core.connection import get_db
 from database.models.vturb_account import VturbAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 
 router = APIRouter(prefix="/vturb", tags=["vturb"])
 
@@ -18,7 +19,7 @@ class VturbAccountCreate(BaseModel):
 class VturbAccountResponse(BaseModel):
     id: int
     name: str
-    api_key: str
+    key_suffix: str
     created_at: datetime | None = None
 
     class Config:
@@ -28,7 +29,7 @@ class VturbAccountResponse(BaseModel):
 @router.get("/accounts", response_model=list[VturbAccountResponse])
 def list_accounts(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     return db.query(VturbAccount).order_by(VturbAccount.id.desc()).all()
 
@@ -37,7 +38,7 @@ def list_accounts(
 def create_account(
     payload: VturbAccountCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = VturbAccount(
         name=payload.name,
@@ -53,7 +54,7 @@ def create_account(
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = db.query(VturbAccount).filter(VturbAccount.id == account_id).first()
     if not account:

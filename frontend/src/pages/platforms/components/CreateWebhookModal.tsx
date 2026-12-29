@@ -89,7 +89,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
                 URL gerada
               </p>
               <code className="text-xs font-mono">
-                /api/webhook/{platform}/{"<uuid>"}
+                /api/webhook/{platform}/{"<id>/<token>"}
               </code>
             </div>
           )}

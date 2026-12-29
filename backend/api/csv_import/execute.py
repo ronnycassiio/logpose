@@ -4,7 +4,8 @@ from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from database.core.connection import get_db
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from api.csv_import.preview import _parse_files
 from integrations.csv_import.schemas import ProductConfig, ImportResultResponse
 from integrations.csv_import.processor import process_import
@@ -23,7 +24,7 @@ async def execute_import(
     file_vendas: UploadFile = File(None),
     file_origem: UploadFile = File(None),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Executa a importação dos dados.

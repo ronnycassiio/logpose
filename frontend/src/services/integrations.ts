@@ -5,7 +5,7 @@ import { apiRequest } from "./api";
 export interface VturbAccountAPI {
   id: number;
   name: string;
-  api_key: string;
+  key_suffix: string;
   created_at: string | null;
 }
 
@@ -30,7 +30,6 @@ export interface FacebookAccountAPI {
   id: number;
   label: string;
   account_id: string;
-  access_token: string;
   business_id: string | null;
   token_valid: boolean;
   created_at: string | null;
@@ -44,11 +43,12 @@ export async function createFacebookAccount(
   label: string,
   accountId: string,
   accessToken: string,
-  businessId?: string
+  businessId?: string,
+  sourceAccountId?: number,
 ): Promise<FacebookAccountAPI> {
   return apiRequest<FacebookAccountAPI>("/facebook/accounts", {
     method: "POST",
-    body: { label, account_id: accountId, access_token: accessToken, business_id: businessId || null },
+    body: { label, account_id: accountId, access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId || null },
   });
 }
 
@@ -69,11 +69,12 @@ export async function updateFacebookAccountToken(
 export async function bulkCreateFacebookAccounts(
   accounts: { label: string; account_id: string }[],
   accessToken: string,
-  businessId?: string
+  businessId?: string,
+  sourceAccountId?: number,
 ): Promise<FacebookAccountAPI[]> {
   return apiRequest<FacebookAccountAPI[]>("/facebook/accounts/bulk", {
     method: "POST",
-    body: { accounts, access_token: accessToken, business_id: businessId || null },
+    body: { accounts, access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId || null },
   });
 }
 
@@ -89,11 +90,12 @@ export interface DiscoverResponse {
 
 export async function discoverFacebookAccounts(
   accessToken: string,
-  businessId: string
+  businessId: string,
+  sourceAccountId?: number,
 ): Promise<DiscoverResponse> {
   return apiRequest<DiscoverResponse>("/facebook/accounts/discover", {
     method: "POST",
-    body: { access_token: accessToken, business_id: businessId },
+    body: { access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId },
   });
 }
 
@@ -105,11 +107,12 @@ export interface SyncResult {
 
 export async function syncFacebookAccounts(
   accessToken: string,
-  businessId: string
+  businessId: string,
+  sourceAccountId?: number,
 ): Promise<SyncResult> {
   return apiRequest<SyncResult>("/facebook/accounts/sync", {
     method: "POST",
-    body: { access_token: accessToken, business_id: businessId },
+    body: { access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId },
   });
 }
 
@@ -118,6 +121,7 @@ export async function syncFacebookAccounts(
 export interface WebhookEndpointAPI {
   id: number;
   slug: string;
+  delivery_token: string | null;
   platform: string;
   name: string;
   created_at: string | null;
@@ -137,6 +141,10 @@ export async function createWebhook(
   });
 }
 
+export async function rotateWebhook(id: number): Promise<WebhookEndpointAPI> {
+  return apiRequest(`/platforms/webhooks/${id}/rotate`, { method: "POST" });
+}
+
 export async function deleteWebhook(id: number): Promise<void> {
   await apiRequest(`/platforms/webhooks/${id}`, { method: "DELETE" });
 }
@@ -146,7 +154,7 @@ export async function deleteWebhook(id: number): Promise<void> {
 export interface GeminiAccountAPI {
   id: number;
   name: string;
-  api_key: string;
+  key_suffix: string;
   model: string;
   created_at: string | null;
 }
@@ -184,7 +192,7 @@ export async function deleteGeminiAccount(id: number): Promise<void> {
 }
 
 export async function fetchGeminiModels(apiKey: string): Promise<GeminiModelAPI[]> {
-  return apiRequest<GeminiModelAPI[]>(`/gemini/models?api_key=${encodeURIComponent(apiKey)}`);
+  return apiRequest<GeminiModelAPI[]>("/gemini/models", { method: "POST", body: { api_key: apiKey } });
 }
 
 export async function geminiChatStatus(): Promise<{ configured: boolean; count: number }> {

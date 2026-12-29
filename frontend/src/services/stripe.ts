@@ -5,7 +5,7 @@ import { apiRequest } from "./api";
 export interface StripeAccountAPI {
   id: number;
   name: string;
-  api_key: string;
+  key_suffix: string;
   created_at: string | null;
 }
 

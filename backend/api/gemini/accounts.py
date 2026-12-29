@@ -5,7 +5,8 @@ from datetime import datetime
 
 from database.core.connection import get_db
 from database.models.gemini_account import GeminiAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 
 router = APIRouter(prefix="/gemini", tags=["gemini"])
 
@@ -23,7 +24,7 @@ class GeminiAccountUpdate(BaseModel):
 class GeminiAccountResponse(BaseModel):
     id: int
     name: str
-    api_key: str
+    key_suffix: str
     model: str
     created_at: datetime | None = None
 
@@ -34,7 +35,7 @@ class GeminiAccountResponse(BaseModel):
 @router.get("/accounts", response_model=list[GeminiAccountResponse])
 def list_accounts(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     return db.query(GeminiAccount).order_by(GeminiAccount.id.desc()).all()
 
@@ -43,7 +44,7 @@ def list_accounts(
 def create_account(
     payload: GeminiAccountCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = GeminiAccount(
         name=payload.name,
@@ -61,7 +62,7 @@ def update_account_model(
     account_id: int,
     payload: GeminiAccountUpdate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = db.query(GeminiAccount).filter(GeminiAccount.id == account_id).first()
     if not account:
@@ -76,7 +77,7 @@ def update_account_model(
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = db.query(GeminiAccount).filter(GeminiAccount.id == account_id).first()
     if not account:

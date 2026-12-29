@@ -11,7 +11,8 @@ import asyncio
 from database.core.connection import get_db
 from database.models.gemini_account import GeminiAccount
 from database.models.company import CompanySettings
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from api.campaigns.actions import fetch_learning_data
 from ai.service import run_agent
 
@@ -33,7 +34,7 @@ class ChatResponse(BaseModel):
 async def chat_with_ai(
     payload: ChatRequest,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """Envia mensagem para a AI e retorna resposta."""
     # Buscar conta Gemini (específica ou primeira)
@@ -75,7 +76,7 @@ async def chat_with_ai(
 @router.get("/status")
 def gemini_status(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """Verifica se há pelo menos uma conta Gemini configurada."""
     count = db.query(GeminiAccount).count()

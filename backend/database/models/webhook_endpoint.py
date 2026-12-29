@@ -5,6 +5,7 @@ from sqlalchemy import (
 from database.core.connection import Base
 from database.core.timezone import CREATED_AT_DEFAULT
 import enum
+from database.core.secrets import EncryptedCredential
 
 
 class WebhookPlatform(str, enum.Enum):
@@ -23,6 +24,7 @@ class WebhookEndpoint(Base):
 
     id = Column(Integer, primary_key=True, autoincrement=True)
     slug = Column(String(50), unique=True, nullable=False)
+    delivery_token = Column(EncryptedCredential(), nullable=True)
     platform = Column(Enum(WebhookPlatform), nullable=False)
     name = Column(String(255), nullable=False)
     created_at = Column(DateTime, server_default=CREATED_AT_DEFAULT)

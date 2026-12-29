@@ -10,7 +10,9 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from api.facebook.accounts import FacebookCredential
+from database.models.admin import UserRole
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
 
@@ -22,8 +24,7 @@ GRAPH_API_VERSION = os.getenv("META_GRAPH_API_VERSION", "v25.0")
 GRAPH_API_BASE = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
 
 
-class DiscoverRequest(BaseModel):
-    access_token: str
+class DiscoverRequest(FacebookCredential):
     business_id: str
 
 
@@ -46,13 +47,14 @@ class SyncResult(BaseModel):
 @router.post("/accounts/discover", response_model=DiscoverResponse)
 async def discover_accounts(
     payload: DiscoverRequest,
-    _=Depends(get_current_user),
+    db: Session = Depends(get_db),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Lista todas as contas de anúncio de um Business Manager.
     Faz paginação automática para BMs com muitas contas.
     """
-    accounts = await _fetch_bm_accounts(payload.access_token, payload.business_id)
+    accounts = await _fetch_bm_accounts(payload.resolve_token(db), payload.business_id)
     return DiscoverResponse(accounts=accounts, total=len(accounts))
 
 
@@ -60,13 +62,14 @@ async def discover_accounts(
 async def sync_accounts(
     payload: DiscoverRequest,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Sincroniza contas do BM: busca todas e faz upsert no DB.
     Reutiliza a mesma lógica de fetch do discover.
     """
-    discovered = await _fetch_bm_accounts(payload.access_token, payload.business_id)
+    access_token = payload.resolve_token(db)
+    discovered = await _fetch_bm_accounts(access_token, payload.business_id)
 
     if not discovered:
         raise HTTPException(status_code=400, detail="Nenhuma conta encontrada neste Business Manager")
@@ -88,7 +91,7 @@ async def sync_accounts(
         db.add(FacebookAccount(
             label=item.name,
             account_id=item.account_id,
-            access_token=payload.access_token,
+            access_token=access_token,
             business_id=payload.business_id,
         ))
         added += 1
@@ -101,16 +104,17 @@ async def _fetch_bm_accounts(
     access_token: str, business_id: str,
 ) -> list[DiscoveredAccount]:
     """Busca todas as contas de anúncio do BM (owned + shared) com paginação."""
+    if not business_id.isascii() or not business_id.isdecimal():
+        raise HTTPException(status_code=400, detail="Business Manager ID inválido")
     edges = ["owned_ad_accounts", "client_ad_accounts"]
     seen_ids: set[str] = set()
     accounts: list[DiscoveredAccount] = []
 
     try:
-        async with httpx.AsyncClient(timeout=30.0) as client:
+        async with httpx.AsyncClient(timeout=30.0, headers={"Authorization": f"Bearer {access_token}"}) as client:
             for edge in edges:
                 url = f"{GRAPH_API_BASE}/{business_id}/{edge}"
                 params = {
-                    "access_token": access_token,
                     "fields": "account_id,name",
                     "limit": 100,
                 }
@@ -132,7 +136,11 @@ async def _fetch_bm_accounts(
                         accounts.append(acc)
 
                 while "paging" in data and "next" in data["paging"]:
-                    response = await client.get(data["paging"]["next"])
+                    after = data["paging"].get("cursors", {}).get("after")
+                    if not after or after == params.get("after"):
+                        break
+                    params["after"] = after
+                    response = await client.get(url, params=params)
                     if response.status_code != 200:
                         break
                     data = response.json()
@@ -141,8 +149,8 @@ async def _fetch_bm_accounts(
                             seen_ids.add(acc.account_id)
                             accounts.append(acc)
 
-    except httpx.RequestError as e:
-        logger.error(f"Erro ao conectar com a Meta API: {e}")
+    except httpx.RequestError:
+        logger.error("Erro ao conectar com a Meta API")
         raise HTTPException(status_code=502, detail="Não foi possível conectar com a API da Meta")
 
     return accounts

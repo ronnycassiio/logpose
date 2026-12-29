@@ -17,28 +17,28 @@ export default function FacebookAdsPage() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
-  const [syncTarget, setSyncTarget] = useState<{ token: string; businessId: string }>({ token: "", businessId: "" });
+  const [syncTarget, setSyncTarget] = useState<FacebookAccountAPI | null>(null);
+  const [duplicateSource, setDuplicateSource] = useState<number>();
   const [deleteTargets, setDeleteTargets] = useState<FacebookAccountAPI[]>([]);
   const [updateTokenTargets, setUpdateTokenTargets] = useState<FacebookAccountAPI[]>([]);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
   const [isUpdatingToken, setIsUpdatingToken] = useState(false);
-  const [prefillToken, setPrefillToken] = useState<string | undefined>();
 
   const openAddModal = () => {
-    setPrefillToken(undefined);
+    setDuplicateSource(undefined);
     setModalOpen(true);
   };
 
   const openDuplicateModal = (account: FacebookAccountAPI) => {
-    setPrefillToken(account.access_token);
+    setDuplicateSource(account.id);
     setModalOpen(true);
   };
 
   const handleAdd = async (label: string, accountId: string, accessToken: string, businessId?: string) => {
     try {
       setIsAdding(true);
-      await addAccount(label, accountId, accessToken, businessId);
+      await addAccount(label, accountId, accessToken, businessId, duplicateSource);
       setModalOpen(false);
     } catch {
       toast.error("Erro ao adicionar conta Facebook");
@@ -54,7 +54,7 @@ export default function FacebookAdsPage() {
   ) => {
     try {
       setIsAdding(true);
-      await bulkAddAccounts(items, accessToken, businessId);
+      await bulkAddAccounts(items, accessToken, businessId, duplicateSource);
       setModalOpen(false);
     } catch {
       toast.error("Erro ao adicionar contas Facebook");
@@ -83,8 +83,8 @@ export default function FacebookAdsPage() {
     }
   };
 
-  const handleSyncGroup = (token: string, businessId: string | null) => {
-    setSyncTarget({ token, businessId: businessId ?? "" });
+  const handleSyncGroup = (account: FacebookAccountAPI) => {
+    setSyncTarget(account);
     setSyncOpen(true);
   };
 
@@ -128,15 +128,15 @@ export default function FacebookAdsPage() {
         onOpenChange={setModalOpen}
         onAdd={handleAdd}
         onBulkAdd={handleBulkAdd}
+        sourceAccountId={duplicateSource}
         isLoading={isAdding}
-        prefillToken={prefillToken}
       />
       <SyncAccountsModal
         open={syncOpen}
         onOpenChange={setSyncOpen}
         onSync={syncAccounts}
-        prefillToken={syncTarget.token}
-        prefillBusinessId={syncTarget.businessId}
+        prefillBusinessId={syncTarget?.business_id ?? undefined}
+        sourceAccountId={syncTarget?.id}
       />
       <UpdateTokenModal
         open={updateTokenTargets.length > 0}

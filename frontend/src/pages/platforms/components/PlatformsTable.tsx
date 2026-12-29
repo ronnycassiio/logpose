@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RiFileCopyLine, RiDeleteBinLine } from "@remixicon/react";
 import { useState } from "react";
+import { rotateWebhook } from "@/services/integrations";
+import { toast } from "sonner";
 import type { WebhookEndpointAPI } from "@/services/integrations";
 import { PlatformLogo } from "@/components/PlatformLogo";
 
@@ -36,12 +38,24 @@ function buildWebhookUrl(endpoint: WebhookEndpointAPI): string {
 
 export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTableProps) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [rotated, setRotated] = useState<Record<number, string>>({});
 
-  const handleCopy = (endpoint: WebhookEndpointAPI) => {
-    const url = `${window.location.origin}${buildWebhookUrl(endpoint)}`;
-    navigator.clipboard.writeText(url);
-    setCopiedId(endpoint.id);
-    setTimeout(() => setCopiedId(null), 2000);
+  const handleCopy = async (endpoint: WebhookEndpointAPI) => {
+    const token = rotated[endpoint.id] ?? endpoint.delivery_token;
+    try {
+      if (!token) {
+        const renewed = await rotateWebhook(endpoint.id);
+        if (!renewed.delivery_token) throw new Error("Credencial indisponível");
+        setRotated((previous) => ({ ...previous, [endpoint.id]: renewed.delivery_token! }));
+        toast.success("Nova URL criada. Atualize o endereço no seu provedor.");
+        return;
+      }
+      await navigator.clipboard.writeText(`${window.location.origin}${buildWebhookUrl(endpoint)}/${token}`);
+      setCopiedId(endpoint.id);
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      toast.error("Não foi possível preparar a URL do webhook.");
+    }
   };
 
   if (isLoading) return <TableSkeleton />;

@@ -45,13 +45,13 @@ export default function SetupPage() {
 
   // Regular setup (owner)
   const handleSetup = async (data: {
-    name: string; email: string; password: string; confirmPassword: string;
+    name: string; email: string; password: string; confirmPassword: string; setupToken: string;
   }) => {
     setError("");
     setLoading(true);
     try {
       await createAdmin({
-        name: data.name, email: data.email,
+        name: data.name, email: data.email, setup_token: data.setupToken,
         password: data.password, confirm_password: data.confirmPassword,
       });
       navigate("/login", { replace: true });

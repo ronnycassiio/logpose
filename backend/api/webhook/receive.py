@@ -1,4 +1,7 @@
+import json
 import logging
+import re
+from hmac import compare_digest
 from fastapi import APIRouter, Request, HTTPException, Depends
 from sqlalchemy.orm import Session
 
@@ -11,6 +14,7 @@ from integrations.webhook.processor import process_webhook_event
 from integrations.webhook.test_emails import is_test_email
 
 logger = logging.getLogger(__name__)
+MAX_WEBHOOK_BYTES = 1024 * 1024
 
 router = APIRouter(prefix="/webhook", tags=["webhook-receiver"])
 
@@ -21,24 +25,24 @@ PARSERS = {
 }
 
 
-@router.post("/{platform}/{slug}")
+@router.post("/{platform}/{slug}/{delivery_token}")
 async def receive_webhook(
     platform: str,
     slug: str,
+    delivery_token: str,
     request: Request,
     db: Session = Depends(get_db),
 ):
-    """
-    Endpoint público que recebe os POSTs das plataformas de pagamento.
-    Não requer autenticação — as plataformas enviam direto.
-    URL: POST /api/webhook/kiwify/{slug} | /api/webhook/payt/{slug} | /api/webhook/api/{slug}
-    """
+    """Receive events authenticated with the endpoint delivery token."""
     # Validar plataforma
     platform_lower = platform.lower()
     try:
         platform_enum = WebhookPlatform(platform_lower)
     except ValueError:
         raise HTTPException(status_code=400, detail=f"Plataforma '{platform}' inválida")
+
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", delivery_token):
+        raise HTTPException(status_code=404, detail="Webhook não encontrado")
 
     # Buscar o endpoint pelo slug + plataforma
     endpoint = (
@@ -50,19 +54,27 @@ async def receive_webhook(
         .first()
     )
 
-    if not endpoint:
+    if not endpoint or not endpoint.delivery_token or not compare_digest(endpoint.delivery_token, delivery_token):
         raise HTTPException(
             status_code=404,
-            detail=f"Webhook endpoint '{slug}' não encontrado para '{platform}'",
+            detail="Webhook não encontrado",
         )
 
     # Ler o body do POST
     try:
-        payload = await request.json()
-    except Exception:
+        body = bytearray()
+        async for chunk in request.stream():
+            if len(body) + len(chunk) > MAX_WEBHOOK_BYTES:
+                raise HTTPException(status_code=413, detail="Webhook muito grande")
+            body.extend(chunk)
+        payload = json.loads(body)
+    except (ValueError, UnicodeError):
         raise HTTPException(status_code=400, detail="Payload JSON inválido")
 
-    logger.info(f"Webhook recebido: {platform}/{slug} | Endpoint: {endpoint.name}")
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Esperado um objeto JSON")
+
+    logger.info("Webhook recebido para endpoint %s (%s)", endpoint.id, platform_enum.value)
 
     # Parsear com o parser correto
     parser = PARSERS.get(platform_enum)
@@ -78,7 +90,7 @@ async def receive_webhook(
 
     # Ignorar emails de teste das plataformas (PayT: yoda@testsuser.com, Kiwify: johndoe@example.com)
     if is_test_email(event.customer_email):
-        logger.info(f"Webhook ignorado: email de teste ({event.customer_email})")
+        logger.info("Webhook de teste ignorado")
         return {"status": "ok", "message": "Webhook de teste ignorado"}
 
     # Injetar o slug do endpoint para identificar a conta de origem

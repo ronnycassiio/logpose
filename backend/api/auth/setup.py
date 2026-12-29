@@ -1,7 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, EmailStr
+import os
+from hmac import compare_digest
+
 import bcrypt
+from sqlalchemy import text
 from database.core.connection import get_db
 from database.models.admin import Admin, UserRole
 
@@ -9,6 +13,7 @@ router = APIRouter()
 
 
 class SetupRequest(BaseModel):
+    setup_token: str
     name: str
     email: EmailStr
     password: str
@@ -47,7 +52,13 @@ def get_invite_info(token: str, db: Session = Depends(get_db)):
 
 @router.post("/setup")
 def create_admin(data: SetupRequest, db: Session = Depends(get_db)):
-    """First-time setup – creates the owner account."""
+    """Create the owner only with the deployment setup secret."""
+    setup_token = os.getenv("LOGPOSE_SETUP_TOKEN", "")
+    if len(setup_token) < 32 or not compare_digest(setup_token.encode(), data.setup_token.encode()):
+        raise HTTPException(status_code=403, detail="Código de configuração inválido")
+
+    # Serialize competing first-time requests on this database.
+    db.execute(text("LOCK TABLE admins IN SHARE ROW EXCLUSIVE MODE"))
     existing = db.query(Admin).filter(Admin.email.isnot(None)).first()
     if existing:
         raise HTTPException(status_code=400, detail="Setup already completed")
@@ -55,8 +66,8 @@ def create_admin(data: SetupRequest, db: Session = Depends(get_db)):
     if data.password != data.confirm_password:
         raise HTTPException(status_code=400, detail="Passwords do not match")
 
-    if len(data.password) < 6:
-        raise HTTPException(status_code=400, detail="Password must be at least 6 characters")
+    if len(data.password) < 12 or len(data.password.encode()) > 72:
+        raise HTTPException(status_code=400, detail="Use ao menos 12 caracteres e no máximo 72 bytes")
 
     salt = bcrypt.gensalt()
     hashed_password = bcrypt.hashpw(data.password.encode("utf-8"), salt).decode("utf-8")

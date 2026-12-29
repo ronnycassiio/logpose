@@ -2,7 +2,9 @@ import os
 from datetime import datetime, timedelta, timezone
 from jose import jwt
 
-SECRET_KEY = os.getenv("SECRET_KEY", "convergeai-secret-key-change-in-production")
+SECRET_KEY = os.environ["SECRET_KEY"]
+if len(SECRET_KEY) < 32 or SECRET_KEY == "convergeai-secret-key-change-in-production":
+    raise RuntimeError("SECRET_KEY must be a unique random secret of at least 32 characters")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 30  # 30 days
 

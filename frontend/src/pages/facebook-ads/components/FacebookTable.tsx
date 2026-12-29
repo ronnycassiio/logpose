@@ -20,7 +20,7 @@ interface FacebookTableProps {
   onDelete: (account: FacebookAccountAPI) => void;
   onDeleteGroup: (group: FacebookAccountAPI[]) => void;
   onDuplicate: (account: FacebookAccountAPI) => void;
-  onSync: (token: string, businessId: string | null) => void;
+  onSync: (account: FacebookAccountAPI) => void;
   onUpdateToken: (group: FacebookAccountAPI[]) => void;
 }
 
@@ -184,6 +184,10 @@ export function FacebookTable({
                             </Tooltip>
                           </TooltipProvider>
                         )}
+                        <Button variant="ghost" size="icon-sm" aria-label="Duplicar com a mesma credencial"
+                          onClick={() => onDuplicate(group[0])}>
+                          <RiFileCopyLine className="size-4" />
+                        </Button>
                         <TooltipProvider delayDuration={200}>
                           <Tooltip>
                             <TooltipTrigger asChild>
@@ -191,24 +195,7 @@ export function FacebookTable({
                                 variant="ghost"
                                 size="icon-sm"
                                 className="text-muted-foreground hover:text-foreground"
-                                onClick={() => onDuplicate(group[0])}
-                              >
-                                <RiFileCopyLine className="size-4" />
-                              </Button>
-                            </TooltipTrigger>
-                            <TooltipContent>
-                              <p>Duplicar (mesmo token)</p>
-                            </TooltipContent>
-                          </Tooltip>
-                        </TooltipProvider>
-                        <TooltipProvider delayDuration={200}>
-                          <Tooltip>
-                            <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon-sm"
-                                className="text-muted-foreground hover:text-foreground"
-                                onClick={() => onSync(group[0].access_token, group[0].business_id)}
+                                onClick={() => onSync(group[0])}
                               >
                                 <RiRefreshLine className="size-4" />
                               </Button>

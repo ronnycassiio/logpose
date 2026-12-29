@@ -6,7 +6,8 @@ from datetime import datetime
 from database.core.connection import get_db
 from database.models.stripe_account import StripeAccount
 from integrations.stripe.client import validate_stripe_key
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 
 router = APIRouter(prefix="/stripe", tags=["stripe"])
 
@@ -19,7 +20,7 @@ class StripeAccountCreate(BaseModel):
 class StripeAccountResponse(BaseModel):
     id: int
     name: str
-    api_key: str
+    key_suffix: str
     created_at: datetime | None = None
 
     class Config:
@@ -29,7 +30,7 @@ class StripeAccountResponse(BaseModel):
 @router.get("/accounts", response_model=list[StripeAccountResponse])
 def list_accounts(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     return db.query(StripeAccount).order_by(StripeAccount.id.desc()).all()
 
@@ -38,7 +39,7 @@ def list_accounts(
 def create_account(
     payload: StripeAccountCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     if not validate_stripe_key(payload.api_key):
         raise HTTPException(
@@ -60,7 +61,7 @@ def create_account(
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = (
         db.query(StripeAccount)

@@ -10,6 +10,7 @@ interface SetupFormProps {
     email: string;
     password: string;
     confirmPassword: string;
+    setupToken: string;
   }) => void;
   error: string;
   loading: boolean;
@@ -20,12 +21,13 @@ export function SetupForm({ onSubmit, error, loading }: SetupFormProps) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [setupToken, setSetupToken] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSubmit({ name, email, password, confirmPassword });
+    onSubmit({ name, email, password, confirmPassword, setupToken });
   };
 
   return (
@@ -71,11 +73,11 @@ export function SetupForm({ onSubmit, error, loading }: SetupFormProps) {
             <Input
               id="setup-password"
               type={showPassword ? "text" : "password"}
-              placeholder="Mínimo 6 caracteres"
+              placeholder="Mínimo 12 caracteres"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={12}
               className="bg-white/10 border-white/15 text-white placeholder:text-white/40 focus:border-primary"
             />
             <button
@@ -104,7 +106,7 @@ export function SetupForm({ onSubmit, error, loading }: SetupFormProps) {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={12}
               className="bg-white/10 border-white/15 text-white placeholder:text-white/40 focus:border-primary"
             />
             <button
@@ -119,6 +121,12 @@ export function SetupForm({ onSubmit, error, loading }: SetupFormProps) {
               )}
             </button>
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="setup-token" className="text-white/80">Código de configuração</Label>
+          <Input id="setup-token" type="password" value={setupToken} required
+            autoComplete="off" onChange={(event) => setSetupToken(event.target.value)} />
         </div>
 
         {error && (

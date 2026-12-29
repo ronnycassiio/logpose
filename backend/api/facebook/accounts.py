@@ -8,7 +8,8 @@ import os
 
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import get_current_user, require_role
+from database.models.admin import UserRole
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/facebook", tags=["facebook"])
@@ -17,10 +18,24 @@ GRAPH_API_VERSION = os.getenv("META_GRAPH_API_VERSION", "v25.0")
 GRAPH_API_BASE = f"https://graph.facebook.com/{GRAPH_API_VERSION}"
 
 
-class FacebookAccountCreate(BaseModel):
+class FacebookCredential(BaseModel):
+    access_token: str | None = None
+    source_account_id: int | None = None
+
+    def resolve_token(self, db: Session) -> str:
+        if self.source_account_id is not None:
+            account = db.get(FacebookAccount, self.source_account_id)
+            if not account:
+                raise HTTPException(status_code=404, detail="Conta de origem não encontrada")
+            return account.access_token
+        if not self.access_token:
+            raise HTTPException(status_code=400, detail="Informe um token de acesso")
+        return self.access_token
+
+
+class FacebookAccountCreate(FacebookCredential):
     label: str
     account_id: str
-    access_token: str
     business_id: str | None = None
 
 
@@ -28,7 +43,6 @@ class FacebookAccountResponse(BaseModel):
     id: int
     label: str
     account_id: str
-    access_token: str
     business_id: str | None = None
     token_valid: bool = True
     created_at: datetime | None = None
@@ -49,7 +63,7 @@ def list_accounts(
 async def create_account(
     payload: FacebookAccountCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     existing = db.query(FacebookAccount).filter(
         FacebookAccount.account_id == payload.account_id
@@ -60,13 +74,14 @@ async def create_account(
             detail="Essa conta já está cadastrada"
         )
 
-    real_name = await _fetch_account_name(payload.access_token, payload.account_id)
+    access_token = payload.resolve_token(db)
+    real_name = await _fetch_account_name(access_token, payload.account_id)
     label = real_name or payload.label
 
     account = FacebookAccount(
         label=label,
         account_id=payload.account_id,
-        access_token=payload.access_token,
+        access_token=access_token,
         business_id=payload.business_id,
         token_valid=True,
     )
@@ -76,9 +91,8 @@ async def create_account(
     return account
 
 
-class FacebookBulkCreate(BaseModel):
+class FacebookBulkCreate(FacebookCredential):
     accounts: list[dict]  # [{"label": "...", "account_id": "..."}]
-    access_token: str
     business_id: str | None = None
 
 
@@ -86,8 +100,9 @@ class FacebookBulkCreate(BaseModel):
 async def create_accounts_bulk(
     payload: FacebookBulkCreate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
+    access_token = payload.resolve_token(db)
     created = []
     for item in payload.accounts:
         account_id = item.get("account_id", "").strip()
@@ -100,13 +115,13 @@ async def create_accounts_bulk(
         if existing:
             continue
 
-        real_name = await _fetch_account_name(payload.access_token, account_id)
+        real_name = await _fetch_account_name(access_token, account_id)
         label = real_name or fallback_label or account_id
 
         account = FacebookAccount(
             label=label,
             account_id=account_id,
-            access_token=payload.access_token,
+            access_token=access_token,
             business_id=payload.business_id,
             token_valid=True,
         )
@@ -127,7 +142,7 @@ def update_account_token(
     account_id: int,
     payload: FacebookTokenUpdate,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """Atualiza o token de uma conta e restaura token_valid=True."""
     account = db.query(FacebookAccount).filter(FacebookAccount.id == account_id).first()
@@ -144,7 +159,7 @@ def update_account_token(
 def delete_account(
     account_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     account = db.query(FacebookAccount).filter(FacebookAccount.id == account_id).first()
     if not account:
@@ -157,17 +172,17 @@ async def _fetch_account_name(access_token: str, account_id: str) -> str | None:
     """Busca o nome real da conta de anúncio na Graph API."""
     act_id = account_id if account_id.startswith("act_") else f"act_{account_id}"
     url = f"{GRAPH_API_BASE}/{act_id}"
-    params = {"access_token": access_token, "fields": "name"}
+    params = {"fields": "name"}
 
     try:
         async with httpx.AsyncClient(timeout=10.0) as client:
-            resp = await client.get(url, params=params)
+            resp = await client.get(url, params=params, headers={"Authorization": f"Bearer {access_token}"})
             if resp.status_code == 200:
                 name = resp.json().get("name", "")
                 if name:
                     logger.info(f"Nome real da conta {act_id}: {name}")
                     return name
             logger.warning(f"Falha ao buscar nome de {act_id}: {resp.status_code}")
-    except Exception as e:
-        logger.warning(f"Erro ao buscar nome de {act_id}: {e}")
+    except (httpx.HTTPError, ValueError):
+        logger.warning("Erro ao buscar o nome da conta de anúncios")
     return None

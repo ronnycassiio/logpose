@@ -1,5 +1,6 @@
 from fastapi import APIRouter, UploadFile, File, Form, Depends, HTTPException
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from integrations.csv_import.kiwify_csv import parse_kiwify_csv
 from integrations.csv_import.payt_xlsx import parse_payt_xlsx
 from integrations.csv_import.schemas import (
@@ -15,7 +16,7 @@ async def preview_import(
     file: UploadFile = File(None),
     file_vendas: UploadFile = File(None),
     file_origem: UploadFile = File(None),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Faz preview do CSV/XLSX antes de importar.

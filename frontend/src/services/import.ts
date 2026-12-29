@@ -20,6 +20,9 @@ export async function previewImport(
   platform: ImportPlatform,
   files: { file?: File; fileVendas?: File; fileOrigem?: File },
 ): Promise<ImportPreviewResponse> {
+  if (sessionStorage.getItem("mock_mode") === "true") {
+    throw new Error("A importação de arquivos está desativada no modo de teste.");
+  }
   const form = new FormData();
   form.append("platform", platform);
 
@@ -54,6 +57,9 @@ export async function executeImport(
   productsConfig: ProductConfig[],
   webhookSlug?: string,
 ): Promise<ImportResultResponse> {
+  if (sessionStorage.getItem("mock_mode") === "true") {
+    throw new Error("A importação de arquivos está desativada no modo de teste.");
+  }
   const form = new FormData();
   form.append("platform", platform);
   form.append("products_config", JSON.stringify(productsConfig));

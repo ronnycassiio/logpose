@@ -55,7 +55,7 @@ const API_FIELDS = [
   { field: "order_bumps",         type: "array",  required: false, desc: '[{ "name": "...", "amount": 27.00 }]' },
 ];
 
-const EXAMPLE_PAYLOAD = `POST /api/webhook/api/{slug}
+const EXAMPLE_PAYLOAD = `POST /api/webhook/api/{slug}/{token}
 Content-Type: application/json
 
 {
@@ -109,7 +109,7 @@ function ApiSection() {
       <div className="space-y-1">
         <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Endpoint</p>
         <code className="block text-[11px] bg-muted rounded px-2 py-1.5 font-mono text-foreground/80 break-all">
-          POST /api/webhook/api/<span className="text-primary">{"{slug}"}</span>
+          POST /api/webhook/api/<span className="text-primary">{"{slug}/{token}"}</span>
         </code>
         <p className="text-[10px] text-muted-foreground">
           O <span className="font-semibold text-foreground/70">{"{slug}"}</span> é gerado automaticamente ao criar o endpoint — copie a URL completa exibida no card.

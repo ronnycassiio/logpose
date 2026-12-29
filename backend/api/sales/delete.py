@@ -6,7 +6,8 @@ from database.core.connection import get_db
 from database.models.transaction import Transaction
 from database.models.customer import Customer
 from database.models.customer_product import CustomerProduct
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 
 logger = logging.getLogger(__name__)
 
@@ -17,7 +18,7 @@ router = APIRouter(prefix="/sales", tags=["sales"])
 def delete_transaction(
     transaction_id: int,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Apaga uma transação e, se o customer não tiver outras transações,

@@ -9,7 +9,8 @@ from pydantic import BaseModel
 from database.core.connection import get_db
 from database.models.gemini_account import GeminiAccount
 from database.models.company import CompanySettings
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from ai.daily_report_data import collect_daily_data, format_daily_context
 from ai.service import build_llm_no_tools, _extract_text, _build_user_instructions_block
 from ai.prompt import DAILY_REPORT_PROMPT
@@ -27,7 +28,7 @@ class DailyReportResponse(BaseModel):
 @router.post("/daily-report", response_model=DailyReportResponse)
 async def generate_daily_report(
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """Gera relatório diário automático com todos os dados do dia."""
     account = db.query(GeminiAccount).first()

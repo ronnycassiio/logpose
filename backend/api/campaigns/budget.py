@@ -9,7 +9,8 @@ from pydantic import BaseModel
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
 from database.models.campaign_action import ActionType
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from api.campaigns.actions import record_campaign_action
 from integrations.meta_ads.manage import update_budget
 
@@ -31,7 +32,7 @@ class BudgetRequest(BaseModel):
 async def update_entity_budget(
     payload: BudgetRequest,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """Atualiza o orçamento diário. Meta API espera centavos."""
     if payload.entity_type not in ("campaign", "adset"):

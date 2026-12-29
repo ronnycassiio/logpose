@@ -8,6 +8,7 @@ import { discoverFacebookAccounts, type DiscoveredAccount } from "@/services/int
 
 interface AutoImportToggleProps {
   accessToken: string;
+  sourceAccountId?: number;
   onAccountsDiscovered: (accounts: DiscoveredAccount[]) => void;
   onBusinessIdDiscovered?: (businessId: string) => void;
   onAutoModeChange?: (active: boolean) => void;
@@ -16,6 +17,7 @@ interface AutoImportToggleProps {
 
 export function AutoImportToggle({
   accessToken,
+  sourceAccountId,
   onAccountsDiscovered,
   onBusinessIdDiscovered,
   onAutoModeChange,
@@ -38,7 +40,7 @@ export function AutoImportToggle({
   };
 
   const handleDiscover = async () => {
-    if (!accessToken.trim() || !businessId.trim()) return;
+    if ((!sourceAccountId && !accessToken.trim()) || !businessId.trim()) return;
 
     setIsSearching(true);
     setError(null);
@@ -48,6 +50,7 @@ export function AutoImportToggle({
       const result = await discoverFacebookAccounts(
         accessToken.trim(),
         businessId.trim(),
+        sourceAccountId,
       );
 
       if (result.accounts.length === 0) {
@@ -138,7 +141,7 @@ export function AutoImportToggle({
               disabled ||
               isSearching ||
               !businessId.trim() ||
-              !accessToken.trim()
+              (!sourceAccountId && !accessToken.trim())
             }
             className="shrink-0 gap-1.5"
           >

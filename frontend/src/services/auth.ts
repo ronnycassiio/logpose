@@ -6,6 +6,7 @@ interface SetupStatus {
 }
 
 interface SetupData {
+  setup_token: string;
   name: string;
   email: string;
   password: string;

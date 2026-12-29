@@ -1,9 +1,9 @@
 import os
 import mimetypes
+from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
-from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
 
 # Garante MIME types corretos para arquivos PWA
@@ -68,6 +68,7 @@ from api.advanced_settings.features import router as advanced_settings_router
 from api.advanced_settings.reset_sales import router as reset_sales_router
 
 from database.core.migrate_sql import run_sql_migrations
+from database.core.secrets import encrypt_existing_credentials
 
 # Migrate ENUM columns → VARCHAR (idempotent, runs on every boot)
 run_enum_migrations(engine)
@@ -78,17 +79,15 @@ Base.metadata.create_all(bind=engine)
 # Run SQL migrations from database/migrations/
 # (ALTER TABLE / ADD COLUMN statements that depend on existing tables)
 run_sql_migrations()
+encrypt_existing_credentials(engine)
 
-app = FastAPI(title="ConvergeAI API")
+app = FastAPI(title="Log Pose", docs_url=None, redoc_url=None, openapi_url=None)
 
-# CORS for development
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+
+@app.get("/api/health", include_in_schema=False)
+def health():
+    return {"status": "ok"}
+
 
 # API routes
 app.include_router(setup_router, prefix="/api")
@@ -146,7 +145,7 @@ app.include_router(advanced_settings_router, prefix="/api")
 app.include_router(reset_sales_router, prefix="/api")
 
 # SPA Middleware (serves frontend in production)
-_frontend_dir = os.path.join(os.path.dirname(__file__), "frontend_dist")
+_frontend_dir = Path(__file__).resolve().parent / "frontend_dist"
 
 if os.path.isdir(_frontend_dir):
     class SPAMiddleware(BaseHTTPMiddleware):
@@ -160,9 +159,10 @@ if os.path.isdir(_frontend_dir):
                 return await call_next(request)
 
             if path != "/":
-                clean_path = path.lstrip("/")
-                file_path = os.path.join(_frontend_dir, clean_path)
-                if os.path.isfile(file_path):
+                file_path = (_frontend_dir / path.lstrip("/")).resolve()
+                if not file_path.is_relative_to(_frontend_dir):
+                    return await call_next(request)
+                if file_path.is_file():
                     content_type = mimetypes.guess_type(file_path)[0] or "application/octet-stream"
                     return FileResponse(file_path, media_type=content_type)
 

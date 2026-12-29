@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
-from api.auth.deps import get_current_user
+from api.auth.deps import require_role
+from database.models.admin import UserRole
 from api.campaigns_create.schemas import (
     CampaignCreateResponse,
     AccountResult,
@@ -33,7 +34,7 @@ async def publish_campaign(
     payload: str = Form(...),
     files: list[UploadFile] = File(default=[]),
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     """
     Cria campanha(s) completa(s): Campaign → Ad Sets → Ads.

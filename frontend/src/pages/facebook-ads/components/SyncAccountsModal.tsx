@@ -11,13 +11,13 @@ import type { SyncResult } from "@/services/integrations";
 interface SyncAccountsModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onSync: (accessToken: string, businessId: string) => Promise<SyncResult>;
-  prefillToken?: string;
+  onSync: (accessToken: string, businessId: string, sourceAccountId?: number) => Promise<SyncResult>;
+  sourceAccountId?: number;
   prefillBusinessId?: string;
 }
 
 export function SyncAccountsModal({
-  open, onOpenChange, onSync, prefillToken, prefillBusinessId,
+  open, onOpenChange, onSync, sourceAccountId, prefillBusinessId,
 }: SyncAccountsModalProps) {
   const [accessToken, setAccessToken] = useState("");
   const [businessId, setBusinessId] = useState("");
@@ -27,29 +27,28 @@ export function SyncAccountsModal({
 
   useEffect(() => {
     if (open) {
-      if (prefillToken) setAccessToken(prefillToken);
       if (prefillBusinessId) setBusinessId(prefillBusinessId);
       setResult(null);
       setError(null);
     }
-  }, [open, prefillToken, prefillBusinessId]);
+  }, [open, prefillBusinessId]);
 
   const handleSync = useCallback(async () => {
-    if (!accessToken.trim() || !businessId.trim()) return;
+    if ((!sourceAccountId && !accessToken.trim()) || !businessId.trim()) return;
 
     setIsSyncing(true);
     setError(null);
     setResult(null);
 
     try {
-      const syncResult = await onSync(accessToken.trim(), businessId.trim());
+      const syncResult = await onSync(accessToken.trim(), businessId.trim(), sourceAccountId);
       setResult(syncResult);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao sincronizar contas");
     } finally {
       setIsSyncing(false);
     }
-  }, [accessToken, businessId, onSync]);
+  }, [accessToken, businessId, onSync, sourceAccountId]);
 
   const handleClose = (v: boolean) => {
     if (!v) {
@@ -61,7 +60,7 @@ export function SyncAccountsModal({
     onOpenChange(v);
   };
 
-  const canSync = accessToken.trim() && businessId.trim() && !isSyncing;
+  const canSync = (sourceAccountId || accessToken.trim()) && businessId.trim() && !isSyncing;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -82,10 +81,10 @@ export function SyncAccountsModal({
             <Input
               id="sync-token"
               type="password"
-              placeholder="Cole o token de acesso"
+              placeholder={sourceAccountId ? "Credencial já cadastrada" : "Cole o token de acesso"}
               value={accessToken}
               onChange={(e) => setAccessToken(e.target.value)}
-              disabled={isSyncing}
+              disabled={isSyncing || sourceAccountId !== undefined}
               autoComplete="off"
             />
           </div>

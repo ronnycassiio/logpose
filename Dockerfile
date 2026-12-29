@@ -1,5 +1,5 @@
 # ── Stage 1: Build do Frontend ──
-FROM node:20-alpine AS frontend-build
+FROM node:24-alpine AS frontend-build
 
 WORKDIR /frontend
 
@@ -23,6 +23,7 @@ COPY backend/ .
 COPY --from=frontend-build /frontend/dist /app/frontend_dist
 
 RUN chmod +x entrypoint.sh
+USER 65532:65532
 
 ENTRYPOINT ["./entrypoint.sh"]
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--forwarded-allow-ips", "*", "--no-access-log"]

@@ -27,16 +27,11 @@ export async function apiRequest<T>(
   
   const isMock = sessionStorage.getItem("mock_mode") === "true";
 
-  if (isMock) {
-    try {
-      const mockData = await getMockData(endpoint, options);
-      if (mockData !== undefined) {
-        console.log(`[Mock API] Intercepted ${options.method || "GET"} ${endpoint}`, mockData);
-        return mockData as T;
-      }
-    } catch (e) {
-      console.warn(`[Mock API] Error getting mock for ${endpoint}`, e);
-    }
+  const isAuth = ["/login", "/setup", "/setup/status"].includes(endpoint) || endpoint.startsWith("/setup/invite/");
+  if (isMock && !isAuth) {
+    const mockData = await getMockData(endpoint, options);
+    if (mockData !== undefined) return mockData as T;
+    throw new Error("Esta operação está indisponível no modo de teste.");
   }
 
   const { method = "GET", body, headers = {} } = options;
