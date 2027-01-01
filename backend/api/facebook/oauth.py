@@ -86,7 +86,7 @@ async def _graph(client: httpx.AsyncClient, edge: str, *, params=None, token=Non
 
 async def _ad_accounts(token: str) -> dict[str, dict]:
     accounts = {}
-    params = {"fields": "id,name,account_status,currency,business", "limit": "100"}
+    params = {"fields": "id,name,account_status,currency", "limit": "100"}
     seen_cursors = set()
     async with httpx.AsyncClient(timeout=15.0) as client:
         while True:
@@ -186,7 +186,8 @@ async def callback(
             profile_id = identity["id"]
             profile_name = identity["name"][:255]
         stage = "ad account discovery"
-        accessible = await _ad_accounts(token)
+        linked = db.query(FacebookAccount.id).filter(FacebookAccount.meta_profile_id == profile_id).first()
+        accessible = await _ad_accounts(token) if linked else {}
     except (MetaRequestError, KeyError, TypeError, ValueError, OverflowError) as exc:
         logger.warning("Meta OAuth callback failed: stage=%s error_type=%s", stage, type(exc).__name__)
         return _return_to_panel("failed", clear_cookie=True)
@@ -248,7 +249,6 @@ async def add_profile_accounts(
     values = [{
         "label": (accessible[account_id].get("name") or account_id)[:255],
         "account_id": account_id, "access_token": profile.access_token,
-        "business_id": (accessible[account_id].get("business") or {}).get("id"),
         "meta_profile_id": profile_id, "token_valid": True,
     } for account_id in sorted(selected)]
     added = db.execute(insert(FacebookAccount).values(values).on_conflict_do_nothing(
