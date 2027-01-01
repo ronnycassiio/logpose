@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "@/services/auth";
 import { LoginForm } from "./form";
+import { TrackrLogo } from "@/components/TrackrLogo";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -23,21 +24,11 @@ export default function LoginPage() {
   };
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center bg-no-repeat relative"
-      style={{ backgroundImage: "url('/bg_login.webp')" }}
-    >
-      {/* Dark overlay for readability */}
-      <div className="absolute inset-0 bg-black/10" />
-
-      <div className="relative z-10 w-full max-w-md space-y-8">
+    <div className="dark flex min-h-dvh items-center justify-center bg-[#11192a] p-4">
+      <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="flex flex-col items-center gap-3">
-          <img
-            src="/logo_dark.webp"
-            alt="LOG POSE"
-            className="h-14 w-auto object-contain drop-shadow-lg"
-          />
+          <TrackrLogo className="w-52 max-w-full" />
           <p className="text-sm text-white/70">
             Faça login para acessar o dashboard
           </p>

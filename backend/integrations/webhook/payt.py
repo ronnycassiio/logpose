@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any, Dict, Optional
 import logging
 from integrations.webhook.schemas import StandardizedWebhookEvent
@@ -46,10 +47,13 @@ def parse_payt_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhookE
         # Todos os valores monetários no webhook da PayT vêm em CENTAVOS (int).
         # Ex: 15580 = R$155,80. Precisamos dividir por 100.
         amount_centavos = 0.0
+        commission_cents = None
+        gross_cents = payload.get("transaction", {}).get("total_price")
         commissions = payload.get("commission", [])
         for comm in commissions:
             if comm.get("type") == "producer":
-                amount_centavos = float(comm.get("amount", 0.0))
+                commission_cents = comm.get("amount")
+                amount_centavos = float(commission_cents or 0)
                 break
 
         # Se for reembolso/chargeback, a PayT zera a comissão.
@@ -97,6 +101,8 @@ def parse_payt_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhookE
             platform=PaymentPlatform.PAYT,
             status=status,
             amount=amount,
+            gross_amount=Decimal(str(gross_cents)) / 100 if gross_cents is not None else None,
+            commission_amount=Decimal(str(commission_cents)) / 100 if commission_cents is not None else None,
             original_status=root_status,
             payment_method=payload.get("transaction", {}).get("payment_method", ""),
             payment_status=payment_status,

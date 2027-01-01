@@ -118,6 +118,7 @@ def parse_payt_xlsx(
             product_external_id=_clean(venda.get("Sku")) or product_name,
             product_ticket=_parse_brl(venda.get("Preço do Produto")),
             amount=amount,
+            payment_method=_clean(venda.get("Método de Pagamento")) or _clean(venda.get("Forma de Pagamento")) or None,
             customer_name=_clean(venda.get("Cliente")) or None,
             customer_email=_clean(venda.get("Email")),
             customer_cpf=_clean(venda.get("Documento")) or None,

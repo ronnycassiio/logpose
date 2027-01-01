@@ -1,4 +1,9 @@
 node_modules
+frontend/public/video/
+frontend/public/bg_login.webp
+frontend/public/logo_dark.webp
+frontend/public/logo_light.webp
+frontend/public/favicon.webp
 __pycache__
 *.pyc
 .git

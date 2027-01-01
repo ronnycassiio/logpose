@@ -9,26 +9,22 @@ interface KpiCardProps {
   value: string;
   rawValue?: number;
   subtitle?: string;
-  icon: RemixiconComponentType;
+  explanation?: string;
+  icon?: RemixiconComponentType;
   trend?: {
     value: number;
     positive: boolean;
   };
-  variant?: "default" | "primary" | "success" | "destructive";
+  variant?: "default" | "primary" | "success" | "destructive" | "profit" | "loss";
 }
 
 const variantStyles = {
-  default: "text-foreground",
+  default: "text-[color:var(--dashboard-metric-text,var(--foreground))]",
   primary: "text-primary",
   success: "text-[var(--color-success)]",
   destructive: "text-destructive",
-};
-
-const iconBgStyles = {
-  default: "bg-muted",
-  primary: "bg-primary/10",
-  success: "bg-[var(--color-success)]/10",
-  destructive: "bg-destructive/10",
+  profit: "text-[var(--dashboard-profit)]",
+  loss: "text-[var(--dashboard-loss)]",
 };
 
 export function KpiCard({
@@ -36,6 +32,7 @@ export function KpiCard({
   value,
   rawValue,
   subtitle,
+  explanation,
   icon: Icon,
   trend,
   variant = "default",
@@ -46,19 +43,22 @@ export function KpiCard({
     ? showFull ? value : fmtFull(rawValue)
     : value;
   const isLongValue = displayValue.length > 12;
+  const statusColor = variant === "profit" || variant === "loss" ? variantStyles[variant] : "text-[color:var(--dashboard-metric-text,var(--muted-foreground))]";
 
   return (
-    <Card className="group relative overflow-hidden border-border/40 transition-all duration-300 hover:shadow-lg hover:border-primary/20">
-      <CardContent className="p-3 sm:p-5">
+    <Card className="min-w-0 gap-0 rounded-md border-0 py-0 shadow-none ring-0">
+      <CardContent className="p-3.5 sm:px-4 sm:py-3.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0 flex-1 space-y-1.5">
-            <p className="text-[10px] sm:text-xs font-medium uppercase tracking-wider text-muted-foreground truncate">
+            <p data-dashboard-kpi-title className={cn("text-sm font-medium leading-snug",
+              statusColor)} title={explanation}>
               {title}
             </p>
             <p
+              data-dashboard-kpi-value
               className={cn(
-                "font-bold tabular-nums truncate",
-                isLongValue ? "text-sm sm:text-base" : "text-lg sm:text-2xl",
+                "font-semibold leading-tight tabular-nums truncate",
+                isLongValue ? "text-sm sm:text-lg" : "text-xl sm:text-2xl",
                 variantStyles[variant],
               )}
               title={titleAttr}
@@ -82,12 +82,9 @@ export function KpiCard({
               </div>
             )}
           </div>
-          <div className={cn("rounded-lg p-1.5 sm:p-2.5 shrink-0", iconBgStyles[variant])}>
-            <Icon className={cn("size-4 sm:size-5", variantStyles[variant])} />
-          </div>
+          {Icon && <Icon aria-hidden="true" className={cn("size-4 shrink-0", statusColor)} />}
         </div>
       </CardContent>
-      <div className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
     </Card>
   );
 }

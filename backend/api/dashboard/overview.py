@@ -1,61 +1,42 @@
-from fastapi import APIRouter, Depends, Query
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy import case, func
 from sqlalchemy.orm import Session
-from datetime import datetime, timedelta
-from typing import Optional
 
-from database.core.timezone import now_sp, SP_ZONE
-
-from database.core.connection import get_db
-from database.models.transaction import Transaction, TransactionStatus, PaymentPlatform
 from api.auth.deps import get_current_user
 from api.dashboard.aggregations import (
-    _daily_revenue, _platform_dist, _hourly_sales,
-)
-from api.dashboard.meta_data import (
-    fetch_meta_account_summary, fetch_meta_campaigns_for_dashboard,
+    _checkout_counts, _daily_revenue, _hourly_sales, _payment_approval, _platform_dist,
+    _sales_by_payment, _sales_by_product, _sales_by_source, traffic_source,
 )
 from api.dashboard.kpis import calc_kpis
+from api.dashboard.financial_rules import product_cost_for_order, read_rules, sale_deductions
+from api.dashboard.meta_data import fetch_dashboard_meta
+from api.dashboard.periods import dashboard_period, datetime_bounds
 from api.dashboard.top_campaigns import build_top_campaigns
 from api.products.alias_helper import get_product_names_for_filter, get_upsell_name_for_filter
+from database.core.connection import get_db
+from database.core.timezone import now_sp
+from database.models.transaction import PaymentPlatform, Transaction, TransactionStatus
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 
-def _parse_date_range(preset: str, start: Optional[str], end: Optional[str]):
-    now = now_sp()
-    if preset == "today":
-        return now.replace(hour=0, minute=0, second=0, microsecond=0), now
-    elif preset == "yesterday":
-        yesterday = now - timedelta(days=1)
-        return yesterday.replace(hour=0, minute=0, second=0, microsecond=0), yesterday.replace(hour=23, minute=59, second=59, microsecond=999999)
-    elif preset == "3d":
-        return now - timedelta(days=3), now
-    elif preset == "7d":
-        return now - timedelta(days=7), now
-    elif preset == "14d":
-        return now - timedelta(days=14), now
-    elif preset == "30d":
-        return now - timedelta(days=30), now
-    elif preset == "90d":
-        return now - timedelta(days=90), now
-    elif preset == "custom" and start and end:
-        try:
-            s = datetime.strptime(start, "%Y-%m-%d")
-            e = datetime.strptime(end, "%Y-%m-%d").replace(
-                hour=23, minute=59, second=59
-            )
-            return s, e
-        except ValueError:
-            return None, None
-    return None, None
+def _selected_accounts(value: str | None) -> list[int] | None:
+    if value is None:
+        return None
+    if value == "none":
+        return []
+    parts = value.split(",")
+    if any(not p.isascii() or not p.isdecimal() or len(p) > 10 or not 0 < int(p) <= 2147483647 for p in parts):
+        raise HTTPException(422, "Seleção de contas de anúncios inválida.")
+    return sorted({int(part) for part in parts})
 
 
-def _apply_filters(query, db, preset, start, end, platform, product_id, account_slug=None, upsell_id=None):
-    d_start, d_end = _parse_date_range(preset, start, end)
-    if d_start:
-        query = query.filter(Transaction.created_at >= d_start)
-    if d_end:
-        query = query.filter(Transaction.created_at <= d_end)
+def _apply_filters(query, db, start, end, platform, product_id, account_slug, upsell_id):
+    if start is not None:
+        first, last = datetime_bounds(start, end)
+        query = query.filter(Transaction.created_at >= first, Transaction.created_at <= last)
     if platform and platform != "all":
         try:
             query = query.filter(Transaction.platform == PaymentPlatform(platform))
@@ -74,53 +55,80 @@ def _apply_filters(query, db, preset, start, end, platform, product_id, account_
     return query
 
 
-def _date_range_strings(preset, start, end):
-    """Retorna date strings YYYY-MM-DD para a Meta API."""
-    d_start, d_end = _parse_date_range(preset, start, end)
-    if not d_start or not d_end:
-        now = now_sp()
-        d_start = now - timedelta(days=30)
-        d_end = now
-    return d_start.strftime("%Y-%m-%d"), d_end.strftime("%Y-%m-%d")
+def _filter_campaigns(base, campaign_ids):
+    # The trailing ID is stable when a campaign is renamed and unique across accounts.
+    attributed_id = func.btrim(func.regexp_replace(Transaction.utm_campaign, r"^.*[|]", ""))
+    return base.filter(attributed_id.in_(campaign_ids))
+
+
+@router.get("/summary-context")
+def dashboard_summary_context(db: Session = Depends(get_db), _=Depends(get_current_user)):
+    source = traffic_source()
+    approved_amount = case((Transaction.status == TransactionStatus.APPROVED, func.coalesce(Transaction.gross_amount, Transaction.amount)), else_=0)
+    rows = db.query(source, func.sum(approved_amount)).group_by(source).all()
+    return {
+        "lifetime_revenue": sum(float(amount or 0) for _, amount in rows),
+        "traffic_sources": sorted(label for label, _ in rows),
+    }
 
 
 @router.get("/overview")
 async def dashboard_overview(
-    preset: str = Query("30d"),
-    start_date: Optional[str] = Query(None),
-    end_date: Optional[str] = Query(None),
-    platform: Optional[str] = Query(None),
-    product_id: Optional[int] = Query(None),
-    upsell_id: Optional[int] = Query(None),
-    account_slug: Optional[str] = Query(None),
+    preset: str = Query("today"),
+    start_date: date | None = None,
+    end_date: date | None = None,
+    platform: str | None = None,
+    product_id: int | None = None,
+    upsell_id: int | None = None,
+    account_slug: str | None = None,
+    source: str | None = Query(None, max_length=1024),
+    meta_accounts: str | None = Query(None, max_length=2000),
     db: Session = Depends(get_db),
     _=Depends(get_current_user),
 ):
-    base = db.query(Transaction)
-    base = _apply_filters(base, db, preset, start_date, end_date, platform, product_id, account_slug, upsell_id=upsell_id)
+    start, end = dashboard_period(preset, start_date, end_date, now_sp().date())
+    selected = _selected_accounts(meta_accounts)
+    has_meta_source = source is None or source == "Meta Ads"
+    summary, campaigns, spend_by_day, inactive = (None, [], {}, False)
+    if has_meta_source or selected:
+        summary, campaigns, spend_by_day, inactive = await fetch_dashboard_meta(db, start, end, selected, read_rules(db, "tax") if has_meta_source else ())
 
-    # Datas formatadas para a Meta API
-    ds, de = _date_range_strings(preset, start_date, end_date)
+    base = _apply_filters(db.query(Transaction), db, start, end, platform, product_id, account_slug, upsell_id)
+    if source is not None:
+        base = base.filter(traffic_source() == source)
+    attributed = _filter_campaigns(base, [campaign.id for campaign in campaigns])
+    if selected is not None:
+        base = attributed
+    funnel = None
+    if has_meta_source and summary is not None:
+        orders = _checkout_counts(attributed)
+        funnel = {
+            "link_clicks": summary.clicks,
+            "landing_page_views": summary.landing_page_views,
+            "checkout_starts": summary.initiate_checkout,
+            "add_to_cart": summary.add_to_cart,
+            **orders,
+        }
 
-    # Buscar dados da Meta Ads em paralelo
-    meta_summary, meta_error = await fetch_meta_account_summary(db, ds, de)
-    meta_campaigns = await fetch_meta_campaigns_for_dashboard(db, ds, de)
-
-    # KPIs com dados da Meta
-    kpis = calc_kpis(base, meta_summary)
-
-    # Daily revenue com spend diário da Meta
-    daily = _daily_revenue(base, db, meta_campaigns, ds, de)
-
-    platforms = _platform_dist(base, db)
-    top_campaigns = build_top_campaigns(base, meta_campaigns)
-    hourly = _hourly_sales(base, db)
-
+    approved = base.filter(Transaction.status == TransactionStatus.APPROVED)
+    unit_cost = product_cost_for_order()
+    product_total, missing_cost = approved.with_entities(
+        func.sum(unit_cost), func.count(Transaction.id) - func.count(unit_cost),
+    ).one()
+    costs = sale_deductions(approved, read_rules(db, "fee"))
     return {
-        "kpis": kpis,
-        "daily_revenue": daily,
-        "platform_distribution": platforms,
-        "top_campaigns": top_campaigns,
-        "hourly_sales": hourly,
-        "meta_error": meta_error,
+        "kpis": calc_kpis(base, summary if has_meta_source else None),
+        "payment_approval": _payment_approval(base),
+        "conversion_funnel": funnel,
+        "sales_by_source": _sales_by_source(base),
+        "sales_by_product": _sales_by_product(base),
+        "sales_by_payment": _sales_by_payment(base),
+        "costs": {**costs, "product_cost": float(product_total or 0),
+                  "orders_without_product_cost": missing_cost,
+                  "meta_tax": summary.meta_tax if has_meta_source and summary else 0},
+        "daily_revenue": _daily_revenue(base, spend_by_day if has_meta_source else {}),
+        "platform_distribution": _platform_dist(base, db),
+        "top_campaigns": build_top_campaigns(base, campaigns) if has_meta_source else [],
+        "hourly_sales": _hourly_sales(base, db),
+        "meta_error": "token_invalid" if inactive else None,
     }

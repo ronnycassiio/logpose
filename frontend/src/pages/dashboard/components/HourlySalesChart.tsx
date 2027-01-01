@@ -58,7 +58,7 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
         <CardDescription>Horários de pico de vendas no período</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="aspect-auto h-[200px] w-full">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[var(--dashboard-chart-height,200px)] min-h-24 w-full">
           <BarChart data={data}>
             <XAxis dataKey="hour" tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />
             <YAxis tickLine={false} axisLine={false} tickMargin={8} fontSize={11} />

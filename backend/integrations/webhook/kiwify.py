@@ -1,3 +1,4 @@
+from decimal import Decimal
 from typing import Any, Dict, Optional
 import logging
 from integrations.webhook.schemas import StandardizedWebhookEvent
@@ -59,7 +60,9 @@ def parse_kiwify_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhoo
         status = _map_status(order_status)
         
         # Valor que o produtor recebe (my_commission), não o que o cliente pagou (charge_amount)
-        amount_cents = payload.get("Commissions", {}).get("my_commission")
+        commission_cents = payload.get("Commissions", {}).get("my_commission")
+        gross_cents = payload.get("Commissions", {}).get("charge_amount")
+        amount_cents = commission_cents
         if amount_cents is None:
             amount_cents = 0.0
         amount = float(amount_cents) / 100.0
@@ -82,6 +85,8 @@ def parse_kiwify_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhoo
             platform=PaymentPlatform.KIWIFY,
             status=status,
             amount=amount,
+            gross_amount=Decimal(str(gross_cents)) / 100 if gross_cents is not None else None,
+            commission_amount=Decimal(str(commission_cents)) / 100 if commission_cents is not None else None,
             original_status=order_status,
             payment_method=payload.get("payment_method", ""),
             payment_status=order_status,

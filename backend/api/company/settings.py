@@ -1,10 +1,11 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional
 from database.core.connection import get_db
 from database.models.company import CompanySettings, DEFAULT_KPI_COLORS, DEFAULT_AI_INSTRUCTIONS
 from api.auth.deps import get_current_user
+from database.models.admin import UserRole
 
 router = APIRouter(prefix="/company", tags=["company"])
 
@@ -16,7 +17,7 @@ class OperationalCostSchema(BaseModel):
 
 
 class CompanySettingsSchema(BaseModel):
-    tax_rate: float
+    tax_rate: float | None = Field(None, ge=0, le=100)
     operational_costs: list[OperationalCostSchema]
 
 
@@ -51,7 +52,7 @@ def _get_or_create_settings(db: Session) -> CompanySettings:
     settings = db.query(CompanySettings).first()
     if not settings:
         settings = CompanySettings(
-            tax_rate=12.3,
+            tax_rate=0,
             operational_costs=[],
             kpi_colors=DEFAULT_KPI_COLORS,
         )
@@ -70,10 +71,13 @@ def get_settings(db: Session = Depends(get_db), _=Depends(get_current_user)):
 def update_settings(
     payload: CompanySettingsSchema,
     db: Session = Depends(get_db),
-    _=Depends(get_current_user),
+    current_user=Depends(get_current_user),
 ):
+    if payload.tax_rate is not None and current_user.role not in (UserRole.owner, UserRole.admin):
+        raise HTTPException(403, "Você não tem permissão para alterar impostos.")
     settings = _get_or_create_settings(db)
-    settings.tax_rate = payload.tax_rate
+    if payload.tax_rate is not None:
+        settings.tax_rate = payload.tax_rate
     settings.operational_costs = [
         c.model_dump() for c in payload.operational_costs
     ]

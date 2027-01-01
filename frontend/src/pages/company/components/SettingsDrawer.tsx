@@ -4,7 +4,7 @@ import {
 } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 import { RiAddLine, RiDeleteBinLine, RiLoader4Line } from "@remixicon/react";
 import type { CompanySettings, OperationalCost } from "@/types/company";
 
@@ -34,13 +34,6 @@ export function SettingsDrawer({
   };
 
   const total = draft.operational_costs.reduce((s, c) => s + c.amount, 0);
-
-  const handleTaxChange = (val: string) => {
-    const num = parseFloat(val);
-    if (!isNaN(num) && num >= 0 && num <= 100) {
-      setDraft({ ...draft, tax_rate: num });
-    }
-  };
 
   const handleAddCost = () => {
     if (!newName.trim() || !newAmount.trim()) return;
@@ -80,52 +73,20 @@ export function SettingsDrawer({
 
   return (
     <Sheet open={open} onOpenChange={handleOpenChange}>
-      <SheetContent side="right" className="w-[400px] sm:max-w-[400px] overflow-y-auto">
+      <SheetContent side="right" className="data-[side=right]:w-full data-[side=right]:sm:max-w-[28rem] overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>Configurações da Empresa</SheetTitle>
+          <SheetTitle>Custos operacionais</SheetTitle>
           <SheetDescription>
-            Defina impostos e custos para cálculos reais de lucro e ROI
+            Edite os custos mensais usados no relatório da empresa.
           </SheetDescription>
         </SheetHeader>
 
-        <div className="flex flex-col gap-6 px-4 pb-6">
-          {/* Tax Rate */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Taxa de Impostos</h3>
-            <div className="flex items-center gap-3">
-              <div className="relative flex-1">
-                <Input
-                  type="number" step="0.1" min="0" max="100"
-                  value={draft.tax_rate}
-                  onChange={(e) => handleTaxChange(e.target.value)}
-                  className="pr-8 h-11 text-lg font-semibold tabular-nums"
-                />
-                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground font-medium">%</span>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-2 rounded-full bg-muted/60 overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-destructive/70 transition-all duration-500"
-                  style={{ width: `${Math.min(draft.tax_rate, 100)}%` }}
-                />
-              </div>
-              <span className="text-xs font-semibold tabular-nums text-muted-foreground w-12 text-right">
-                {draft.tax_rate}%
-              </span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Simples Nacional ≈ 6-15,5% · Lucro Presumido ≈ 11-16%
-            </p>
-          </div>
-
-          <Separator />
-
+        <div className="flex flex-col gap-4 px-4 pb-4 sm:px-5">
           {/* Operational Costs */}
-          <div className="space-y-3">
-            <h3 className="text-sm font-semibold">Custos Operacionais</h3>
+          <section className="space-y-4 rounded-lg border bg-card p-4">
+            <h3 className="text-base font-semibold">Custos operacionais</h3>
             <p className="text-xs text-muted-foreground">
-              Gastos fixos mensais subtraídos do cálculo de ROI e lucro
+              Gastos fixos mensais descontados do lucro e considerados no ROI.
             </p>
 
             <div className="space-y-2">
@@ -135,7 +96,7 @@ export function SettingsDrawer({
                   <div className="relative w-28">
                     <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">R$</span>
                     <Input
-                      type="number" value={cost.amount}
+                      type="number" aria-label={`Valor mensal de ${cost.name}`} value={cost.amount}
                       onChange={(e) => handleUpdateAmount(cost.id, e.target.value)}
                       className="pl-7 h-9 text-sm tabular-nums"
                     />
@@ -143,6 +104,7 @@ export function SettingsDrawer({
                   <Button
                     variant="ghost" size="icon"
                     className="size-9 text-muted-foreground hover:text-destructive shrink-0"
+                    aria-label={`Remover ${cost.name}`}
                     onClick={() => handleRemoveCost(cost.id)}
                   >
                     <RiDeleteBinLine className="size-4" />
@@ -151,23 +113,25 @@ export function SettingsDrawer({
               ))}
             </div>
 
-            <div className="flex items-center gap-2 border-t border-border/30 pt-3">
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(5.5rem,0.7fr)] gap-2 border-t pt-4">
+              <Label htmlFor="cost-name">Descrição</Label>
+              <Label htmlFor="cost-amount">Valor mensal</Label>
               <Input
-                placeholder="Nome do custo" value={newName}
+                id="cost-name" placeholder="Ex. Hospedagem" value={newName}
                 onChange={(e) => setNewName(e.target.value)}
                 className="h-9 text-sm flex-1"
               />
-              <div className="relative w-24">
+              <div className="relative min-w-0">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">R$</span>
                 <Input
-                  type="number" placeholder="0" value={newAmount}
+                  id="cost-amount" type="number" placeholder="0" value={newAmount}
                   onChange={(e) => setNewAmount(e.target.value)}
                   className="pl-7 h-9 text-sm tabular-nums"
                   onKeyDown={(e) => e.key === "Enter" && handleAddCost()}
                 />
               </div>
-              <Button variant="outline" size="icon" className="size-9 shrink-0" onClick={handleAddCost}>
-                <RiAddLine className="size-4" />
+              <Button variant="outline" className="col-span-2 mt-1 w-fit" onClick={handleAddCost}>
+                <RiAddLine className="size-4" /> Adicionar custo
               </Button>
             </div>
 
@@ -175,14 +139,12 @@ export function SettingsDrawer({
               <span className="text-sm font-medium text-muted-foreground">Total mensal</span>
               <span className="text-base font-bold tabular-nums">{fmt(total)}</span>
             </div>
-          </div>
-
-          <Separator />
+          </section>
 
           {/* Save button */}
           <Button onClick={handleSave} disabled={saving} className="w-full gap-2">
             {saving && <RiLoader4Line className="size-4 animate-spin" />}
-            {saving ? "Salvando..." : "Salvar Configurações"}
+            {saving ? "Salvando..." : "Salvar configurações"}
           </Button>
         </div>
       </SheetContent>

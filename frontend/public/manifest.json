@@ -1,6 +1,6 @@
 {
-  "name": "LOG POSE | Dashboard",
-  "short_name": "LOG POSE",
+  "name": "TRACKR | Dashboard",
+  "short_name": "TRACKR",
   "description": "Dashboard Estratégico de Performance para Direct Response",
   "start_url": "/dashboard",
   "scope": "/",

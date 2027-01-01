@@ -1,16 +1,82 @@
 """
 Agregações para o dashboard: revenue diário, plataformas, vendas por hora.
 """
-from sqlalchemy import func, extract
-from datetime import datetime, timedelta
+from sqlalchemy import case, extract, func
 
 from database.models.transaction import Transaction, TransactionStatus
-from integrations.meta_ads.schemas import CampaignInsights
 
 
-def _daily_revenue(base, db, meta_campaigns: list[CampaignInsights] = None,
-                   date_start: str = None, date_end: str = None):
-    """Agrupa revenue/profit por dia, incluindo spend da Meta Ads."""
+def traffic_source():
+    source = func.lower(func.trim(Transaction.utm_source))
+    aliases = {"fb": "Meta Ads", "facebook": "Meta Ads", "instagram": "Meta Ads", "ig": "Meta Ads",
+               "meta": "Meta Ads", "meta ads": "Meta Ads", "metaads": "Meta Ads", "meta_ads": "Meta Ads",
+               "bio": "Bio", "organic": "Orgânico", "organico": "Orgânico", "orgânico": "Orgânico"}
+    return case(aliases, value=source, else_=func.coalesce(func.nullif(source, ""), "Sem UTM"))
+
+
+PAID_STATUSES = (TransactionStatus.APPROVED, TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK)
+
+
+def _sales_by_source(base):
+    source = traffic_source()
+    rows = base.filter(Transaction.status == TransactionStatus.APPROVED).with_entities(
+        source, func.count(Transaction.id), func.sum(Transaction.amount)
+    ).group_by(source).all()
+    return [
+        {"name": label, "sales": count, "revenue": float(revenue or 0)}
+        for label, count, revenue in sorted(rows, key=lambda row: (-row[1], row[0]))
+    ]
+
+
+def _payment_approval(base):
+    paid = case((Transaction.status.in_(PAID_STATUSES), 1), else_=0)
+    rows = base.filter(
+        Transaction.payment_method.in_(("card", "pix", "boleto")),
+        Transaction.status.in_((*PAID_STATUSES, TransactionStatus.PENDING)),
+    ).with_entities(Transaction.payment_method, func.sum(paid), func.count(Transaction.id)).group_by(Transaction.payment_method).all()
+    counts = {method: (approved, total) for method, approved, total in rows}
+    return [
+        {"method": method, "approved": counts.get(method, (0, 0))[0], "total": counts.get(method, (0, 0))[1]}
+        for method in ("card", "pix", "boleto")
+    ]
+
+
+def _sales_by_product(base):
+    name = func.coalesce(func.nullif(func.trim(Transaction.product_name), ""), "Produto não informado")
+    rows = base.filter(Transaction.status == TransactionStatus.APPROVED).with_entities(
+        name, func.count(Transaction.id), func.sum(Transaction.amount)
+    ).group_by(name).order_by(func.count(Transaction.id).desc(), name).all()
+    return [{"name": label, "sales": count, "revenue": float(revenue or 0)} for label, count, revenue in rows]
+
+
+def _sales_by_payment(base):
+    rows = base.filter(Transaction.status == TransactionStatus.APPROVED).with_entities(
+        Transaction.payment_method, func.count(Transaction.id)
+    ).group_by(Transaction.payment_method).all()
+    totals = {"pix": 0, "card": 0, "boleto": 0, "other": 0, "unknown": 0}
+    for method, count in rows:
+        totals[method if method in totals else "unknown"] += count
+    return [{"method": method, "sales": sales} for method, sales in totals.items()]
+
+
+def _checkout_counts(base):
+    """Count each recorded order once, including orders that have already progressed."""
+    statuses = (
+        TransactionStatus.PENDING, TransactionStatus.APPROVED,
+        TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK,
+    )
+    rows = base.with_entities(Transaction.status, func.count(Transaction.id)).filter(
+        Transaction.status.in_(statuses)
+    ).group_by(Transaction.status).all()
+    counts = dict(rows)
+    return {
+        "orders_started": sum(counts.values()),
+        "orders_approved": counts.get(TransactionStatus.APPROVED, 0),
+    }
+
+
+def _daily_revenue(base, spend_by_day):
+    """Combina o faturamento aprovado e os gastos retornados pela Meta por dia."""
     approved = base.filter(Transaction.status == TransactionStatus.APPROVED)
     rows = (
         approved.with_entities(
@@ -23,27 +89,18 @@ def _daily_revenue(base, db, meta_campaigns: list[CampaignInsights] = None,
         .all()
     )
 
-    # Calcular spend total da Meta para distribuir proporcionalmente por dia
-    total_meta_spend = sum(c.spend for c in meta_campaigns) if meta_campaigns else 0
-    total_revenue_all = sum(float(r.revenue or 0) for r in rows)
-
+    sales_by_day = {str(row.day): row for row in rows}
     result = []
-    for r in rows:
-        rev = float(r.revenue or 0)
-        # Distribuir spend proporcionalmente à receita de cada dia
-        if total_meta_spend > 0 and total_revenue_all > 0:
-            day_spend = total_meta_spend * (rev / total_revenue_all)
-        elif total_meta_spend > 0 and len(rows) > 0:
-            day_spend = total_meta_spend / len(rows)
-        else:
-            day_spend = 0
-
+    for day in sorted(sales_by_day.keys() | spend_by_day.keys()):
+        row = sales_by_day.get(day)
+        revenue = float(row.revenue or 0) if row else 0
+        spend = spend_by_day.get(day, 0)
         result.append({
-            "date": str(r.day),
-            "revenue": rev,
-            "spend": round(day_spend, 2),
-            "profit": round(rev - day_spend, 2),
-            "sales": int(r.sales or 0),
+            "date": day,
+            "revenue": revenue,
+            "spend": round(spend, 2),
+            "profit": round(revenue - spend, 2),
+            "sales": int(row.sales or 0) if row else 0,
         })
 
     return result

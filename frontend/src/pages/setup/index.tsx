@@ -1,3 +1,4 @@
+import { TrackrLogo } from "@/components/TrackrLogo";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { createAdmin } from "@/services/auth";
@@ -116,21 +117,13 @@ export default function SetupPage() {
   };
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center bg-no-repeat relative"
-      style={{ backgroundImage: "url('/bg_login.webp')" }}
-    >
-      <div className="absolute inset-0 bg-black/10" />
-      <div className="relative z-10 w-full max-w-md space-y-8">
+    <div className="dark flex min-h-dvh items-center justify-center bg-[#11192a] p-4">
+      <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center gap-3">
-          <img
-            src="/logo_dark.webp"
-            alt="LOG POSE"
-            className="h-14 w-auto object-contain drop-shadow-lg"
-          />
+          <TrackrLogo className="w-52 max-w-full" />
           <p className="text-sm text-white/70 text-center">
             {inviteToken
-              ? "Configure sua conta para acessar o Log Pose"
+              ? "Configure sua conta para acessar o TRACKR"
               : "Configure sua conta de administrador para começar"}
           </p>
         </div>

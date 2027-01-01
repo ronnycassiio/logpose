@@ -2,6 +2,7 @@ import logging
 from sqlalchemy.orm import Session
 
 from integrations.webhook.schemas import StandardizedWebhookEvent
+from integrations.payment_method import normalize_payment_method
 from integrations.webhook.auto_product import ensure_product_from_webhook
 from database.models.customer import Customer
 from database.models.transaction import Transaction, TransactionStatus
@@ -30,6 +31,8 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
     """
     logger.info(f"Processando webhook event: {event.external_id} | Status: {event.status}")
     
+    payment_method = normalize_payment_method(event.payment_method)
+
     # -------------------------------------------------------------
     # 1. PROCESSAMENTO DO CUSTOMER
     # -------------------------------------------------------------
@@ -67,6 +70,25 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
         is_newly_approved = existing_tx.status != TransactionStatus.APPROVED and event.status == TransactionStatus.APPROVED
         is_newly_refunded = existing_tx.status == TransactionStatus.APPROVED and event.status in [TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK]
         
+        if existing_tx.webhook_slug == event.webhook_slug:
+            if payment_method and (not existing_tx.payment_method or is_newly_approved):
+                existing_tx.payment_method = payment_method
+            if event.status == TransactionStatus.APPROVED:
+                for field in ("gross_amount", "commission_amount"):
+                    value = getattr(event, field)
+                    if value is not None:
+                        setattr(existing_tx, field, value)
+                if is_newly_approved:
+                    existing_tx.amount = event.amount
+                if event.product_name.strip() and (not existing_tx.product_name or is_newly_approved):
+                    product = ensure_product_from_webhook(db, event)
+                    existing_tx.product_name = event.product_name
+                    if product:
+                        existing_tx.product_id = product.id
+            for field in ("utm_source", "utm_campaign", "utm_medium", "utm_content", "utm_term", "src"):
+                value = getattr(event, field)
+                if value and value.strip() and not (getattr(existing_tx, field) or "").strip():
+                    setattr(existing_tx, field, value)
         existing_tx.status = event.status
         
         if is_newly_approved:
@@ -121,6 +143,9 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
         platform=event.platform,
         status=event.status,
         amount=amount_to_save,
+        gross_amount=event.gross_amount,
+        commission_amount=event.commission_amount,
+        payment_method=payment_method,
         customer_id=customer.id,
         product_id=product_id_to_save,
         product_name=event.product_name,

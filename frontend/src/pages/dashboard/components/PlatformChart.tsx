@@ -63,7 +63,7 @@ export function PlatformChart({ data }: PlatformChartProps) {
   if (data.length === 0) {
     return (
       <Card className="border-border/40">
-        <CardContent className="flex items-center justify-center h-[280px] text-muted-foreground">
+        <CardContent className="flex items-center justify-center h-[var(--dashboard-chart-height,280px)] min-h-24 text-muted-foreground">
           Sem dados
         </CardContent>
       </Card>
@@ -77,11 +77,11 @@ export function PlatformChart({ data }: PlatformChartProps) {
         <CardDescription>Distribuição de faturamento por plataforma</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={chartConfig} className="mx-auto aspect-square max-h-[200px]">
+        <ChartContainer config={chartConfig} className="mx-auto aspect-auto h-[clamp(96px,calc(var(--dashboard-chart-height,200px)-45px),240px)] w-full">
           <PieChart>
             <ChartTooltip content={<CustomTooltip />} />
             <Pie data={data} dataKey="value" nameKey="name"
-                 cx="50%" cy="50%" innerRadius={55} outerRadius={80}
+                 cx="50%" cy="50%" innerRadius="53%" outerRadius="79%"
                  strokeWidth={2} stroke="var(--background)">
               {data.map((_entry, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />

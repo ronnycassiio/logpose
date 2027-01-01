@@ -1,108 +1,58 @@
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import {
-  RiArrowUpSLine,
-  RiArrowDownSLine,
-  RiCalendarLine,
-  RiTrophyLine,
-} from "@remixicon/react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { calcCompanyKpis } from "@/utils/company-kpis";
 import type { MonthlyFinancial, CompanySettings } from "@/types/company";
 import { fmtCompact } from "@/utils/format";
-import { cn } from "@/lib/utils";
 
 interface GrowthForecastProps {
   data: MonthlyFinancial[];
   settings: CompanySettings;
 }
 
+const trendFormat = new Intl.NumberFormat("pt-BR", {
+  style: "percent", signDisplay: "exceptZero", maximumFractionDigits: 1,
+});
+
 export function GrowthForecast({ data, settings }: GrowthForecastProps) {
-  const k = calcCompanyKpis(data, settings);
-  const year = new Date().getFullYear();
-  const activeMonths = data.filter((m) => m.revenue > 0);
-  const remainingMonths = 12 - activeMonths.length;
-
-  const bestMonth = activeMonths.length > 0
-    ? activeMonths.reduce((best, m) => (m.revenue > best.revenue ? m : best), activeMonths[0])
-    : null;
-
+  const kpis = calcCompanyKpis(data, settings);
+  const activeMonths = data.filter(month => month.revenue > 0);
+  const bestMonth = activeMonths.reduce<MonthlyFinancial | null>(
+    (best, month) => !best || month.revenue > best.revenue ? month : best, null,
+  );
+  const lastMonth = activeMonths.at(-1);
+  const year = lastMonth?.month.slice(0, 4) ?? new Date().getFullYear();
   const items = [
-    {
-      label: `Projeção até 31/12/${year}`,
-      value: fmtCompact(k.projectedAnnualRevenue),
-      icon: RiCalendarLine,
-      desc: `${remainingMonths} meses restantes`,
-    },
-    {
-      label: "Melhor mês",
-      value: bestMonth ? `${bestMonth.label} — ${fmtCompact(bestMonth.revenue)}` : "—",
-      icon: RiTrophyLine,
-      desc: "Maior faturamento",
-    },
-    {
-      label: "Faturamento último mês",
-      value: fmtCompact(k.lastMonthRevenue),
-      icon: k.growthRate >= 0 ? RiArrowUpSLine : RiArrowDownSLine,
-      desc: `${k.growthRate >= 0 ? "+" : ""}${k.growthRate.toFixed(1)}% vs anterior`,
-    },
+    { label: `Projeção para ${year}`, value: lastMonth ? fmtCompact(kpis.projectedAnnualRevenue) : "—" },
+    { label: "Melhor mês", value: bestMonth ? `${bestMonth.label} · ${fmtCompact(bestMonth.revenue)}` : "—" },
+    { label: "Último mês", value: lastMonth ? fmtCompact(lastMonth.revenue) : "—" },
+    { label: "Variação mensal", value: activeMonths.length > 1 ? trendFormat.format(kpis.growthRate / 100) : "—" },
   ];
 
   return (
-    <Card className="border-border/40">
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Previsão de Crescimento</CardTitle>
-        <CardDescription>Projeções baseadas na performance atual</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-5 pt-4">
-        {items.map((item) => (
-          <div key={item.label} className="flex items-start gap-3">
-            <div className="rounded-lg bg-primary/10 p-2">
-              <item.icon className="size-4 text-primary" />
+    <Card className="gap-3 border-border/40 py-4 shadow-none">
+      <CardHeader><CardTitle>Previsão de crescimento</CardTitle></CardHeader>
+      <CardContent>
+        <dl className="divide-y divide-border/65">
+          {items.map(({ label, value }) => (
+            <div key={label} className="flex items-baseline justify-between gap-2 py-2.5">
+              <dt className="text-xs text-muted-foreground">{label}</dt>
+              <dd className="text-right text-sm font-medium tabular-nums">{value}</dd>
             </div>
-            <div className="flex-1 min-w-0">
-              <p className="text-xs text-muted-foreground">{item.label}</p>
-              <p className="text-sm font-semibold truncate">{item.value}</p>
-              <p
-                className={cn(
-                  "text-xs mt-0.5",
-                  item.desc.startsWith("+")
-                    ? "text-[var(--color-success)]"
-                    : item.desc.startsWith("-")
-                    ? "text-destructive"
-                    : "text-muted-foreground"
-                )}
-              >
-                {item.desc}
-              </p>
-            </div>
-          </div>
-        ))}
-
-        {activeMonths.length > 0 && (
-          <div className="border-t border-border/30 pt-4">
-            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-              Receita por mês
-            </p>
-            <div className="space-y-2">
-              {activeMonths.map((m) => {
-                const pct = bestMonth ? (m.revenue / bestMonth.revenue) * 100 : 0;
-                return (
-                  <div key={m.month} className="flex items-center gap-2">
-                    <span className="text-xs w-8 text-muted-foreground">{m.label}</span>
-                    <div className="flex-1 h-2 rounded-full bg-muted/60 overflow-hidden">
-                      <div
-                        className="h-full rounded-full bg-primary/70 transition-all"
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                    <span className="text-xs font-medium tabular-nums w-20 text-right">
-                      {fmtCompact(m.revenue)}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+          ))}
+        </dl>
+        {activeMonths.length > 0 && <table className="mt-4 w-full text-xs">
+          <thead className="border-b text-muted-foreground">
+            <tr><th scope="col" className="pb-2 text-left font-medium">Mês</th>
+              <th scope="col" className="pb-2 text-right font-medium">Faturamento</th></tr>
+          </thead>
+          <tbody className="divide-y divide-border/65">
+            {activeMonths.map(month => (
+              <tr key={month.month}>
+                <th scope="row" className="py-2 text-left font-normal">{month.label}</th>
+                <td className="py-2 text-right tabular-nums">{fmtCompact(month.revenue)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>}
       </CardContent>
     </Card>
   );

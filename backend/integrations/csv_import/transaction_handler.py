@@ -3,6 +3,7 @@ from datetime import datetime, timezone, timedelta
 from sqlalchemy.orm import Session
 
 from integrations.csv_import.schemas import ImportRow, ImportResultResponse
+from integrations.payment_method import normalize_payment_method
 from database.models.customer import Customer
 from database.models.customer_product import CustomerProduct
 from database.models.transaction import Transaction, TransactionStatus, PaymentPlatform
@@ -67,6 +68,8 @@ def process_transactions(
             Transaction.external_id == row.external_id
         ).first()
         if existing_tx:
+            if existing_tx.platform == platform_enum and existing_tx.webhook_slug == webhook_slug and not existing_tx.payment_method:
+                existing_tx.payment_method = normalize_payment_method(row.payment_method)
             result.skipped_duplicates += 1
             continue
 
@@ -95,7 +98,7 @@ def process_transactions(
 
         tx = Transaction(
             external_id=row.external_id, platform=platform_enum,
-            status=status_enum, amount=row.amount,
+            status=status_enum, amount=row.amount, payment_method=normalize_payment_method(row.payment_method),
             customer_id=customer.id, product_id=product_id,
             product_name=row.product_name, customer_email=row.customer_email,
             utm_source=row.utm_source, utm_medium=row.utm_medium,

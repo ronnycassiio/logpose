@@ -11,7 +11,6 @@ export async function updateCompanySettings(
   return apiRequest<CompanySettings>("/company/settings", {
     method: "PUT",
     body: {
-      tax_rate: settings.tax_rate,
       operational_costs: settings.operational_costs,
     },
   });

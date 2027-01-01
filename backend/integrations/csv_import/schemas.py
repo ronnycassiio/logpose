@@ -9,6 +9,7 @@ class ImportRow(BaseModel):
     product_external_id: str
     product_ticket: float
     amount: float
+    payment_method: str | None = None
     customer_name: str | None = None
     customer_email: str
     customer_cpf: str | None = None

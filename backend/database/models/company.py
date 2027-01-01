@@ -29,7 +29,7 @@ class CompanySettings(Base):
     __tablename__ = "company_settings"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
-    tax_rate = Column(Float, default=12.3)
+    tax_rate = Column(Float, default=0)
     operational_costs = Column(JSON, default=list)
     kpi_colors = Column(JSON, default=lambda: DEFAULT_KPI_COLORS.copy())
     ai_instructions = Column(JSON, default=lambda: DEFAULT_AI_INSTRUCTIONS.copy())

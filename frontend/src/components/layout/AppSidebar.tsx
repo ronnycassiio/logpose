@@ -15,8 +15,11 @@ import {
   RiTeamLine,
   RiRepeatLine,
   RiBankCardLine,
+  RiPercentLine,
 } from "@remixicon/react";
 import { useLocation, useNavigate } from "react-router-dom";
+import { TrackrLogo } from "@/components/TrackrLogo";
+import { useTheme } from "@/hooks/use-theme";
 import {
   Sidebar,
   SidebarContent,
@@ -52,6 +55,7 @@ const navGroups: NavGroup[] = [
       { title: "Dashboard", icon: RiDashboardLine, url: "/dashboard" },
       { title: "Campanhas", icon: RiMegaphoneLine, url: "/campaigns" },
       { title: "Empresa", icon: RiBuildingLine, url: "/company" },
+      { title: "Taxas", icon: RiPercentLine, url: "/fees", roles: ["owner", "admin"] },
       { title: "Assinatura", icon: RiRepeatLine, url: "/subscriptions", featureKey: "stripe_enabled" },
     ],
   },
@@ -107,6 +111,7 @@ function filterNavGroups(
 }
 
 export function AppSidebar() {
+  useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const user = getStoredUser();
@@ -119,16 +124,13 @@ export function AppSidebar() {
     <Sidebar
       variant="floating"
       collapsible="none"
-      className="rounded-xl overflow-hidden h-full"
+      className="h-full min-h-0 shrink-0 overflow-hidden rounded-xl"
     >
-      <SidebarHeader className="px-3 pt-3 pb-1">
-        <img
-          src="/logo_dark.webp"
-          alt="LOG POSE"
-          className="h-12 w-auto object-contain"
-        />
+      <SidebarHeader className="shrink-0 px-5 py-5">
+        <TrackrLogo className="w-36 max-w-full" />
       </SidebarHeader>
-      <SidebarContent className="px-2 gap-0">
+      <SidebarContent role="region" aria-label="Menu lateral do TRACKR" tabIndex={0}
+        className="gap-0 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-gutter:stable]">
         {visibleGroups.map((group) => (
           <SidebarNavGroup
             key={group.label}
@@ -138,11 +140,11 @@ export function AppSidebar() {
             onNavigate={(url: string) => navigate(url)}
           />
         ))}
+        <SidebarFooter className="mt-auto shrink-0 px-0 py-2">
+          <AiTrainingProfile />
+          <SidebarUser />
+        </SidebarFooter>
       </SidebarContent>
-      <SidebarFooter className="p-2">
-        <AiTrainingProfile />
-        <SidebarUser />
-      </SidebarFooter>
     </Sidebar>
   );
 }

@@ -3,7 +3,7 @@ Top campanhas do dashboard: cruza Meta Ads com transações.
 Reutiliza a lógica de merge de campanhas.
 """
 from collections import defaultdict
-from typing import Optional
+from sqlalchemy import func
 
 from database.models.transaction import Transaction, TransactionStatus
 from integrations.meta_ads.schemas import CampaignInsights
@@ -31,20 +31,19 @@ def _top_campaigns_merged(
     limit: int,
 ) -> list[dict]:
     """Cruza campanhas da Meta com transações por utm_campaign."""
-    approved = base.filter(
-        Transaction.status == TransactionStatus.APPROVED,
-    ).all()
+    approved = base.filter(Transaction.status == TransactionStatus.APPROVED).with_entities(
+        Transaction.utm_campaign, func.sum(Transaction.amount), func.count(Transaction.id)
+    ).group_by(Transaction.utm_campaign).all()
 
-    # Agrupar transações por campaign_id e campaign_name
     by_id: dict[str, list] = defaultdict(list)
     by_name: dict[str, list] = defaultdict(list)
 
-    for tx in approved:
-        camp_name, camp_id = parse_utm_campaign(tx.utm_campaign)
-        if camp_id:
-            by_id[camp_id].append(tx)
-        elif camp_name:
-            by_name[camp_name.lower()].append(tx)
+    for campaign, amount, count in approved:
+        name, campaign_id = parse_utm_campaign(campaign)
+        if campaign_id or (name and name.isdecimal()):
+            by_id[campaign_id or name].append((amount, count))
+        elif name:
+            by_name[name.lower()].append((amount, count))
 
     results = []
     for camp in meta_campaigns:
@@ -53,8 +52,8 @@ def _top_campaigns_merged(
         if not txs:
             txs = by_name.get(camp.name.lower(), [])
 
-        revenue = sum(t.amount for t in txs)
-        sales = len(txs)
+        revenue = sum(float(amount or 0) for amount, _ in txs)
+        sales = sum(count for _, count in txs)
         profit = revenue - camp.spend
         roas = safe_division(revenue, camp.spend)
         cpa = safe_division(camp.spend, sales) if sales > 0 else 0
@@ -76,8 +75,6 @@ def _top_campaigns_merged(
 
 def _top_campaigns_from_db(base, limit: int) -> list[dict]:
     """Fallback: top campanhas apenas por transações (sem Meta Ads)."""
-    from sqlalchemy import func
-
     approved = base.filter(
         Transaction.status == TransactionStatus.APPROVED,
         Transaction.utm_campaign.isnot(None),

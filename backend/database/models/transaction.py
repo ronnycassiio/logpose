@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, Integer, String, Float, DateTime,
+    Column, Integer, String, Float, Numeric, DateTime,
     Enum, ForeignKey, JSON, Text
 )
 from database.core.connection import Base
@@ -36,6 +36,9 @@ class Transaction(Base):
         default=TransactionStatus.APPROVED,
     )
     amount = Column(Float, nullable=False)
+    gross_amount = Column(Numeric(14, 2), nullable=True)
+    commission_amount = Column(Numeric(14, 2), nullable=True)
+    payment_method = Column(String(24), nullable=True)
 
     # FK para customer e product
     customer_id = Column(

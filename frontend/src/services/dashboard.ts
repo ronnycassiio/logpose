@@ -1,5 +1,5 @@
 import { apiRequest } from "./api";
-import type { DashboardOverview } from "@/types/dashboard";
+import type { DashboardOverview, DashboardSummaryContext } from "@/types/dashboard";
 
 interface DashboardParams {
   preset?: string;
@@ -9,6 +9,8 @@ interface DashboardParams {
   product_id?: number;
   upsell_id?: number;
   account_slug?: string;
+  meta_accounts?: string;
+  source?: string;
 }
 
 function buildQuery(params: DashboardParams): string {
@@ -17,6 +19,10 @@ function buildQuery(params: DashboardParams): string {
   );
   if (entries.length === 0) return "";
   return "?" + entries.map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join("&");
+}
+
+export function fetchDashboardSummaryContext(): Promise<DashboardSummaryContext> {
+  return apiRequest<DashboardSummaryContext>("/dashboard/summary-context");
 }
 
 export async function fetchDashboardOverview(params: DashboardParams): Promise<DashboardOverview> {

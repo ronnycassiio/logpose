@@ -10,6 +10,7 @@ interface ProductSelectProps {
   products: { id: number; name: string }[];
   upsells?: UpsellOption[];
   className?: string;
+  id?: string;
 }
 
 /**
@@ -21,7 +22,7 @@ interface ProductSelectProps {
  * - "upsell-{upsell_id}" → filtrar por upsell
  */
 export function ProductSelect({
-  value, onValueChange, products, upsells = [], className,
+  value, onValueChange, products, upsells = [], className, id,
 }: ProductSelectProps) {
   // Agrupar upsells por product_id
   const upsellsByProduct = upsells.reduce<Record<number, UpsellOption[]>>(
@@ -37,7 +38,7 @@ export function ProductSelect({
 
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger className={className ?? "h-9 w-full"}>
+      <SelectTrigger id={id} className={className ?? "h-9 w-full"}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

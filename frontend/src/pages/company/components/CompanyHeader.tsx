@@ -1,4 +1,3 @@
-import { RiBuildingLine, RiSettings3Line } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 import { RefreshButton } from "@/components/RefreshButton";
 
@@ -10,26 +9,16 @@ interface CompanyHeaderProps {
 export function CompanyHeader({ onOpenSettings, onRefresh }: CompanyHeaderProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div className="flex items-center gap-3">
-        <div className="rounded-lg bg-primary/10 p-2.5">
-          <RiBuildingLine className="size-5 text-primary" />
-        </div>
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Empresa</h1>
-          <p className="text-sm text-muted-foreground">
-            Saúde financeira e projeções da sua operação
-          </p>
-        </div>
-      </div>
+      <h1 className="text-xl font-semibold tracking-tight">Empresa</h1>
       <div className="flex items-center gap-2">
-        <RefreshButton onRefresh={onRefresh} />
+        <RefreshButton onRefresh={onRefresh} label="Atualizar" showLabel />
         <Button
           variant="outline"
           className="gap-2 h-9"
+          aria-label="Custos operacionais"
           onClick={onOpenSettings}
         >
-          <RiSettings3Line className="size-4" />
-          <span className="hidden sm:inline">Configurações</span>
+          Custos operacionais
         </Button>
       </div>
     </div>

@@ -7,7 +7,6 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
-import { RiMoneyDollarBoxLine, RiBarChartLine, RiLineChartLine } from "@remixicon/react";
 import type { MonthlyFinancial, CompanySettings } from "@/types/company";
 
 const chartConfig = {
@@ -16,18 +15,6 @@ const chartConfig = {
   profit: { label: "Lucro", color: "var(--chart-2)" },
 } satisfies ChartConfig;
 
-const metricIcons = {
-  revenue: RiMoneyDollarBoxLine,
-  spend: RiBarChartLine,
-  profit: RiLineChartLine,
-};
-
-const metricColors = {
-  revenue: "var(--chart-1)",
-  spend: "var(--chart-4)",
-  profit: "var(--chart-2)",
-};
-
 function MonthlyTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
   return (
@@ -35,17 +22,9 @@ function MonthlyTooltip({ active, payload, label }: any) {
       <p className="text-xs font-medium text-muted-foreground mb-2.5">{label}</p>
       <div className="space-y-2">
         {payload.map((entry: any) => {
-          const key = entry.dataKey as keyof typeof metricIcons;
-          const Icon = metricIcons[key];
-          const color = metricColors[key];
+          const key = entry.dataKey as keyof typeof chartConfig;
           return (
             <div key={key} className="flex items-center gap-2.5">
-              <div
-                className="flex size-7 items-center justify-center rounded-full"
-                style={{ backgroundColor: `color-mix(in oklch, ${color}, transparent 85%)` }}
-              >
-                <Icon className="size-3.5" style={{ color }} />
-              </div>
               <div className="flex flex-1 items-center justify-between gap-4">
                 <span className="text-xs text-muted-foreground">{chartConfig[key]?.label}</span>
                 <span className="text-sm font-semibold tabular-nums">
@@ -78,8 +57,7 @@ export function MonthlyChart({ data, settings }: MonthlyChartProps) {
   const chartData = filteredData.map((m) => ({
     ...m,
     profit: m.revenue > 0
-      ? m.profit - (m.revenue * settings.tax_rate / 100)
-        - settings.operational_costs.reduce((s, c) => s + c.amount, 0)
+      ? m.profit - settings.operational_costs.reduce((s, c) => s + c.amount, 0)
       : 0,
   }));
 

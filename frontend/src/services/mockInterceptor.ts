@@ -8,6 +8,29 @@ import { productsData } from "../data/mock-products";
 import { funnelData } from "../data/mock-funnel";
 import { recoveryData } from "../data/mock-recovery";
 import { monthlyFinancialData, defaultCompanySettings } from "../data/mock-company";
+import type { FinancialSettings, MetaTax, SaleFee } from "../types/financialSettings";
+
+const previewCosts = {
+  products: [{ id: 1, name: "Aparelho abdominal", amount: 24.9 as number | null }, { id: 2, name: "Kit de treino", amount: null as number | null }],
+  fees: [{ platform: "kiwify", rate: 4, fixed: 1.2 }, { platform: "payt", rate: 3.5, fixed: 0.9 }, { platform: "api", rate: 0, fixed: 0 }],
+};
+
+const previewFinancial: FinancialSettings = {
+  taxes: [], fees: [], accounts: [{ id: 1, label: "Conta principal" }, { id: 2, label: "Conta secundária" }],
+  products: [
+    { source_name: "Cinta abdominal Bege P", display_name: "Cinta abdominal Bege P", recurrence: "none", amount: 0, sales: 20 },
+    { source_name: "Cinta abdominal Preta M", display_name: "Cinta abdominal Preta M", recurrence: "none", amount: 0, sales: 11 },
+  ],
+};
+const demoHistoricalCosts = new Map<string, number>();
+let previewRuleId = 0;
+
+function editDemoRules<T extends MetaTax | SaleFee>(rules: T[], method: string, id: number, body: T) {
+  if (method === "POST") rules.push({ ...body, id: ++previewRuleId });
+  const index = rules.findIndex(rule => rule.id === id);
+  if (method === "PUT" && index >= 0) rules[index] = { ...body, id };
+  if (method === "DELETE" && index >= 0) rules.splice(index, 1);
+}
 
 export async function getMockData(endpoint: string, _options?: any): Promise<any> {
   // Mock delay to simulate network
@@ -15,36 +38,143 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   const [path] = endpoint.split("?");
 
+  if (path === "/financial-settings") return structuredClone(previewFinancial);
+  if (path.startsWith("/financial-settings/")) {
+    const [, , group, id] = path.split("/");
+    if (group === "taxes") editDemoRules(previewFinancial.taxes, _options.method, Number(id), _options.body);
+    if (group === "fees") editDemoRules(previewFinancial.fees, _options.method, Number(id), _options.body);
+    if (group === "products" && _options.method === "PUT") {
+      const body = _options.body;
+      const row = previewFinancial.products.find(product => product.source_name === body.source_name);
+      if (row) {
+        row.display_name = body.display_name;
+        row.recurrence = body.recurrence;
+        row.amount = Number(body.amount);
+        if (body.apply === "all") demoHistoricalCosts.set(row.source_name, row.amount);
+      }
+    }
+    return null;
+  }
+  if (path === "/dashboard/summary-context") return {
+    lifetime_revenue: dailyRevenueData.reduce((sum, row) => sum + row.revenue, 0) * 3,
+    traffic_sources: ["Bio", "Meta Ads"],
+  };
+  if (path === "/dashboard/costs") return structuredClone(previewCosts);
+  if (path.startsWith("/dashboard/costs/") && _options?.method === "PUT") {
+    const [, , , kind, id] = path.split("/");
+    if (kind === "products") {
+      const product = previewCosts.products.find(product => product.id === Number(id));
+      if (product) product.amount = Number(_options.body.amount);
+    } else {
+      const fee = previewCosts.fees.find(fee => fee.platform === id);
+      if (fee) Object.assign(fee, _options.body);
+    }
+    return null;
+  }
+
   if (path === "/dashboard/overview") {
+    const query = new URLSearchParams(endpoint.split("?")[1]);
+    const preset = query.get("preset") ?? "today";
+    const accounts = query.get("meta_accounts")?.split(",") ?? ["1", "2"];
+    const source = query.get("source");
+    const sourceShare = source === "Meta Ads" ? 0.8 : source === "Bio" ? 0.2 : source === null ? 1 : 0;
+    const showMedia = source === null || source === "Meta Ads";
+    const revenueShare = sourceShare * ((accounts.includes("1") ? 0.83 : 0) + (accounts.includes("2") ? 0.17 : 0));
+    const spendShare = showMedia ? (accounts.includes("1") ? 0.35 : 0) + (accounts.includes("2") ? 0.65 : 0) : 0;
+    const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date());
+    const daysAgo = (days: number) => new Date(Date.parse(today) - days * 86400000).toISOString().slice(0, 10);
+    const monthStart = today.slice(0, 7) + "-01";
+    const lastMonthEnd = new Date(Date.parse(monthStart) - 86400000).toISOString().slice(0, 10);
+    const periods: Record<string, [string, string]> = {
+      today: [today, today],
+      yesterday: [daysAgo(1), daysAgo(1)],
+      "7d": [daysAgo(6), today],
+      this_month: [monthStart, today],
+      last_month: [lastMonthEnd.slice(0, 7) + "-01", lastMonthEnd],
+      custom: [query.get("start_date") ?? "", query.get("end_date") ?? ""],
+    };
+    const [from, to] = periods[preset] ?? ["", today];
+    const sample = [...dailyRevenueData, ...dailyRevenueData, ...dailyRevenueData];
+    const daily = sample.map((row, index) => {
+      const revenue = row.revenue * revenueShare;
+      const spend = row.spend * spendShare;
+      return { date: daysAgo(sample.length - index - 1), revenue, spend, profit: revenue - spend,
+        sales: Math.round(revenue / kpiData.averageTicket) };
+    }).filter(row => (revenueShare || spendShare) && row.date >= from && row.date <= to);
+    const revenue = daily.reduce((sum, row) => sum + row.revenue, 0);
+    const spend = daily.reduce((sum, row) => sum + row.spend, 0);
+    const sales = daily.reduce((sum, row) => sum + row.sales, 0);
+    const ratio = revenue / kpiData.totalRevenue;
+    const clicks = Math.round(kpiData.totalClicks * spendShare * daily.length / 28);
+    const mainProductSales = Math.round(sales * 20 / 31);
+    const metaSales = source === "Bio" ? 0 : source === "Meta Ads" ? sales : Math.round(sales * 0.8);
+    const pixSales = Math.floor(sales * 0.74);
+    const cardSales = Math.floor(sales * 0.24);
+    const platforms = platformData.map((row, index) => ({
+      ...row, value: row.value * ratio, sales: index === 0 ? Math.round(sales * 0.62) : sales - Math.round(sales * 0.62),
+    }));
+    const [first, second] = previewFinancial.products;
+    const productCost = mainProductSales * (demoHistoricalCosts.get(first.source_name) ?? 0) +
+      (sales - mainProductSales) * (demoHistoricalCosts.get(second.source_name) ?? 0);
+    const saleFees = previewFinancial.fees.filter(fee => !fee.included_in_commission).reduce((sum, fee) => {
+      const matching = fee.method === "all" ? pixSales + cardSales : fee.method === "pix" ? pixSales : fee.method === "card" ? cardSales : 0;
+      const amountPerSale = fee.type === "fixed" ? Number(fee.value) : (sales ? revenue / sales : 0) * Number(fee.value) / 100;
+      return sum + matching * (Math.round(amountPerSale * 100) / 100);
+    }, 0);
+    const metaTax = [1, 2].reduce((sum, id) => {
+      if (!spendShare || !accounts.includes(String(id))) return sum;
+      const rules = [...previewFinancial.taxes].reverse();
+      const selected = rules.find(rule => rule.scope === "accounts" && rule.account_ids.includes(id)) ??
+        rules.find(rule => rule.scope === "currency") ?? rules.find(rule => rule.scope === "all");
+      return sum + spend * (id === 1 ? 0.35 : 0.65) / spendShare * Number(selected?.rate ?? 0) / 100;
+    }, 0);
     return {
-      kpis: {
-        total_revenue: kpiData.totalRevenue,
-        total_spend: kpiData.totalSpend,
-        profit: kpiData.profit,
-        total_sales: kpiData.totalSales,
-        average_ticket: kpiData.averageTicket,
-        cpa: kpiData.cpa,
-        roas: kpiData.roas,
-        profit_margin: kpiData.profitMargin,
-        conversion_rate: kpiData.conversionRate,
-        total_clicks: kpiData.totalClicks,
-        chargeback_amount: kpiData.chargebackAmount,
-        chargeback_rate: kpiData.chargebackRate,
-        refunded_count: 45,
-        chargeback_count: 22,
+      costs: {
+        product_cost: productCost,
+        orders_without_product_cost: 0,
+        gross_revenue: revenue, known_gross_revenue: revenue, received_revenue: revenue,
+        sale_fees: saleFees, meta_tax: metaTax,
       },
-      daily_revenue: dailyRevenueData,
-      platform_distribution: platformData,
-      top_campaigns: topCampaigns.map(c => ({
-        name: c.name,
-        spend: c.spend,
-        revenue: c.revenue,
-        sales: c.sales,
-        profit: c.revenue - c.spend,
-        roas: c.roas,
-        cpa: c.cpa,
-      })),
-      hourly_sales: hourlyData,
+      sales_by_product: sales ? [
+        { name: first.display_name, sales: mainProductSales, revenue: revenue * 20 / 31 },
+        { name: second.display_name, sales: sales - mainProductSales, revenue: revenue * 11 / 31 },
+      ].filter(row => row.sales > 0) : [],
+      payment_approval: [
+        { method: "card", approved: cardSales, total: cardSales },
+        { method: "pix", approved: pixSales, total: Math.ceil(pixSales / 0.8) },
+        { method: "boleto", approved: 0, total: 0 },
+      ],
+      sales_by_payment: [
+        { method: "pix", sales: pixSales },
+        { method: "card", sales: cardSales },
+        { method: "boleto", sales: 0 },
+        { method: "other", sales: sales - pixSales - cardSales },
+      ],
+      sales_by_source: sales ? [
+        { name: "Meta Ads", sales: metaSales, revenue: revenue * (source === "Meta Ads" ? 1 : source === "Bio" ? 0 : 0.8) },
+        { name: "Bio", sales: sales - metaSales, revenue: revenue * (source === "Bio" ? 1 : source === "Meta Ads" ? 0 : 0.2) },
+      ].filter(source => source.sales > 0) : [],
+      kpis: {
+        total_revenue: revenue, total_spend: spend, profit: revenue - spend, total_sales: sales,
+        average_ticket: sales ? revenue / sales : 0, cpa: sales ? spend / sales : 0,
+        roas: spend ? revenue / spend : 0, profit_margin: revenue ? (revenue - spend) / revenue * 100 : 0,
+        conversion_rate: clicks ? Number((sales / clicks * 100).toFixed(2)) : 0, total_clicks: clicks,
+        chargeback_amount: kpiData.chargebackAmount * ratio, chargeback_rate: sales ? kpiData.chargebackRate : 0,
+        refunded_count: Math.round(45 * ratio), chargeback_count: Math.round(22 * ratio),
+      },
+      conversion_funnel: showMedia && (accounts.includes("1") || accounts.includes("2")) ? {
+        link_clicks: clicks,
+        landing_page_views: Math.round(clicks * 0.72),
+        add_to_cart: Math.round(clicks * 0.17),
+        checkout_starts: Math.max(sales + Math.round(sales * 0.3), Math.round(clicks * 0.09)),
+        orders_started: sales + Math.round(sales * 0.3),
+        orders_approved: sales,
+      } : null,
+      daily_revenue: daily,
+      platform_distribution: sales ? platforms : [],
+      top_campaigns: sales && showMedia ? topCampaigns.slice(0, 1).map(row => ({ ...row, revenue, spend, sales,
+        profit: revenue - spend, roas: spend ? revenue / spend : 0, cpa: spend / sales })) : [],
+      hourly_sales: hourlyData.map(row => ({ ...row, revenue: row.revenue * ratio, sales: Math.round(row.sales * ratio) })),
     };
   }
 
@@ -154,8 +284,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
         products: [{ id: 1, name: "Produto Mock" }],
         platforms: [{ value: "kiwify", label: "Kiwify" }],
         accounts: [
-          { slug: "act_123456789", name: "Log Pose - Oficial", platform: "facebook" },
-          { slug: "act_987654321", name: "Log Pose - Secundária", platform: "facebook" }
+          { slug: "act_123456789", name: "TRACKR - Oficial", platform: "facebook" },
+          { slug: "act_987654321", name: "TRACKR - Secundária", platform: "facebook" }
         ],
         upsells: [],
         campaigns: ["Campanha Mock"]
@@ -195,8 +325,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
         products: [{ id: 1, name: "Produto Mock" }],
         platforms: [{ value: "kiwify", label: "Kiwify" }],
         accounts: [
-          { slug: "act_123456789", name: "Log Pose - Oficial", platform: "facebook" },
-          { slug: "act_987654321", name: "Log Pose - Secundária", platform: "facebook" }
+          { slug: "act_123456789", name: "TRACKR - Oficial", platform: "facebook" },
+          { slug: "act_987654321", name: "TRACKR - Secundária", platform: "facebook" }
         ],
         upsells: []
       };
@@ -305,7 +435,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
   if (path.startsWith("/company")) {
     if (path.includes("settings")) {
       return {
-        tax_rate: defaultCompanySettings.taxRate,
+        tax_rate: 0,
         operational_costs: defaultCompanySettings.operationalCosts,
       };
     }
@@ -407,8 +537,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path === "/facebook/accounts") {
     return [
-      { id: 1, label: "Log Pose - Oficial", account_id: "act_123456789", created_at: "2026-01-01T00:00:00" },
-      { id: 2, label: "Log Pose - Secundária", account_id: "act_987654321", created_at: "2026-02-01T00:00:00" },
+      { id: 1, label: "TRACKR - Oficial", account_id: "act_123456789", created_at: "2026-01-01T00:00:00" },
+      { id: 2, label: "TRACKR - Secundária", account_id: "act_987654321", created_at: "2026-02-01T00:00:00" },
     ];
   }
 
@@ -434,7 +564,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
   if (path === "/campaigns/create/pixels") {
     return {
       pixels: [
-        { id: "px_1234567890", name: "Pixel Principal - Log Pose", last_fired_time: "2026-05-01T14:30:00" },
+        { id: "px_1234567890", name: "Pixel Principal - TRACKR", last_fired_time: "2026-05-01T14:30:00" },
         { id: "px_0987654321", name: "Pixel Secundário - Checkout", last_fired_time: "2026-04-30T22:10:00" },
       ],
     };
@@ -445,12 +575,12 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
       pages: [
         {
           id: "pg_111222333",
-          name: "Log Pose Oficial",
+          name: "TRACKR Oficial",
           picture: { data: { url: "https://ui-avatars.com/api/?name=Log+Pose&background=6366f1&color=fff&size=64" } },
         },
         {
           id: "pg_444555666",
-          name: "Log Pose - Marketing Digital",
+          name: "TRACKR - Marketing Digital",
           picture: { data: { url: "https://ui-avatars.com/api/?name=Marketing&background=10b981&color=fff&size=64" } },
         },
       ],
@@ -492,8 +622,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
       ads_created: 2,
       errors: [],
       account_results: [
-        { account_id: 1, account_label: "Log Pose - Oficial", success: true, campaigns_created: 1, ads_created: 1, errors: [] },
-        { account_id: 2, account_label: "Log Pose - Secundária", success: true, campaigns_created: 1, ads_created: 1, errors: [] },
+        { account_id: 1, account_label: "TRACKR - Oficial", success: true, campaigns_created: 1, ads_created: 1, errors: [] },
+        { account_id: 2, account_label: "TRACKR - Secundária", success: true, campaigns_created: 1, ads_created: 1, errors: [] },
       ],
     };
   }
@@ -510,7 +640,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path === "/gemini/accounts") {
     return [
-      { id: 1, name: "Log Pose AI", key_suffix: "demo", model: "gemini-2.0-flash", created_at: "2026-01-10T00:00:00" },
+      { id: 1, name: "TRACKR AI", key_suffix: "demo", model: "gemini-2.0-flash", created_at: "2026-01-10T00:00:00" },
     ];
   }
 
@@ -537,7 +667,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
     } else if (msg.includes("relatório") || msg.includes("resumo")) {
       response = `## 📋 Relatório Geral — Hoje\n\n**Desempenho Atual:**\n- Faturamento: **R$ 137.250**\n- Gastos: R$ 46.350\n- Lucro: **R$ 90.900** (margem 66%)\n- Vendas: 981\n- ROAS médio: **3,06x**\n\n**Destaques:**\n✅ Mentoria Premium com ROAS 4,0x — escale com prioridade\n⚠️ Curso Marketing com ROAS 2,86 — revisar criativos\n🔴 PLR Bundle Pack pausado — aguardando otimização\n\n**Recomendação do dia:** Aloque mais verba na Mentoria Premium e teste novos criativos UGC no Curso Marketing Digital.`;
     } else {
-      response = `Olá! Sou a **LOG POSE AI**, sua assistente de análise de campanhas. 🧭\n\nPosso te ajudar com:\n\n- 📊 **Análise de ROAS, CPA e métricas** das suas campanhas\n- 🎯 **Recomendações** de quais campanhas escalar ou pausar\n- 💡 **Insights sobre criativos** de melhor desempenho\n- 📋 **Relatórios resumidos** da operação\n- 🚀 **Estratégias de escala** segura\n\nMe pergunte algo como: *"Qual campanha tem melhor ROAS?"*, *"O que devo pausar?"* ou *"Como posso escalar?"*`;
+      response = `Olá! Sou a **TRACKR AI**, sua assistente de análise de campanhas. 🧭\n\nPosso te ajudar com:\n\n- 📊 **Análise de ROAS, CPA e métricas** das suas campanhas\n- 🎯 **Recomendações** de quais campanhas escalar ou pausar\n- 💡 **Insights sobre criativos** de melhor desempenho\n- 📋 **Relatórios resumidos** da operação\n- 🚀 **Estratégias de escala** segura\n\nMe pergunte algo como: *"Qual campanha tem melhor ROAS?"*, *"O que devo pausar?"* ou *"Como posso escalar?"*`;
     }
 
     return { response };
@@ -546,7 +676,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
   if (path === "/gemini/daily-report") {
     return {
       spend_today: 1580,
-      response: `## 🌅 Relatório Diário — Log Pose AI\n\n**Bom dia!** Aqui está o resumo de hoje:\n\n### 💰 Financeiro\n- **Faturamento:** R$ 4.890\n- **Gasto:** R$ 1.580\n- **Lucro estimado:** R$ 3.310\n- **ROAS do dia:** 3,09x\n\n### 🏆 Destaques\n1. **Mentoria Premium** — melhor ROAS do dia (4,1x) ✅\n2. **Lançamento VIP** — CPA de R$ 41 (abaixo da meta) ✅\n3. **Curso Marketing** — ROAS em queda (2,7x) ⚠️\n\n### 📌 Ações Recomendadas\n- Aumentar orçamento da **Mentoria Premium** em 20%\n- Revisar criativos do **Curso Marketing Digital**\n- Pausar conjunto "Broad 18-55" (ROAS 2,07x)\n\n> Quer que eu execute alguma dessas ações?`,
+      response: `## 🌅 Relatório Diário — TRACKR AI\n\n**Bom dia!** Aqui está o resumo de hoje:\n\n### 💰 Financeiro\n- **Faturamento:** R$ 4.890\n- **Gasto:** R$ 1.580\n- **Lucro estimado:** R$ 3.310\n- **ROAS do dia:** 3,09x\n\n### 🏆 Destaques\n1. **Mentoria Premium** — melhor ROAS do dia (4,1x) ✅\n2. **Lançamento VIP** — CPA de R$ 41 (abaixo da meta) ✅\n3. **Curso Marketing** — ROAS em queda (2,7x) ⚠️\n\n### 📌 Ações Recomendadas\n- Aumentar orçamento da **Mentoria Premium** em 20%\n- Revisar criativos do **Curso Marketing Digital**\n- Pausar conjunto "Broad 18-55" (ROAS 2,07x)\n\n> Quer que eu execute alguma dessas ações?`,
     };
   }
 

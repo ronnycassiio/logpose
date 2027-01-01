@@ -4,7 +4,6 @@ export interface CompanyKpiResult {
   totalRevenue: number;
   totalSpend: number;
   totalProfit: number;
-  taxAmount: number;
   totalOpCosts: number;
   netProfit: number;
   avgMonthlyRevenue: number;
@@ -31,8 +30,7 @@ export function calcCompanyKpis(
   const totalOpCosts =
     settings.operational_costs.reduce((s, c) => s + c.amount, 0) *
     activeMonths.length;
-  const taxAmount = totalRevenue * (settings.tax_rate / 100);
-  const netProfit = totalProfit - taxAmount - totalOpCosts;
+  const netProfit = totalProfit - totalOpCosts;
   const avgMonthlyRevenue =
     activeMonths.length > 0 ? totalRevenue / activeMonths.length : 0;
   const projectedAnnualRevenue = avgMonthlyRevenue * 12;
@@ -61,7 +59,6 @@ export function calcCompanyKpis(
     totalRevenue,
     totalSpend,
     totalProfit,
-    taxAmount,
     totalOpCosts,
     netProfit,
     avgMonthlyRevenue,

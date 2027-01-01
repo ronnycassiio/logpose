@@ -18,6 +18,8 @@ from api.auth.login import router as login_router
 from api.auth.profile import router as profile_router
 from api.company.settings import router as company_router
 from api.company.dashboard import router as company_dash_router
+from api.dashboard.costs import router as dashboard_costs_router
+from api.dashboard.financial_rules import router as financial_settings_router
 from api.vturb.accounts import router as vturb_router
 from api.facebook.accounts import router as facebook_router
 from api.facebook.discover import router as facebook_discover_router
@@ -81,7 +83,7 @@ Base.metadata.create_all(bind=engine)
 run_sql_migrations()
 encrypt_existing_credentials(engine)
 
-app = FastAPI(title="Log Pose", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="TRACKR", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.get("/api/health", include_in_schema=False)
@@ -94,6 +96,8 @@ app.include_router(setup_router, prefix="/api")
 app.include_router(login_router, prefix="/api")
 app.include_router(company_router, prefix="/api")
 app.include_router(company_dash_router, prefix="/api")
+app.include_router(dashboard_costs_router, prefix="/api")
+app.include_router(financial_settings_router, prefix="/api")
 app.include_router(profile_router, prefix="/api")
 app.include_router(vturb_router, prefix="/api")
 app.include_router(facebook_router, prefix="/api")

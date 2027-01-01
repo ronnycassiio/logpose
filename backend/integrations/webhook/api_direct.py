@@ -23,11 +23,20 @@ def parse_api_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhookEv
             logger.warning(f"Status desconhecido recebido via API: '{status_raw}'. Usando PENDING.")
             status = TransactionStatus.PENDING
 
+        amount = payload.get("amount")
+        if amount is None:
+            amount = payload.get("commission_amount")
+        if amount is None:
+            amount = payload.get("gross_amount", 0)
+
         return StandardizedWebhookEvent(
             external_id=str(payload.get("external_id", "")),
             platform=PaymentPlatform.API,
             status=status,
-            amount=float(payload.get("amount", 0.0)),
+            amount=float(amount if amount is not None else 0),
+            gross_amount=payload.get("gross_amount"),
+            commission_amount=payload.get("commission_amount"),
+            payment_method=payload.get("payment_method"),
             product_external_id=str(payload.get("product_external_id", "")),
             product_name=str(payload.get("product_name", "")),
             product_price=float(payload.get("product_price", 0.0)),

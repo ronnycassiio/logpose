@@ -1,9 +1,10 @@
-const CACHE_NAME = 'logpose-v3';
+const CACHE_NAME = 'trackr-v4';
 
 const STATIC_ASSETS = [
   '/',
   '/dashboard',
   '/manifest.json',
+  '/trackr-logo.png',
   '/icons/pwa-192.png',
   '/icons/pwa-512.png',
 ];

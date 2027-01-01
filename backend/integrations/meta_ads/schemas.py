@@ -58,6 +58,7 @@ class AdInsights(BaseModel):
 
 
 class AccountInsightsSummary(BaseModel):
+    meta_tax: float = 0
     """Métricas agregadas da conta inteira."""
     spend: float = 0.0
     clicks: int = 0
@@ -66,3 +67,4 @@ class AccountInsightsSummary(BaseModel):
     ctr: float = 0.0
     landing_page_views: int = 0
     initiate_checkout: int = 0
+    add_to_cart: int = 0

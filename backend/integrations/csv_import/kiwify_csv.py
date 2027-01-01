@@ -56,6 +56,7 @@ def parse_kiwify_csv(file_content: bytes) -> list[ImportRow]:
             product_external_id=product_name,
             product_ticket=_safe_float(raw.get("Preço base do produto", "0")),
             amount=_safe_float(raw.get("Valor líquido", "0")),
+            payment_method=raw.get("Método de pagamento") or raw.get("Forma de pagamento"),
             customer_name=raw.get("Cliente", "").strip() or None,
             customer_email=raw.get("Email", "").strip(),
             customer_cpf=raw.get("CPF / CNPJ", "").strip() or None,

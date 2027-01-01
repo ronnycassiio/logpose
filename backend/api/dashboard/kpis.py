@@ -3,6 +3,8 @@ Cálculo dos KPIs do dashboard com dados de transações + Meta Ads.
 """
 from typing import Optional
 
+from sqlalchemy import func
+
 from database.models.transaction import Transaction, TransactionStatus
 from integrations.meta_ads.schemas import AccountInsightsSummary
 
@@ -14,17 +16,18 @@ def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary]) -> dict:
     Transações: revenue, sales, chargebacks, refunds, ticket médio
     Meta Ads: spend, clicks, impressions → profit, ROAS, CPA, conversion_rate
     """
-    all_rows = base.all()
-    approved = [t for t in all_rows if t.status == TransactionStatus.APPROVED]
-    refunded = [t for t in all_rows if t.status == TransactionStatus.REFUNDED]
-    chargebacks = [t for t in all_rows if t.status == TransactionStatus.CHARGEBACK]
-
-    total_revenue = sum(t.amount for t in approved)
-    total_sales = len(approved)
-    chargeback_amount = sum(t.amount for t in chargebacks)
+    rows = base.with_entities(
+        Transaction.status, func.count(Transaction.id), func.sum(Transaction.amount)
+    ).group_by(Transaction.status).all()
+    totals = {status: (count, float(amount or 0)) for status, count, amount in rows}
+    total_sales, total_revenue = totals.get(TransactionStatus.APPROVED, (0, 0))
+    refunded_count, _ = totals.get(TransactionStatus.REFUNDED, (0, 0))
+    chargeback_count, chargeback_amount = totals.get(TransactionStatus.CHARGEBACK, (0, 0))
+    paid_count = total_sales + refunded_count + chargeback_count
+    refund_rate = round(refunded_count / paid_count * 100, 2) if paid_count else 0
     avg_ticket = total_revenue / total_sales if total_sales > 0 else 0
     chargeback_rate = (
-        (len(chargebacks) / total_sales * 100) if total_sales > 0 else 0
+        (chargeback_count / total_sales * 100) if total_sales > 0 else 0
     )
 
     # Dados da Meta Ads
@@ -53,6 +56,7 @@ def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary]) -> dict:
         "total_clicks": total_clicks,
         "chargeback_amount": chargeback_amount,
         "chargeback_rate": round(chargeback_rate, 2),
-        "refunded_count": len(refunded),
-        "chargeback_count": len(chargebacks),
+        "refunded_count": refunded_count,
+        "refund_rate": refund_rate,
+        "chargeback_count": chargeback_count,
     }

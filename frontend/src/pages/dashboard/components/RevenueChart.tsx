@@ -68,7 +68,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
   if (data.length === 0) {
     return (
       <Card className="border-border/40">
-        <CardContent className="flex items-center justify-center h-[340px] text-muted-foreground">
+        <CardContent className="flex items-center justify-center h-[var(--dashboard-chart-height,340px)] min-h-24 text-muted-foreground">
           Sem dados no período
         </CardContent>
       </Card>
@@ -84,7 +84,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
         </CardDescription>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
+        <ChartContainer config={chartConfig} className="aspect-auto h-[var(--dashboard-chart-height,280px)] min-h-24 w-full">
           <AreaChart data={data}>
             <defs>
               <linearGradient id="fillRevenue" x1="0" y1="0" x2="0" y2="1">

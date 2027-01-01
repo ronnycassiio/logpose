@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { DashboardOverview } from "@/types/dashboard";
 import type { CompanySettings } from "@/types/company";
 import { fetchDashboardOverview } from "@/services/dashboard";
@@ -6,7 +6,7 @@ import { fetchCompanySettings } from "@/services/company";
 import { useCachedQuery } from "./useCachedQuery";
 import { parseProductFilterValue } from "@/utils/product-filter";
 
-export type DatePreset = "today" | "7d" | "14d" | "30d" | "90d" | "all" | "custom";
+export type DatePreset = "all" | "today" | "yesterday" | "7d" | "this_month" | "last_month" | "custom";
 
 export interface DashboardFilters {
   datePreset: DatePreset;
@@ -15,7 +15,8 @@ export interface DashboardFilters {
   product: string;
   platform: string;
   accountSlug: string;
-  taxEnabled: boolean;
+  trafficSource: string | null;
+  metaAccountIds: number[] | null;
   opCostsEnabled: boolean;
 }
 
@@ -26,41 +27,48 @@ export const dashboardFilterDefaults: DashboardFilters = {
   product: "all",
   platform: "all",
   accountSlug: "all",
-  taxEnabled: false,
+  trafficSource: null,
+  metaAccountIds: null,
   opCostsEnabled: false,
 };
 
 export function useDashboard() {
   const [filters, setFilters] = useState<DashboardFilters>(dashboardFilterDefaults);
-
-  const buildParams = useCallback(() => {
-    const p: Record<string, unknown> = {
-      preset: filters.datePreset,
-    };
-    if (filters.datePreset === "custom") {
-      p.start_date = filters.dateStart;
-      p.end_date = filters.dateEnd;
-    }
-    if (filters.platform !== "all") p.platform = filters.platform;
-    const pf = parseProductFilterValue(filters.product);
-    if (pf.product_id) p.product_id = pf.product_id;
-    if (pf.upsell_id) p.upsell_id = pf.upsell_id;
-    if (filters.accountSlug !== "all") p.account_slug = filters.accountSlug;
-    return p;
-  }, [filters]);
-
-  const params = buildParams();
-
-  const { data, isLoading: loading, reload } = useCachedQuery<DashboardOverview>({
-    cachePrefix: "dashboard",
-    params,
-    queryFn: () => fetchDashboardOverview(params as Record<string, string | number | undefined>),
+  const [reloadCount, setReloadCount] = useState(0);
+  const [result, setResult] = useState<{ key: string; data?: DashboardOverview; error?: string; updatedAt?: number }>();
+  const { product_id, upsell_id } = parseProductFilterValue(filters.product);
+  const isCustom = filters.datePreset === "custom";
+  const needsDates = isCustom && (!filters.dateStart || !filters.dateEnd || filters.dateStart > filters.dateEnd);
+  const queryKey = JSON.stringify({
+    preset: filters.datePreset,
+    start_date: isCustom ? filters.dateStart : undefined,
+    end_date: isCustom ? filters.dateEnd : undefined,
+    platform: filters.platform === "all" ? undefined : filters.platform,
+    product_id, upsell_id,
+    source: filters.trafficSource ?? undefined,
+    account_slug: filters.accountSlug === "all" ? undefined : filters.accountSlug,
+    meta_accounts: filters.metaAccountIds === null ? undefined : filters.metaAccountIds.join(",") || "none",
   });
+  const requestKey = `${reloadCount}:${queryKey}`;
+  useEffect(() => {
+    if (needsDates) return;
+    let current = true;
+    fetchDashboardOverview(JSON.parse(queryKey)).then(data => {
+      if (current) setResult({ key: requestKey, data, updatedAt: Date.now() });
+    }).catch(error => {
+      if (current) setResult({ key: requestKey, error: error instanceof Error ? error.message : "Não foi possível carregar o dashboard." });
+    });
+    return () => { current = false; };
+  }, [needsDates, queryKey, requestKey]);
 
+  const reload = useCallback(async () => {
+    setReloadCount(count => count + 1);
+  }, []);
   const { data: settings } = useCachedQuery<CompanySettings>({
     cachePrefix: "company-settings",
     queryFn: fetchCompanySettings,
   });
-
-  return { data, settings, loading, filters, setFilters, reload };
+  const display = result?.key === requestKey ? result : undefined;
+  return { data: display?.data, error: display?.error, needsDates, settings,
+    loading: !needsDates && !display, updatedAt: display?.updatedAt, filters, setFilters, reload };
 }

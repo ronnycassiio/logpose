@@ -28,7 +28,7 @@ export function SidebarNavGroup({
 }: SidebarNavGroupProps) {
   return (
     <SidebarGroup className="py-0.5">
-      <SidebarGroupLabel className="text-[10px] uppercase tracking-widest text-sidebar-foreground/50 px-3 mb-0">
+      <SidebarGroupLabel className="text-xs font-medium text-sidebar-foreground/75 px-3 mb-0">
         {label}
       </SidebarGroupLabel>
       <SidebarMenu className="gap-px">
@@ -37,7 +37,7 @@ export function SidebarNavGroup({
             <SidebarMenuButton
               isActive={currentPath === item.url}
               onClick={() => onNavigate(item.url)}
-              className="cursor-pointer h-8 px-3 gap-2.5 text-[13px]"
+              className="cursor-pointer h-8 px-3 gap-2.5 text-[13px] data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-primary"
             >
               <item.icon className="size-4" />
               <span>{item.title}</span>

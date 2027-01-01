@@ -1,4 +1,4 @@
-import { RiMegaphoneLine, RiSearchLine, RiAddLine, RiSettings3Line } from "@remixicon/react";
+import { RiSearchLine, RiAddLine, RiSettings3Line } from "@remixicon/react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -38,23 +38,14 @@ export function CampaignsHeader({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-primary/10 p-2.5">
-            <RiMegaphoneLine className="size-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Campanhas</h1>
-            <p className="text-sm text-muted-foreground">
-              Performance com vendas reais
-            </p>
-          </div>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
+        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Campanhas</h1>
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
           <div className="relative w-full sm:w-auto">
             <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
-              placeholder="Buscar campanha..."
+              placeholder="Buscar campanha"
+              aria-label="Buscar campanha"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
               className="pl-9 w-full sm:w-[220px] h-9 text-sm"
@@ -67,7 +58,7 @@ export function CampaignsHeader({
               onClick={() => navigate("/campaigns/create")}
             >
               <RiAddLine className="size-4" />
-              Nova Campanha
+              Nova campanha
             </Button>
             <BlurToggle
               blur={blur}

@@ -9,9 +9,11 @@ import { cn } from "@/lib/utils";
 interface RefreshButtonProps {
   onRefresh: () => Promise<void>;
   label?: string;
+  showLabel?: boolean;
+  className?: string;
 }
 
-export function RefreshButton({ onRefresh, label = "Atualizar dados" }: RefreshButtonProps) {
+export function RefreshButton({ onRefresh, label = "Atualizar dados", showLabel = false, className }: RefreshButtonProps) {
   const [spinning, setSpinning] = useState(false);
 
   const handleClick = useCallback(async () => {
@@ -31,8 +33,9 @@ export function RefreshButton({ onRefresh, label = "Atualizar dados" }: RefreshB
         <TooltipTrigger asChild>
           <Button
             variant="outline"
-            size="icon"
-            className="size-9 shrink-0"
+            size={showLabel ? "default" : "icon"}
+            className={cn(showLabel ? "h-10 shrink-0" : "size-9 shrink-0", className)}
+            aria-label={label}
             onClick={handleClick}
             disabled={spinning}
           >
@@ -42,6 +45,7 @@ export function RefreshButton({ onRefresh, label = "Atualizar dados" }: RefreshB
                 spinning && "animate-spin",
               )}
             />
+            {showLabel && label}
           </Button>
         </TooltipTrigger>
         <TooltipContent>

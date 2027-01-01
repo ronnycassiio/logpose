@@ -9,7 +9,7 @@ interface MetricCardProps {
   label: string;
   value: string;
   rawValue?: number;
-  icon: RemixiconComponentType;
+  icon?: RemixiconComponentType;
   color?: string;
   sub?: string;
   loading?: boolean;
@@ -28,13 +28,13 @@ export function MetricCard({ label, value, rawValue, icon: Icon, color = "text-f
   const isLongValue = displayValue.length > 12;
 
   return (
-    <Card className="border-border/40 hover:border-border/70 transition-colors overflow-hidden">
+    <Card className="min-w-0 gap-0 rounded-lg py-0 shadow-none">
       <CardContent className="p-3 sm:p-4 flex items-center gap-2 sm:gap-3">
-        <div className="flex size-7 sm:size-9 shrink-0 items-center justify-center rounded-lg bg-muted/60">
-          <Icon className={cn("size-4", color)} />
-        </div>
+        {Icon && <div className="hidden shrink-0 sm:block">
+          <Icon className={cn("size-4", color)} aria-hidden="true" />
+        </div>}
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground truncate">
+          <p className="text-xs font-medium text-muted-foreground">
             {label}
           </p>
           {loading ? (
@@ -44,7 +44,7 @@ export function MetricCard({ label, value, rawValue, icon: Icon, color = "text-f
               <p
                 className={cn(
                   "font-bold tabular-nums leading-tight truncate",
-                  isLongValue ? "text-[10px] sm:text-xs" : "text-sm sm:text-base",
+                  isLongValue ? "text-[10px] sm:text-xs" : "text-lg sm:text-xl",
                 )}
                 title={titleAttr}
               >

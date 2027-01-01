@@ -1,5 +1,6 @@
+from decimal import Decimal
 from typing import Optional
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from database.models.transaction import TransactionStatus, PaymentPlatform
 
 class StandardizedWebhookEvent(BaseModel):
@@ -11,6 +12,8 @@ class StandardizedWebhookEvent(BaseModel):
     platform: PaymentPlatform
     status: TransactionStatus
     amount: float
+    gross_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
+    commission_amount: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
     
     original_status: Optional[str] = None
     payment_method: Optional[str] = None

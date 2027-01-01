@@ -146,6 +146,8 @@ class MetaAdsClient:
         self,
         endpoint: str,
         params: dict[str, Any] | None = None,
+        *,
+        require_complete: bool = False,
     ) -> list[dict[str, Any]]:
         """
         Busca todas as páginas de resultado (paginação automática).
@@ -166,6 +168,8 @@ class MetaAdsClient:
                 # Propaga erros de auth para tratamento pelo serviço
                 raise
             except httpx.HTTPStatusError as e:
+                if require_complete:
+                    raise
                 logger.warning(
                     f"Paginação parou com status {e.response.status_code} "
                     f"({len(all_data)} itens coletados). Endpoint: {endpoint}"
