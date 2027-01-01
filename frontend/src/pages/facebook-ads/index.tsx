@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FacebookHeader } from "./components/FacebookHeader";
 import { FacebookTable } from "./components/FacebookTable";
+import { MetaProfiles } from "./components/MetaProfiles";
 import { AddAccountModal } from "./components/AddAccountModal";
 import { SyncAccountsModal } from "./components/SyncAccountsModal";
 import { UpdateTokenModal } from "./components/UpdateTokenModal";
@@ -12,7 +13,7 @@ import type { FacebookAccountAPI } from "@/services/integrations";
 export default function FacebookAdsPage() {
   const {
     accounts, isLoading, addAccount, bulkAddAccounts,
-    removeAccount, removeAccounts, syncAccounts, updateToken,
+    removeAccount, removeAccounts, syncAccounts, updateToken, reload,
   } = useFacebookAccounts();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -114,6 +115,7 @@ export default function FacebookAdsPage() {
   return (
     <div className="flex flex-col gap-6 p-6">
       <FacebookHeader onAddAccount={openAddModal} />
+      <MetaProfiles onAccountsChanged={reload} />
       <FacebookTable
         accounts={accounts}
         isLoading={isLoading}

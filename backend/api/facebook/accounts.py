@@ -149,6 +149,7 @@ def update_account_token(
     if not account:
         raise HTTPException(status_code=404, detail="Conta Facebook não encontrada")
     account.access_token = payload.access_token
+    account.meta_profile_id = None
     account.token_valid = True
     db.commit()
     db.refresh(account)
