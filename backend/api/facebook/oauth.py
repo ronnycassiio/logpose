@@ -1,4 +1,5 @@
 import hashlib
+import logging
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -19,6 +20,7 @@ from database.models.admin import Admin, UserRole
 from database.models.facebook_account import FacebookAccount, MetaOAuthAttempt, MetaProfile
 
 router = APIRouter(prefix="/facebook/oauth", tags=["facebook"])
+logger = logging.getLogger(__name__)
 manage_meta = require_role(UserRole.owner, UserRole.admin)
 CALLBACK_PATH = "/api/facebook/oauth/callback"
 STATE_COOKIE = "trackr_meta_oauth"
@@ -72,8 +74,13 @@ async def _graph(client: httpx.AsyncClient, edge: str, *, params=None, token=Non
         data = response.json()
         if response.is_success and isinstance(data, dict) and "error" not in data:
             return data
-    except (httpx.HTTPError, ValueError):
-        pass
+        error = data.get("error", {}) if isinstance(data, dict) else {}
+        logger.warning("Meta OAuth request failed: edge=%s status=%s code=%s subcode=%s",
+                       edge, response.status_code,
+                       error.get("code") if isinstance(error.get("code"), int) else None,
+                       error.get("error_subcode") if isinstance(error.get("error_subcode"), int) else None)
+    except (httpx.HTTPError, ValueError) as exc:
+        logger.warning("Meta OAuth request failed: edge=%s error_type=%s", edge, type(exc).__name__)
     raise MetaRequestError
 
 
@@ -156,26 +163,32 @@ async def callback(
         return _return_to_panel("cancelled", clear_cookie=True)
 
     app_id, _, app_secret, redirect_uri = config
+    stage = "code exchange"
     try:
         async with httpx.AsyncClient(timeout=15.0) as client:
             initial = await _graph(client, "oauth/access_token", params={
                 "client_id": app_id, "client_secret": app_secret, "redirect_uri": redirect_uri, "code": code,
             })
+            stage = "long-lived token exchange"
             extended = await _graph(client, "oauth/access_token", params={
                 "grant_type": "fb_exchange_token", "client_id": app_id, "client_secret": app_secret,
                 "fb_exchange_token": initial["access_token"],
             })
             token = extended["access_token"]
             expires_at = _now() + timedelta(seconds=int(extended["expires_in"]))
+            stage = "profile"
             identity = await _graph(client, "me", params={"fields": "id,name"}, token=token)
+            stage = "permissions"
             permissions = await _graph(client, "me/permissions", token=token)
             if not any(item.get("permission") == "ads_read" and item.get("status") == "granted"
                        for item in permissions.get("data", [])):
                 raise MetaRequestError
             profile_id = identity["id"]
             profile_name = identity["name"][:255]
+        stage = "ad account discovery"
         accessible = await _ad_accounts(token)
-    except (MetaRequestError, KeyError, TypeError, ValueError, OverflowError):
+    except (MetaRequestError, KeyError, TypeError, ValueError, OverflowError) as exc:
+        logger.warning("Meta OAuth callback failed: stage=%s error_type=%s", stage, type(exc).__name__)
         return _return_to_panel("failed", clear_cookie=True)
 
     values = {"name": profile_name, "access_token": token, "expires_at": expires_at}
