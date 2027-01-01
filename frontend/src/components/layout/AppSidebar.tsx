@@ -126,8 +126,8 @@ export function AppSidebar() {
       collapsible="none"
       className="h-full min-h-0 shrink-0 overflow-hidden rounded-xl"
     >
-      <SidebarHeader className="shrink-0 px-5 py-5">
-        <TrackrLogo className="w-36 max-w-full" />
+      <SidebarHeader className="shrink-0 items-center px-5 py-5">
+        <TrackrLogo className="w-48 max-w-full" />
       </SidebarHeader>
       <SidebarContent role="region" aria-label="Menu lateral do TRACKR" tabIndex={0}
         className="gap-0 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-gutter:stable]">

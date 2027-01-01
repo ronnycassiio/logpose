@@ -1,10 +1,11 @@
-const CACHE_NAME = 'trackr-v4';
+const CACHE_NAME = 'trackr-v5';
 
 const STATIC_ASSETS = [
   '/',
   '/dashboard',
   '/manifest.json',
   '/trackr-logo.png',
+  '/trackr-favicon.png',
   '/icons/pwa-192.png',
   '/icons/pwa-512.png',
 ];

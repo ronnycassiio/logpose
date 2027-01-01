@@ -14,21 +14,26 @@ export const minimumWidth = 6;
 export const rowPixels = 8;
 
 const widths: Record<WidgetId, number> = {
-  revenue: 13, netRevenue: 12, metaTax: 12, spend: 13, profit: 11, margin: 11, funnel: 28, roas: 10, roi: 10,
-  sales: 10, averageTicket: 10, approval: 24, refunds: 10, sources: 24, productCost: 12, fees: 16,
-  daily: 32, platforms: 16, campaigns: 24, hourly: 24, cpa: 10, weekdays: 24, products: 24, payments: 24,
+  revenue: 17, spend: 12, margin: 8, profit: 11, funnel: 17, sales: 12, roas: 8, roi: 11,
+  sources: 12, approval: 19, fees: 12, refunds: 8, productCost: 11, daily: 32, platforms: 17,
+  cpa: 12, campaigns: 31, payments: 24, products: 24, hourly: 24, weekdays: 24, averageTicket: 19,
+  netRevenue: 12, metaTax: 12,
 };
 
 const chartHeights: Partial<Record<WidgetId, number>> = {
-  funnel: 42, daily: 48, platforms: 46, campaigns: 39, hourly: 39,
-  weekdays: 38, products: 36, payments: 42, sources: 27, approval: 27,
+  funnel: 53, daily: 48, platforms: 52, campaigns: 39, hourly: 45,
+  weekdays: 45, products: 41, payments: 41, sources: 27, approval: 27,
 };
 
-export const defaultLayout: Widget[] = [
-  "revenue", "spend", "profit", "margin", "funnel", "roas", "roi", "sales", "averageTicket",
-  "refunds", "cpa", "netRevenue", "productCost", "fees", "metaTax", "sources", "approval", "payments", "products",
-  "daily", "platforms", "campaigns", "hourly", "weekdays",
-].map(id => ({ id: id as WidgetId, visible: true, width: widths[id as WidgetId], height: chartHeights[id as WidgetId] ?? 13 }));
+const defaultOrder: WidgetId[] = [
+  "revenue", "spend", "margin", "profit", "funnel", "sales", "roas", "roi", "sources", "approval",
+  "fees", "refunds", "productCost", "daily", "platforms", "cpa", "campaigns", "payments", "products",
+  "hourly", "weekdays", "averageTicket", "netRevenue", "metaTax",
+];
+
+export const defaultLayout: Widget[] = defaultOrder.map(id => ({
+  id, visible: id !== "daily", width: widths[id], height: chartHeights[id] ?? 13,
+}));
 
 export function clampHeight(height: number, id: WidgetId) {
   return Math.min(112, Math.max(chartHeights[id] ? 20 : 11, Math.round(height)));
