@@ -15,7 +15,7 @@
   var ENDPOINT = new URL("/api/jornada", script ? script.src : location.href).href;
   var UTMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"];
   var KEYS = UTMS.concat(["utm_id", "src", "sck", "fbclid", "gclid", "ttclid"]);
-  var TTL = 30 * 24 * 60 * 60 * 1000;
+  var TTL = 7 * 24 * 60 * 60 * 1000;
   var CHECKOUT_HOST = /(^|\.)(pay|payment|checkout|seguro|secure)\.|(^|\.)(kiwify|payt|hotmart|perfectpay|yampi|zedy|appmax|cartpanda|mycartpanda|ticto|monetizze|eduzz|braip|kirvano|cakto|greenn|lastlink)\./i;
   var CHECKOUT_PATH = /\/(checkout|checkouts|pay)(\/|$)/i;
 
@@ -69,41 +69,56 @@
     return marked(element, "checkout") || CHECKOUT_PATH.test(url.pathname) ||
       (url.hostname !== location.hostname && CHECKOUT_HOST.test(url.hostname));
   }
-  function shouldPass(url, element) {
-    return !marked(element, "ignore") && (url.origin !== location.origin || isCheckout(url, element));
+  function leavesSite(url, element) { return url.origin !== location.origin || isCheckout(url, element); }
+
+  // Quem chega sem UTM nem código de clique segue para o checkout como orgânico.
+  function paramsFor(url, element) {
+    var hasOrigin = KEYS.some(function (key) { return params[key]; });
+    var tagged = UTMS.some(function (key) { return url.searchParams.get(key); });
+    return !hasOrigin && !tagged && isCheckout(url, element) ? { utm_source: "organic" } : params;
   }
 
-  // Acrescenta só o que falta, sem reescrever os parâmetros que já estavam no link.
-  function withParams(url) {
-    var extra = KEYS.filter(function (key) { return params[key] && !url.searchParams.get(key); })
-      .map(function (key) { return key + "=" + encodeURIComponent(params[key]); }).join("&");
-    if (!extra) return null;
-    var base = url.href.slice(0, url.href.length - url.hash.length).replace(/[?&]$/, "");
-    return base + (base.indexOf("?") < 0 ? "?" : "&") + extra + url.hash;
+  // A origem real do visitante vale mais que uma UTM fixa no botão; o resto do link fica como estava.
+  function withParams(url, element) {
+    var source = paramsFor(url, element);
+    var replaces = UTMS.some(function (key) { return source[key]; });
+    var wanted = KEYS.filter(function (key) {
+      return source[key] && ((replaces && UTMS.indexOf(key) >= 0) || !url.searchParams.get(key));
+    });
+    var stale = replaces ? UTMS.filter(function (key) { return url.searchParams.has(key) && url.searchParams.get(key) !== source[key]; }) : [];
+    var missing = wanted.filter(function (key) { return url.searchParams.get(key) !== source[key]; });
+    if (!stale.length && !missing.length) return null;
+    var kept = url.search.slice(1).split("&").filter(function (part) {
+      return part && stale.indexOf(part.split("=")[0]) < 0;
+    });
+    var added = missing.map(function (key) { return key + "=" + encodeURIComponent(source[key]); });
+    return url.origin + url.pathname + "?" + kept.concat(added).join("&") + url.hash;
   }
 
   function decorateLink(link) {
     var url = link.getAttribute("href") && parse(link.href);
-    if (!url || !shouldPass(url, link)) return;
-    var next = withParams(url);
+    // Âncoras da própria página não recarregam nada.
+    if (!url || marked(link, "ignore") || (url.origin === location.origin && url.hash)) return;
+    var next = withParams(url, link);
     if (next) link.setAttribute("href", next);
   }
 
   function decorateForm(form) {
     var action = form.getAttribute("action");
     var url = action && parse(action);
-    if (!url || !shouldPass(url, form)) return;
+    if (!url || marked(form, "ignore") || !leavesSite(url, form)) return;
     if ((form.getAttribute("method") || "get").toLowerCase() !== "get") {
-      var next = withParams(url);
+      var next = withParams(url, form);
       if (next) form.setAttribute("action", next);
       return;
     }
+    var source = paramsFor(url, form);
     KEYS.forEach(function (key) {
-      if (!params[key] || form.querySelector('[name="' + key + '"]')) return;
+      if (!source[key] || form.querySelector('[name="' + key + '"]')) return;
       var input = document.createElement("input");
       input.type = "hidden";
       input.name = key;
-      input.value = params[key];
+      input.value = source[key];
       form.appendChild(input);
     });
   }
@@ -160,8 +175,8 @@
   window.open = function (href) {
     var args = Array.prototype.slice.call(arguments);
     var url = href && parse(String(href));
-    if (url && shouldPass(url, document.documentElement)) {
-      args[0] = withParams(url) || args[0];
+    if (url) {
+      args[0] = withParams(url, document.documentElement) || args[0];
       if (isCheckout(url, document.documentElement)) checkout(url);
     }
     return open.apply(window, args);
@@ -174,7 +189,7 @@
       var url = parse(event.destination.url);
       if (!url || url.href === ignored || !isCheckout(url, document.documentElement)) return;
       checkout(url);
-      var next = withParams(url);
+      var next = withParams(url, document.documentElement);
       if (!next || !event.cancelable) return;
       event.preventDefault();
       setTimeout(function () { location.assign(next); }, 0);

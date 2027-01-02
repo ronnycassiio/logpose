@@ -27,6 +27,8 @@ def parse_zedy_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | Ig
     products = payload.get("products") or []
     tracking = payload.get("trackingParameters") or {}
     main = products[0] if products else {}
+    items = [{"name": str(item["name"])[:255], "quantity": int(item.get("quantity") or 1),
+              "unit_price": Decimal(str(item.get("priceInCents") or 0)) / 100} for item in products if item.get("name")]
     total = Decimal(str((payload.get("commission") or {}).get("totalPriceInCents") or 0)) / 100
     original = "abandoned" if event_type == "CART_ABANDONED" else str(payload["status"]).lower()
 
@@ -50,6 +52,7 @@ def parse_zedy_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | Ig
             "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "src")},
         order_bumps=[{"name": item.get("name"), "amount": float(item.get("priceInCents") or 0) / 100}
                      for item in products[1:]],
+        items=items,
         occurred_at=parse_event_time(payload.get("createdAt")),
         opens_recovery=event_type != "ORDER_CREATED",
     )

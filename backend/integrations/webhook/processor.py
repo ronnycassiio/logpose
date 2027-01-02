@@ -7,6 +7,7 @@ from integrations.webhook.auto_product import ensure_product_from_webhook
 from database.models.customer import Customer
 from database.models.transaction import PaymentPlatform, Transaction, TransactionStatus
 from database.models.customer_product import CustomerProduct
+from database.models.transaction_item import TransactionItem
 from database.core.timezone import now_sp
 from integrations.webhook.recovery_helper import (
     create_recovery_if_pending,
@@ -33,6 +34,14 @@ def _status_after(current: TransactionStatus, event: StandardizedWebhookEvent) -
     if event.status == TransactionStatus.APPROVED and current == TransactionStatus.REFUNDED:
         return current
     return event.status
+
+
+def _save_items(db: Session, transaction: Transaction, event: StandardizedWebhookEvent) -> None:
+    """Grava as quantidades uma vez; os avisos seguintes do mesmo pedido não duplicam."""
+    if not event.items or db.query(TransactionItem.id).filter_by(transaction_id=transaction.id).first():
+        return
+    db.add_all(TransactionItem(transaction_id=transaction.id, name=item.name.strip(), quantity=item.quantity,
+                               unit_price=item.unit_price) for item in event.items if item.name.strip())
 
 
 def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
@@ -126,6 +135,8 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
                 customer.total_spent = 0.0
 
         create_recovery_if_pending(db, event, customer)
+        if existing_tx.webhook_slug == event.webhook_slug:
+            _save_items(db, existing_tx, event)
         db.commit()
         return existing_tx
     
@@ -181,6 +192,8 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
         **({"created_at": event.occurred_at} if event.occurred_at else {}),
     )
     db.add(new_tx)
+    db.flush()
+    _save_items(db, new_tx, event)
     
     # -------------------------------------------------------------
     # 4. LIBERAR ACESSO AO PRODUTO (Junction CustomerProduct)

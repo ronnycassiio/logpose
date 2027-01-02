@@ -67,6 +67,7 @@ const API_FIELDS = [
   { field: "utm_term",            type: "string", required: false, desc: "Termo de busca" },
   { field: "src",                 type: "string", required: false, desc: "SRC personalizado" },
   { field: "checkout_url",        type: "string", required: false, desc: "URL do checkout da venda" },
+  { field: "items",               type: "array",  required: false, desc: 'Produtos e quantidades: [{ "name": "...", "quantity": 2, "unit_price": 97.00 }]' },
   { field: "order_bumps",         type: "array",  required: false, desc: '[{ "name": "...", "amount": 27.00 }]' },
 ];
 

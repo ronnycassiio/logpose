@@ -15,6 +15,7 @@ from api.campaigns.helpers import parse_utm_campaign
 from database.core.connection import SessionLocal, get_db
 from database.core.timezone import now_sp
 from database.models.tracking_event import TrackingEvent
+from integrations.webhook.utm_cleanup import clean_utm
 
 router = APIRouter(prefix="/jornada", tags=["tracking"])
 
@@ -57,8 +58,10 @@ def _allowed(ip: str) -> bool:
 
 
 def _store(step: StepInput) -> None:
+    values = {key: clean_utm(value) if key.startswith("utm_") else value
+              for key, value in step.model_dump(exclude={"visitor"}).items()}
     with SessionLocal() as db:
-        db.add(TrackingEvent(visitor_id=step.visitor, **step.model_dump(exclude={"visitor"})))
+        db.add(TrackingEvent(visitor_id=step.visitor, **values))
         if random.random() < 0.002:
             db.execute(delete(TrackingEvent).where(
                 TrackingEvent.created_at < now_sp() - timedelta(days=RETENTION_DAYS)))

@@ -19,6 +19,7 @@ from database.models.campaign_action import CampaignAction, ActionType
 from database.models.stripe_account import StripeAccount
 from database.models.product_alias import ProductAlias
 from database.models.tracking_event import TrackingEvent
+from database.models.transaction_item import TransactionItem
 
 __all__ = [
     "Admin",
@@ -53,4 +54,5 @@ __all__ = [
     "StripeAccount",
     "ProductAlias",
     "TrackingEvent",
+    "TransactionItem",
 ]

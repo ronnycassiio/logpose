@@ -240,7 +240,7 @@ export default function FeesPage() {
             aria-label="Buscar produto" placeholder="Buscar produto" />
         </CardHeader>
         <div className="flex justify-between gap-2 border-y bg-muted/40 px-4 py-2 text-xs font-medium text-muted-foreground sm:px-5">
-          <span>Produto</span><span className="pr-14">Custo por pedido</span>
+          <span>Produto</span><span className="pr-14">Custo por unidade</span>
         </div>
         {products.length ? <ul className="max-h-[34rem] divide-y divide-border overflow-y-auto overscroll-contain">
           {products.map(product => <li key={product.source_name} className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 px-4 py-3 hover:bg-muted/30 sm:gap-3 sm:px-5">
@@ -315,11 +315,12 @@ export default function FeesPage() {
             </div>
           </>}
           {editor.kind === "products" && <>
+            <p className="text-sm text-muted-foreground">O custo é multiplicado pela quantidade comprada em cada pedido.</p>
             <Field id="product-name" label="Nome"><Input id="product-name" maxLength={255} required value={editor.data.display_name}
               onChange={e => setEditor({ ...editor, data: { ...editor.data, display_name: e.target.value } })} /></Field>
             <Choice id="product-recurrence" label="Recorrência" value={editor.data.recurrence} options={recurrence}
               onChange={value => setEditor({ ...editor, data: { ...editor.data, recurrence: value } })} />
-            <Field id="product-cost" label="Custo por pedido"><UnitInput id="product-cost" unit="R$" value={editor.amount}
+            <Field id="product-cost" label="Custo por unidade"><UnitInput id="product-cost" unit="R$" value={editor.amount}
               onChange={amount => setEditor({ ...editor, amount })} /></Field>
             <Choice id="product-apply" label="Alteração de custo" value={editor.apply} options={periods}
               onChange={apply => { setConfirmDelete(false); setEditor({ ...editor, apply }); }} />

@@ -5,7 +5,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field, model_validator
-from sqlalchemy import JSON, Column, DateTime, Integer, Numeric, String, delete, func, select
+from sqlalchemy import JSON, Column, DateTime, Integer, Numeric, String, delete, exists, func, select, union_all
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -15,6 +15,7 @@ from database.core.timezone import now_sp
 from database.models.admin import UserRole
 from database.models.facebook_account import FacebookAccount
 from database.models.transaction import PaymentPlatform, Transaction, TransactionStatus
+from database.models.transaction_item import TransactionItem
 
 router = APIRouter(prefix="/financial-settings", tags=["dashboard"])
 can_edit = require_role(UserRole.owner, UserRole.admin)
@@ -100,9 +101,15 @@ def _product_versions(name):
 @router.get("")
 def financial_settings(db: Session = Depends(get_db), _=Depends(can_edit)):
     name = source_product_name()
-    approved = db.query(name.label("name"), func.count(Transaction.id).label("sales")).filter(
-        name.is_not(None), Transaction.status == TransactionStatus.APPROVED,
-    ).group_by(name).subquery()
+    has_items = exists().where(TransactionItem.transaction_id == Transaction.id)
+    sold = union_all(
+        select(name.label("name"), Transaction.id.label("order_id")).where(
+            name.is_not(None), Transaction.status == TransactionStatus.APPROVED, ~has_items),
+        select(TransactionItem.name, TransactionItem.transaction_id).join(
+            Transaction, Transaction.id == TransactionItem.transaction_id,
+        ).where(Transaction.status == TransactionStatus.APPROVED),
+    ).subquery()
+    approved = db.query(sold.c.name, func.count(sold.c.order_id.distinct()).label("sales")).group_by(sold.c.name).subquery()
     latest = db.query(ProductCostVersion.amount).filter(
         _product_versions(approved.c.name)
     ).order_by(ProductCostVersion.effective_at.desc()).limit(1).correlate(approved).scalar_subquery()
@@ -171,7 +178,8 @@ def delete_rule(group: Literal["taxes", "fees"], rule_id: int, db: Session = Dep
 
 @router.put("/products", status_code=204)
 def save_product(body: ProductInput, db: Session = Depends(get_db), _=Depends(can_edit)):
-    if not db.query(Transaction.id).filter(source_product_name() == body.source_name).first():
+    if not db.query(Transaction.id).filter(source_product_name() == body.source_name).first() and not db.query(
+        TransactionItem.id).filter(TransactionItem.name == body.source_name).first():
         raise HTTPException(404, "Produto não encontrado nos pedidos.")
     fields = {"display_name": body.display_name.strip(), "recurrence": body.recurrence}
     statement = insert(ProductCostProfile).values(source_name=body.source_name, **fields)
@@ -186,10 +194,16 @@ def save_product(body: ProductInput, db: Session = Depends(get_db), _=Depends(ca
 
 
 def product_cost_for_order():
-    return select(ProductCostVersion.amount).where(
-        _product_versions(source_product_name()),
-        ProductCostVersion.effective_at <= Transaction.created_at,
-    ).order_by(ProductCostVersion.effective_at.desc()).limit(1).correlate(Transaction).scalar_subquery()
+    """Custo do pedido: cada produto multiplicado pela quantidade; sem itens informados, uma unidade."""
+    def cost_of(name, *outer):
+        return select(ProductCostVersion.amount).where(
+            _product_versions(name), ProductCostVersion.effective_at <= Transaction.created_at,
+        ).order_by(ProductCostVersion.effective_at.desc()).limit(1).correlate(Transaction, *outer).scalar_subquery()
+
+    items = select(func.sum(cost_of(TransactionItem.name, TransactionItem) * TransactionItem.quantity)).where(
+        TransactionItem.transaction_id == Transaction.id,
+    ).correlate(Transaction).scalar_subquery()
+    return func.coalesce(items, cost_of(source_product_name()))
 
 
 def meta_tax_for_account(rules, account_id, spend_by_currency):

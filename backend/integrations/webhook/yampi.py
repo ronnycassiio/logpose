@@ -45,6 +45,9 @@ def parse_yampi_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | I
     items = _data(order.get("items")) or []
     lines = [{"name": str((_data(item.get("sku")) or {}).get("title") or item.get("item_sku") or ""),
               "amount": float(item.get("price") or 0)} for item in items]
+    quantities = [{"name": line["name"][:255], "quantity": int(item.get("quantity") or 1),
+                   "unit_price": Decimal(str(item.get("price") or 0)).quantize(Decimal("0.01"))}
+                  for line, item in zip(lines, items) if line["name"]]
     main = lines[0] if lines else {"name": "", "amount": 0.0}
     total = Decimal(str(order.get("value_total") or 0)).quantize(Decimal("0.01"))
 
@@ -67,6 +70,7 @@ def parse_yampi_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | I
         **{key: order.get(key) for key in (
             "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term")},
         order_bumps=lines[1:],
+        items=quantities,
         occurred_at=parse_event_time(order.get("created_at")),
         # No cartão a resposta sai em seguida; só Pix e boleto em aberto são recuperação.
         opens_recovery=alias == "refused" or (alias not in CANCELLED and payment != "credit_card"),

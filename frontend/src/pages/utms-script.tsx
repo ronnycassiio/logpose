@@ -32,7 +32,7 @@ export function UtmScriptSection({ copy }: { copy: (text: string) => void }) {
         </CardAction>}
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">Cole este código antes de <code>&lt;/head&gt;</code> em todas as páginas de vendas. Ele guarda a origem do visitante por 30 dias e repassa as UTMs ao link do checkout.</p>
+        <p className="text-sm text-muted-foreground">Cole este código antes de <code>&lt;/head&gt;</code> em todas as páginas de vendas. Ele lê as UTMs do link do anúncio, guarda por 7 dias e leva até o checkout, para o pedido chegar com a campanha certa. Quem chega sem UTM vai como orgânico.</p>
         <Textarea aria-label="Script de UTMs do TRACKR" readOnly value={tag} rows={2} className="break-all font-mono text-xs" />
         <Button type="button" onClick={() => copy(tag)}>Copiar script</Button>
         <p className="text-xs leading-relaxed text-muted-foreground">

@@ -22,7 +22,7 @@ ZEDY = {
     "createdAt": "2026-07-02T02:28:11.318Z", "isTest": False,
     "customer": {"name": "Fulano", "email": "fulano@email.com", "phone": "21999998888", "document": "00000000000"},
     "products": [{"id": 1, "name": "Produto Exemplo", "quantity": 1, "priceInCents": 9700},
-                 {"id": 2, "name": "Brinde", "quantity": 1, "priceInCents": 1000}],
+                 {"id": 2, "name": "Brinde", "quantity": 2, "priceInCents": 1000}],
     "trackingParameters": {"src": None, "utm_source": "FB", "utm_campaign": "Camp|11", "utm_medium": "Conj|21",
                            "utm_content": None, "utm_term": None},
     "commission": {"totalPriceInCents": 10700, "gatewayFeeInCents": 300, "userCommissionInCents": 10400},
@@ -35,7 +35,7 @@ YAMPI = {
         "created_at": {"date": "2026-07-01 23:50:00.000000", "timezone_type": 3, "timezone": "America/Sao_Paulo"},
         "status": {"data": {"id": 4, "alias": "paid"}}, "statuses": {"data": [{"alias": "waiting_payment"}, {"alias": "paid"}]},
         "customer": {"data": {"name": "Cliente", "email": "cliente@exemplo.com", "cpf": "0", "phone": {"full_number": "5500000000000"}}},
-        "items": {"data": [{"sku_id": 7, "price": 180, "quantity": 1, "sku": {"data": {"title": "Cinta Bege P"}}}]},
+        "items": {"data": [{"sku_id": 7, "price": 180, "quantity": 2, "sku": {"data": {"title": "Cinta Bege P"}}}]},
         "transactions": {"data": [{"status": "paid", "captured": True, "amount": 199.9, "payment": {"data": {"alias": "credit_card"}}}]},
         "payments": [{"alias": "credit_card"}],
     },
@@ -58,6 +58,7 @@ class ZedyTests(unittest.TestCase):
         self.assertEqual(event.occurred_at, datetime(2026, 7, 1, 23, 28, 11, 318000))
         self.assertEqual((event.utm_campaign, event.product_name, event.payment_method), ("Camp|11", "Produto Exemplo", "pix"))
         self.assertEqual(event.order_bumps, [{"name": "Brinde", "amount": 10.0}])
+        self.assertEqual([(item.name, item.quantity) for item in event.items], [("Produto Exemplo", 1), ("Brinde", 2)])
         # A taxa vem das regras cadastradas em Taxas, sem descontar duas vezes.
         self.assertIsNone(event.commission_amount)
 
@@ -76,6 +77,14 @@ class YampiTests(unittest.TestCase):
         self.assertEqual((event.external_id, event.status, event.amount), ("yampi-998", S.APPROVED, 199.9))
         self.assertEqual((event.product_name, event.payment_method), ("Cinta Bege P", "credit_card"))
         self.assertEqual(event.occurred_at, datetime(2026, 7, 1, 23, 50))
+
+        self.assertEqual([(item.name, item.quantity) for item in event.items], [("Cinta Bege P", 2)])
+
+    def test_removes_codes_added_by_other_trackers(self):
+        payload = copy.deepcopy(YAMPI)
+        payload["resource"].update(utm_source="FBjLj" + "a1" * 12, utm_content="Anúncio|31::IwAR0x::")
+        event = parse_yampi_webhook(payload)
+        self.assertEqual((event.utm_source, event.utm_content), ("FB", "Anúncio|31"))
 
     def test_status_flow(self):
         self.assertEqual(yampi("waiting_payment", "order.created").status, S.PENDING)

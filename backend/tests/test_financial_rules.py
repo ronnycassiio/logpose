@@ -16,6 +16,7 @@ from api.dashboard.financial_rules import (
     financial_settings, meta_tax_for_account, product_cost_for_order, sale_deductions, save_product,
 )
 from database.models.transaction import Transaction, TransactionStatus
+from database.models.transaction_item import TransactionItem
 from integrations.webhook.kiwify import parse_kiwify_webhook
 
 
@@ -23,7 +24,7 @@ class FinancialRulesTests(unittest.TestCase):
     def setUp(self):
         self.engine = create_engine("sqlite://")
         self.addCleanup(self.engine.dispose)
-        for model in (ProductCostProfile, ProductCostVersion, FinancialRule):
+        for model in (ProductCostProfile, ProductCostVersion, FinancialRule, TransactionItem):
             model.__table__.create(self.engine)
         self.db = Session(self.engine)
         self.addCleanup(self.db.close)
@@ -71,6 +72,20 @@ class FinancialRulesTests(unittest.TestCase):
         save(0, "all")
         self.assertEqual(total.scalar(), Decimal("0.00"))
         self.assertEqual(financial_settings(self.db)["products"][0]["sales"], 22)
+
+    def test_product_cost_multiplies_units_and_sums_products(self):
+        self.add_order("Bege")
+        self.add_order("Bege")
+        self.db.add_all([
+            ProductCostVersion(source_name="Bege", effective_at=datetime(1900, 1, 1), amount=10),
+            ProductCostVersion(source_name="Preta", effective_at=datetime(1900, 1, 1), amount=7),
+            TransactionItem(transaction_id=2, name="Bege", quantity=3), TransactionItem(transaction_id=2, name="Preta", quantity=2),
+        ])
+        self.db.flush()
+        costs = dict(self.db.query(Transaction.id, product_cost_for_order()).all())
+        # Sem itens informados vale uma unidade; com itens, 3 x 10 + 2 x 7.
+        self.assertEqual({key: float(value) for key, value in costs.items()}, {1: 10.0, 2: 44.0})
+        self.assertEqual([(row["source_name"], row["sales"]) for row in financial_settings(self.db)["products"]], [("Bege", 2), ("Preta", 1)])
 
     def test_fees_by_method_and_missing_base(self):
         self.add_order("Bege", method="pix")

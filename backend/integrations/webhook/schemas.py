@@ -2,7 +2,9 @@ from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
 from typing import Optional
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
+
+from integrations.webhook.utm_cleanup import clean_utm
 from database.core.timezone import SP_ZONE
 from database.models.transaction import TransactionStatus, PaymentPlatform
 
@@ -22,6 +24,12 @@ def parse_event_time(value) -> datetime | None:
     except (TypeError, ValueError):
         return None
     return moment.astimezone(SP_ZONE).replace(tzinfo=None) if moment and moment.tzinfo else moment
+
+
+class OrderItem(BaseModel):
+    name: str = Field(min_length=1, max_length=255)
+    quantity: int = Field(1, ge=1, le=100_000)
+    unit_price: Decimal | None = Field(None, ge=0, max_digits=14, decimal_places=2)
 
 
 class StandardizedWebhookEvent(BaseModel):
@@ -63,6 +71,8 @@ class StandardizedWebhookEvent(BaseModel):
     # Detalhes complementares
     checkout_url: Optional[str] = None
     order_bumps: list[dict] = []
+    # Todos os produtos do pedido; vazio quando o provedor não informa quantidades
+    items: list[OrderItem] = []
 
     # Identificação da conta (slug do webhook endpoint)
     webhook_slug: Optional[str] = None
@@ -71,3 +81,8 @@ class StandardizedWebhookEvent(BaseModel):
     occurred_at: Optional[datetime] = None
     # False quando o pedido pendente ainda é parte normal da compra
     opens_recovery: bool = True
+
+    @field_validator("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", mode="after")
+    @classmethod
+    def _clean_utm(cls, value: str | None) -> str | None:
+        return clean_utm(value)

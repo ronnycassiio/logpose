@@ -52,6 +52,7 @@ def parse_api_webhook(payload: Dict[str, Any]) -> Optional[StandardizedWebhookEv
             src=payload.get("src"),
             checkout_url=payload.get("checkout_url"),
             order_bumps=payload.get("order_bumps", []),
+            items=payload.get("items") or [],
         )
 
     except Exception as e:
