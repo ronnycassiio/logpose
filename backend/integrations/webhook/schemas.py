@@ -11,7 +11,7 @@ from database.models.transaction import TransactionStatus, PaymentPlatform
 
 @dataclass(frozen=True)
 class IgnoredWebhook:
-    """Entrega válida que não altera pedidos (teste ou evento que o TRACKR não usa)."""
+    """Entrega válida que não altera pedidos (teste ou evento que o GPTracking não usa)."""
     reason: str
 
 

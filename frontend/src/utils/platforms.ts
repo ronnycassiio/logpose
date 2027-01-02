@@ -1,4 +1,4 @@
-/** Plataformas de venda aceitas pelos webhooks do TRACKR. */
+/** Plataformas de venda aceitas pelos webhooks do GPTracking. */
 export const WEBHOOK_PLATFORMS = ["yampi", "zedy", "kiwify", "payt", "api"] as const;
 export type WebhookPlatform = (typeof WEBHOOK_PLATFORMS)[number];
 

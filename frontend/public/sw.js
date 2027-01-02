@@ -1,11 +1,12 @@
-const CACHE_NAME = 'trackr-v5';
+const CACHE_NAME = 'gptracking-v1';
 
 const STATIC_ASSETS = [
   '/',
   '/dashboard',
   '/manifest.json',
-  '/trackr-logo.png',
-  '/trackr-favicon.png',
+  '/gptracking-logo-dark.svg',
+  '/gptracking-logo-light.svg',
+  '/gptracking-favicon.svg',
   '/icons/pwa-192.png',
   '/icons/pwa-512.png',
 ];

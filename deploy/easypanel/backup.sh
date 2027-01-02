@@ -14,7 +14,7 @@ container="$(docker ps --quiet \
     --filter "label=com.docker.compose.project=$project" \
     --filter "label=com.docker.compose.service=db")"
 if [ -z "$container" ]; then
-    printf 'Banco do projeto Log Pose indisponível\n' >&2
+    printf 'Banco do projeto GPTracking indisponível\n' >&2
     exit 1
 fi
 

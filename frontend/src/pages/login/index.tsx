@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "@/services/auth";
 import { LoginForm } from "./form";
-import { TrackrLogo } from "@/components/TrackrLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -28,7 +28,7 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-8">
         {/* Logo */}
         <div className="flex flex-col items-center gap-3">
-          <TrackrLogo className="w-52 max-w-full" />
+          <BrandLogo className="w-52 max-w-full" />
           <p className="text-sm text-white/70">
             Faça login para acessar o dashboard
           </p>

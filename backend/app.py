@@ -86,7 +86,7 @@ Base.metadata.create_all(bind=engine)
 run_sql_migrations()
 encrypt_existing_credentials(engine)
 
-app = FastAPI(title="TRACKR", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="GPTracking", docs_url=None, redoc_url=None, openapi_url=None)
 
 
 @app.get("/api/health", include_in_schema=False)

@@ -308,7 +308,7 @@ export default function FeesPage() {
             <div className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div className="space-y-1">
                 <Label htmlFor="already-discounted">O checkout já cobrou esta taxa?</Label>
-                <p id="fee-repasse-hint" className="text-xs leading-relaxed text-muted-foreground">Ative se essa taxa já saiu do valor que você recebeu. Assim, o TRACKR evita descontá-la duas vezes.</p>
+                <p id="fee-repasse-hint" className="text-xs leading-relaxed text-muted-foreground">Ative se essa taxa já saiu do valor que você recebeu. Assim, o GPTracking evita descontá-la duas vezes.</p>
               </div>
               <Switch id="already-discounted" aria-describedby="fee-repasse-hint" checked={editor.data.included_in_commission}
                 onCheckedChange={included_in_commission => setEditor({ ...editor, data: { ...editor.data, included_in_commission } })} />

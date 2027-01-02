@@ -31,7 +31,7 @@ export function AiTrainingProfile() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-[11px] font-semibold text-sidebar-foreground leading-tight">
-                  TRACKR AI
+                  GPTracking AI
                 </p>
                 <p className="text-[10px] text-sidebar-foreground/75 leading-tight">
                   {data.level}

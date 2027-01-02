@@ -1,10 +1,11 @@
 /*
- * TRACKR: script de UTMs para páginas de vendas.
+ * GPTracking: script de UTMs para páginas de vendas.
  * Guarda a origem do visitante, repassa as UTMs ao checkout e registra a jornada.
  *
  * Atributos opcionais nos links da página:
- *   data-trackr="checkout"  trata o link como ida ao checkout
- *   data-trackr="ignore"    não altera o link
+ *   data-gptracking="checkout"  trata o link como ida ao checkout
+ *   data-gptracking="ignore"    não altera o link
+ *   (data-trackr, do nome anterior, continua valendo)
  */
 (function () {
   "use strict";
@@ -64,7 +65,7 @@
       return /^https?:$/.test(url.protocol) ? url : null;
     } catch (e) { return null; }
   }
-  function marked(element, value) { return element.getAttribute("data-trackr") === value; }
+  function marked(element, value) { return (element.getAttribute("data-gptracking") || element.getAttribute("data-trackr")) === value; }
   function isCheckout(url, element) {
     return marked(element, "checkout") || CHECKOUT_PATH.test(url.pathname) ||
       (url.hostname !== location.hostname && CHECKOUT_HOST.test(url.hostname));

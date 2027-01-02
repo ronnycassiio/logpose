@@ -35,7 +35,7 @@ if request("/setup/status")["is_configured"]:
 
 password = secrets.token_urlsafe(24)
 account = {
-    "name": "Administrador Log Pose",
+    "name": "Administrador GPTracking",
     "email": email,
     "password": password,
     "confirm_password": password,

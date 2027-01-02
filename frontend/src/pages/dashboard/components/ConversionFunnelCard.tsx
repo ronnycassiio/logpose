@@ -75,7 +75,7 @@ export function ConversionFunnelCard({ data, showCart }: {
       </CardContent>
       {!!data?.checkout_starts && data.orders_started === 0 && (
         <p className="px-6 text-xs text-muted-foreground">
-          Há inícios de checkout na Meta. Para contar vendas aqui, o TRACKR precisa receber pedidos do checkout com a UTM da campanha.{" "}
+          Há inícios de checkout na Meta. Para contar vendas aqui, o GPTracking precisa receber pedidos do checkout com a UTM da campanha.{" "}
           <Link to="/utms" className="text-primary underline">Ver UTMs</Link>
         </p>
       )}

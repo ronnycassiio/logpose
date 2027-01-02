@@ -1,4 +1,4 @@
-import { TrackrLogo } from "@/components/TrackrLogo";
+import { BrandLogo } from "@/components/BrandLogo";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { createAdmin } from "@/services/auth";
@@ -120,10 +120,10 @@ export default function SetupPage() {
     <div className="dark flex min-h-dvh items-center justify-center bg-[#11192a] p-4">
       <div className="w-full max-w-md space-y-8">
         <div className="flex flex-col items-center gap-3">
-          <TrackrLogo className="w-52 max-w-full" />
+          <BrandLogo className="w-52 max-w-full" />
           <p className="text-sm text-white/70 text-center">
             {inviteToken
-              ? "Configure sua conta para acessar o TRACKR"
+              ? "Configure sua conta para acessar o GPTracking"
               : "Configure sua conta de administrador para começar"}
           </p>
         </div>

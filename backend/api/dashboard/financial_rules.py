@@ -1,4 +1,4 @@
-"""Financial settings and scoped deductions for the TRACKR dashboard."""
+"""Financial settings and scoped deductions for the GPTracking dashboard."""
 from datetime import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Literal

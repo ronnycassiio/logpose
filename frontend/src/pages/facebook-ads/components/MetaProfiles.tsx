@@ -103,7 +103,7 @@ export function MetaProfiles({ onAccountsChanged }: { onAccountsChanged: () => P
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">Perfis do Facebook</h2>
-          <p className="mt-1 text-xs text-muted-foreground">Escolha as contas de anúncio que entram no TRACKR.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Escolha as contas de anúncio que entram no GPTracking.</p>
         </div>
         {configuration.enabled && (
           <Button size="sm" onClick={connect} disabled={starting}>

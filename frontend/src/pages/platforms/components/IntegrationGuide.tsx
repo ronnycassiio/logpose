@@ -13,7 +13,7 @@ import {
 import { PlatformLogo } from "@/components/PlatformLogo";
 
 const YAMPI_STEPS = [
-  'Aqui no TRACKR, crie um endpoint "Yampi" e copie a URL',
+  'Aqui no GPTracking, crie um endpoint "Yampi" e copie a URL',
   'No painel da Yampi, abra "Configurações" e, no fim da página, "Webhooks"',
   'Clique em "Novo webhook" e cole a URL',
   'Marque os eventos "Pedido criado", "Pedido aprovado" e "Status do pedido atualizado"',
@@ -21,7 +21,7 @@ const YAMPI_STEPS = [
 ];
 
 const ZEDY_STEPS = [
-  'Aqui no TRACKR, crie um endpoint "Zedy" e copie a URL',
+  'Aqui no GPTracking, crie um endpoint "Zedy" e copie a URL',
   'No painel da loja na Zedy, abra "Configurações" e "Webhook"',
   "Cole a URL e marque todos os eventos",
   "Salve. A primeira entrega aparece na coluna Última entrega",
@@ -252,7 +252,7 @@ export function IntegrationGuide() {
 
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
             <p className="text-[10px] text-primary/80 leading-relaxed">
-              <strong>Dica:</strong> Após criar o endpoint aqui no TRACKR, copie
+              <strong>Dica:</strong> Após criar o endpoint aqui no GPTracking, copie
               a URL gerada e cole na plataforma de pagamento seguindo o tutorial acima.
               Selecione todos os eventos para capturar vendas, reembolsos e abandonos.
             </p>
