@@ -46,6 +46,7 @@ async def toggle_status(
 
     result = await toggle_entity_status(
         access_token=fb_account.access_token,
+        account_id=fb_account.account_id,
         entity_id=payload.entity_id,
         entity_type=payload.entity_type,
         new_status=new_status,

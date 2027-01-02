@@ -12,6 +12,7 @@ class CampaignInsights(BaseModel):
     objective: str = ""
     bid_strategy: str = ""
     budget: float = 0.0
+    budget_period: str | None = None
     spend: float = 0.0
     clicks: int = 0
     impressions: int = 0
@@ -29,6 +30,7 @@ class AdSetInsights(BaseModel):
     name: str
     status: str
     budget: float = 0.0
+    budget_period: str | None = None
     spend: float = 0.0
     clicks: int = 0
     impressions: int = 0

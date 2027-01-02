@@ -207,6 +207,19 @@ export default function CampaignsPage() {
         onOpenSettings={() => setSettingsOpen(true)}
         defaultPresetIds={DEFAULT_PRESET_IDS}
       />
+      {fbAccounts.length > 0 && (
+        <label className="flex w-fit items-center gap-2 text-sm">
+          Conta de anúncio
+          <select className="h-9 max-w-60 rounded-md border border-border bg-card px-2 text-sm"
+            value={activeAccountId ?? ""} onChange={(event) => setSelectedAccountId(Number(event.target.value))}>
+            {fbAccounts.map((account) => (
+              <option key={account.id} value={account.id}>
+                {account.label}{account.token_valid ? "" : " (reconectar)"}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       <CampaignsKpis data={metricsForKpi} />
       <div className="flex flex-wrap items-center gap-2">
         <QuickFiltersBadges filters={quickFilters} onChange={handleFilterChange} />
@@ -214,8 +227,10 @@ export default function CampaignsPage() {
       </div>
       {isLoading ? (
         <CampaignsLoading />
-      ) : error ? (
-        <div className="text-center py-12 text-destructive">{error}</div>
+      ) : error || metaError ? (
+        <div role="alert" className="text-center py-12 text-destructive">
+          {error || "Reconecte o perfil em Facebook Ads para consultar esta conta."}
+        </div>
       ) : activePresetId === "gargalos" ? (
         <BottleneckTabs data={filtered} hasVturb={hasVturb} dateStart={dateStart} dateEnd={dateEnd} />
       ) : (

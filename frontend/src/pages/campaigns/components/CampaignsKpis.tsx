@@ -1,6 +1,6 @@
 import { MetricCard } from "@/components/MetricCard";
 import type { MetricRow } from "./campaignCellHelpers";
-import { fmtCompact, fmtNumber } from "@/utils/format";
+import { fmtFull, fmtNumber } from "@/utils/format";
 
 interface CampaignsKpisProps {
   data: (MetricRow & { status?: string })[];
@@ -16,9 +16,9 @@ export function CampaignsKpis({ data }: CampaignsKpisProps) {
 
   const metrics = [
     { label: "Ativas", value: String(activeCampaigns), color: "text-primary" },
-    { label: "Investido", value: fmtCompact(totalSpend), color: "text-foreground" },
-    { label: "Faturamento", value: fmtCompact(totalRevenue), color: "text-primary" },
-    { label: "Lucro", value: fmtCompact(totalProfit), color: "text-[var(--color-success)]" },
+    { label: "Investido", value: fmtFull(totalSpend), color: "text-foreground" },
+    { label: "Faturamento", value: fmtFull(totalRevenue), color: "text-primary" },
+    { label: "Lucro", value: fmtFull(totalProfit), color: "text-[var(--color-success)]" },
     { label: "Vendas", value: fmtNumber(totalSales), color: "text-foreground" },
     { label: "ROAS", value: `${avgRoas.toFixed(2)}x`, color: "text-primary" },
   ];

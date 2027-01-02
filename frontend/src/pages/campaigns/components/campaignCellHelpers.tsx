@@ -60,7 +60,7 @@ export function fmt(v: number): string {
   return v.toLocaleString("pt-BR", {
     style: "currency",
     currency: "BRL",
-    minimumFractionDigits: 0,
+    minimumFractionDigits: 2,
   });
 }
 

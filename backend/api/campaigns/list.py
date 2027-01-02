@@ -2,7 +2,9 @@
 API principal de campanhas: cruza dados Meta Ads com transações do DB.
 Retorna campanhas com métricas de Ad Spend + Vendas unificadas.
 """
-from fastapi import APIRouter, Depends, Query
+import logging
+
+from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -10,15 +12,13 @@ from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
 from database.models.transaction import Transaction, TransactionStatus
 from api.auth.deps import get_current_user
-from api.campaigns.helpers import (
-    parse_utm_campaign, parse_utm_medium, parse_utm_content, safe_division,
-)
-from api.campaigns.merge import merge_campaigns, merge_ads
+from api.campaigns.merge import merge_campaigns
 from integrations.meta_ads.service import MetaAdsService
 from integrations.meta_ads.client import MetaAuthError
 from integrations.vturb.plays_by_utm import fetch_vturb_stats_by_campaign
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
+logger = logging.getLogger(__name__)
 
 
 @router.get("/data")
@@ -38,6 +38,8 @@ async def get_campaigns_data(
     # 1. Selecionar conta Facebook
     fb_account = _get_fb_account(db, account_id)
     if not fb_account:
+        if account_id is not None:
+            raise HTTPException(422, "Confira a autorização da conta de anúncio selecionada em Facebook Ads.")
         return {"campaigns": [], "unidentified": _build_unidentified(db, date_start, date_end)}
 
     # 2. Buscar dados do Meta Ads
@@ -50,21 +52,14 @@ async def get_campaigns_data(
         # Token inválido: marcar no banco para suprimir futuras chamadas
         fb_account.token_valid = False
         db.commit()
-        await service.close()
         return {
             "campaigns": [],
             "unidentified": _build_unidentified(db, date_start, date_end),
             "error": "token_invalid",
         }
     except Exception as e:
-        import logging
-        logging.getLogger(__name__).error(f"Erro ao buscar dados do Meta Ads: {e}")
-        await service.close()
-        return {
-            "campaigns": [],
-            "unidentified": _build_unidentified(db, date_start, date_end),
-            "error": str(e),
-        }
+        logger.warning("Falha na consulta de campanhas da conta %s (%s)", fb_account.id, type(e).__name__)
+        raise HTTPException(502, "Não foi possível consultar as campanhas. Confira a conexão em Facebook Ads e tente novamente.") from None
     finally:
         await service.close()
 
@@ -82,8 +77,7 @@ async def get_campaigns_data(
             db, date_start, date_end, campaign_ids, campaign_names,
         )
     except Exception as e:
-        import logging
-        logging.getLogger(__name__).warning(f"Erro ao buscar stats do VTurb: {e}")
+        logger.warning("Falha na consulta do VTurb (%s)", type(e).__name__)
         stats_map = {}
 
     # Atribuir stats a cada campanha

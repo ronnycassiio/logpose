@@ -85,7 +85,7 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
             raise HTTPException(502, "Não foi possível consultar todos os dados da Meta. Atualize o dashboard para tentar novamente.") from None
 
     reports = await asyncio.gather(*(read(account) for account in active), return_exceptions=True)
-    spend_by_day = defaultdict(float)
+    spend_by_day = defaultdict(Decimal)
     campaigns = {}
     clicks = impressions = page_views = checkout_starts = add_to_cart = 0
     meta_tax = Decimal(0)
@@ -95,10 +95,10 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
         daily, campaign_data = report
         spend_by_currency = defaultdict(Decimal)
         for row in daily:
-            spend = safe_float(row.get("spend"))
+            spend = Decimal(row.get("spend") or "0")
             spend_by_day[row["date_start"]] += spend
             if spend:
-                spend_by_currency[row.get("account_currency")] += Decimal(str(spend))
+                spend_by_currency[row.get("account_currency")] += spend
             clicks += safe_int(row.get("inline_link_clicks"))
             impressions += safe_int(row.get("impressions"))
             page_views += safe_int(extract_action_value(row.get("actions"), "landing_page_view"))
@@ -111,7 +111,7 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
         campaigns.update({campaign.id: campaign for campaign in campaign_data})
         meta_tax += meta_tax_for_account(tax_rules, account.id, spend_by_currency)
     summary = AccountInsightsSummary(
-        spend=sum(spend_by_day.values()), clicks=clicks, impressions=impressions,
+        spend=float(sum(spend_by_day.values())), clicks=clicks, impressions=impressions,
         landing_page_views=page_views, initiate_checkout=checkout_starts, add_to_cart=add_to_cart, meta_tax=float(meta_tax),
     ) if active else None
-    return summary, list(campaigns.values()), dict(spend_by_day), len(accounts) - len(active)
+    return summary, list(campaigns.values()), {day: float(spend) for day, spend in spend_by_day.items()}, len(accounts) - len(active)

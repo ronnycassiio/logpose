@@ -5,7 +5,7 @@ import {
 import type { ComponentProps } from "react";
 import { KpiCard } from "./KpiCard";
 import type { DashboardKpis } from "@/types/dashboard";
-import { fmtCompact } from "@/utils/format";
+import { fmtFull } from "@/utils/format";
 import { financialMetrics, type DashboardDeductions } from "../financialMetrics";
 
 interface KpiGridProps extends DashboardDeductions {
@@ -25,17 +25,17 @@ export function dashboardMetrics({ kpis, ...deductions }: KpiGridProps) {
   const paidOrders = kpis.total_sales + kpis.refunded_count + kpis.chargeback_count;
   const refundRate = kpis.refund_rate ?? (paidOrders ? kpis.refunded_count / paidOrders * 100 : 0);
   return {
-    revenue: { title: deductions.missingGross ? "Faturamento registrado" : "Faturamento", value: fmtCompact(revenue),
+    revenue: { title: deductions.missingGross ? "Faturamento registrado" : "Faturamento", value: fmtFull(revenue),
       rawValue: revenue, icon: RiMoneyDollarBoxLine,
       explanation: deductions.missingGross ? "Inclui o valor disponível para pedidos históricos sem o total bruto pago." : undefined },
-    netRevenue: { title: "Faturamento líquido", value: fmtCompact(netRevenue), rawValue: netRevenue,
+    netRevenue: { title: "Faturamento líquido", value: fmtFull(netRevenue), rawValue: netRevenue,
       icon: RiMoneyDollarBoxLine, explanation: "Valor recebido, descontados custos de produto e taxas adicionais por venda." },
-    spend: { title: "Gastos com anúncios", value: fmtCompact(kpis.total_spend), rawValue: kpis.total_spend,
+    spend: { title: "Gastos com anúncios", value: fmtFull(kpis.total_spend), rawValue: kpis.total_spend,
       icon: RiBarChartLine },
-    cpa: { title: "CPA", value: kpis.total_sales && kpis.total_spend ? fmtCompact(kpis.cpa) : "—",
+    cpa: { title: "CPA", value: kpis.total_sales && kpis.total_spend ? fmtFull(kpis.cpa) : "—",
       rawValue: kpis.total_sales && kpis.total_spend ? kpis.cpa : undefined, icon: RiFocus3Line,
       explanation: "Gastos com anúncios divididos pelo número de vendas aprovadas." },
-    profit: { title: "Lucro", value: fmtCompact(profit), rawValue: profit,
+    profit: { title: "Lucro", value: fmtFull(profit), rawValue: profit,
       icon: RiLineChartLine, variant: resultTone(profit),
       explanation: "Faturamento líquido menos mídia, imposto sobre anúncios e custos gerais quando ativados." },
     margin: { title: "Margem de lucro", value: margin === null ? "—" : `${percent.format(margin)}%`,
@@ -49,7 +49,7 @@ export function dashboardMetrics({ kpis, ...deductions }: KpiGridProps) {
       explanation: "Lucro dividido pelos custos registrados e pelas deduções ativadas. Sem custos registrados, o ROI fica indisponível." },
     sales: { title: "Vendas", value: kpis.total_sales.toLocaleString("pt-BR"),
       icon: RiShoppingBagLine },
-    averageTicket: { title: "Ticket médio", value: fmtCompact(kpis.average_ticket), rawValue: kpis.average_ticket,
+    averageTicket: { title: "Ticket médio", value: fmtFull(kpis.average_ticket), rawValue: kpis.average_ticket,
       icon: RiMoneyDollarBoxLine },
     refunds: { title: "Reembolso", value: `${percent.format(refundRate)}%`, icon: RiErrorWarningLine,
       variant: refundRate > 0 ? "loss" as const : "default" as const,

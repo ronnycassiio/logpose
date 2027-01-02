@@ -15,6 +15,7 @@ import {
 } from "@/services/campaigns";
 import { useFacebookAccounts } from "./useFacebookAccounts";
 import { invalidateCacheByPrefix } from "@/lib/queryCache";
+import { toast } from "sonner";
 
 
 export function useCampaigns(dateStart: string, dateEnd: string) {
@@ -27,7 +28,8 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
   // Guard against concurrent toggles on the same entity
   const toggleInProgressRef = useRef<Set<string>>(new Set());
 
-  const activeAccountId = selectedAccountId ?? accounts[0]?.id;
+  const activeAccountId = accounts.find((account) => account.id === selectedAccountId)?.id
+    ?? accounts.find((account) => account.token_valid)?.id ?? accounts[0]?.id;
 
   const { data, isLoading, error, reload, silentReload } = useCachedQuery<{
     campaigns: CampaignData[];
@@ -104,9 +106,9 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
       // Silent reload — table stays visible, no loading spinner
       await silentReload();
       clearOverride(entityId, "status");
-    } catch {
-      // Revert on error only
+    } catch (error) {
       clearOverride(entityId, "status");
+      toast.error(error instanceof Error ? error.message : "Não foi possível alterar o status na Meta.");
     } finally {
       toggleInProgressRef.current.delete(entityId);
     }
@@ -120,7 +122,7 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     budgetBefore?: number,
     metrics?: Record<string, number>,
   ) => {
-    if (!activeAccountId) return;
+    if (!activeAccountId) throw new Error("Selecione uma conta de anúncio.");
     setOptimisticOverrides((prev) => ({
       ...prev,
       [entityId]: { ...prev[entityId], budget: dailyBudget },
@@ -134,8 +136,9 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
       // Silent reload — no loading spinner
       await silentReload();
       clearOverride(entityId, "budget");
-    } catch {
+    } catch (error) {
       clearOverride(entityId, "budget");
+      throw error;
     }
   };
 

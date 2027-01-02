@@ -50,6 +50,7 @@ async def execute_ai_action(
         new_status = "ACTIVE" if action == "activate" else "PAUSED"
         result = await toggle_entity_status(
             access_token=fb_account.access_token,
+            account_id=fb_account.account_id,
             entity_id=payload.entity_id,
             entity_type=payload.entity_type,
             new_status=new_status,
@@ -70,6 +71,7 @@ async def execute_ai_action(
 
         result = await update_budget(
             access_token=fb_account.access_token,
+            account_id=fb_account.account_id,
             entity_id=payload.entity_id,
             entity_type=payload.entity_type,
             daily_budget_reais=new_budget,

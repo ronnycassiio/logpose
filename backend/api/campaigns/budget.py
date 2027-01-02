@@ -4,7 +4,8 @@ Registra a ação no banco para aprendizado da AI.
 """
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from decimal import Decimal
+from pydantic import BaseModel, Field
 
 from database.core.connection import get_db
 from database.models.facebook_account import FacebookAccount
@@ -21,7 +22,7 @@ class BudgetRequest(BaseModel):
     account_id: int
     entity_id: str
     entity_type: str  # "campaign" (CBO) | "adset" (ABO)
-    daily_budget: float  # valor em reais
+    daily_budget: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
     # Dados para aprendizado da AI
     entity_name: str = ""
     budget_before: float = 0
@@ -50,6 +51,7 @@ async def update_entity_budget(
 
     result = await update_budget(
         access_token=fb_account.access_token,
+        account_id=fb_account.account_id,
         entity_id=payload.entity_id,
         entity_type=payload.entity_type,
         daily_budget_reais=payload.daily_budget,
@@ -73,9 +75,9 @@ async def update_entity_budget(
             action_type=action_type,
             metrics=payload.metrics,
             budget_before=payload.budget_before,
-            budget_after=payload.daily_budget,
+            budget_after=float(payload.daily_budget),
         )
     except Exception:
         pass  # Não bloqueia o budget update se o log falhar
 
-    return {"status": "ok", "daily_budget": payload.daily_budget}
+    return {"status": "ok", "daily_budget": float(payload.daily_budget)}

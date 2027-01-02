@@ -10,7 +10,7 @@ import type { DashboardSummaryContext } from "@/types/dashboard";
 import { PaymentSalesChart } from "./components/PaymentSalesChart";
 import { WeeklySalesChart } from "./components/WeeklySalesChart";
 import { DashboardBoard } from "./components/DashboardBoard";
-import { fmtCompact } from "@/utils/format";
+import { fmtFull } from "@/utils/format";
 import { RiBox3Line, RiPercentLine } from "@remixicon/react";
 import { RevenueChart } from "./components/RevenueChart";
 import { PlatformChart } from "./components/PlatformChart";
@@ -133,9 +133,9 @@ export default function DashboardPage() {
     products: <ProductBreakdown data={data.sales_by_product ?? []} />,
     payments: <PaymentSalesChart data={data.sales_by_payment ?? []} />,
     weekdays: <WeeklySalesChart data={data.daily_revenue} />,
-    productCost: <KpiCard title="Custo de produtos" value={fmtCompact(data.costs?.product_cost ?? 0)} icon={RiBox3Line} />,
-    fees: <KpiCard title="Taxas" value={fmtCompact(data.costs?.sale_fees ?? 0)} icon={RiPercentLine} explanation="Taxas adicionais descontadas das vendas aprovadas no período." />,
-    metaTax: <KpiCard title="Imposto Meta" value={fmtCompact(data.costs?.meta_tax ?? 0)} icon={RiPercentLine}
+    productCost: <KpiCard title="Custo de produtos" value={fmtFull(data.costs?.product_cost ?? 0)} icon={RiBox3Line} />,
+    fees: <KpiCard title="Taxas" value={fmtFull(data.costs?.sale_fees ?? 0)} icon={RiPercentLine} explanation="Taxas adicionais descontadas das vendas aprovadas no período." />,
+    metaTax: <KpiCard title="Imposto Meta" value={fmtFull(data.costs?.meta_tax ?? 0)} icon={RiPercentLine}
       explanation="Alíquotas configuradas em Taxas sobre o gasto em anúncios das contas Meta do período." />,
     funnel: <ConversionFunnelCard data={data.conversion_funnel} showCart={draft ? draftCart : showCart} />,
     daily: <RevenueChart data={data.daily_revenue} />,

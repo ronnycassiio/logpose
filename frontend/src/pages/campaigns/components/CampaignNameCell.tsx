@@ -17,13 +17,14 @@ interface CampaignNameCellProps {
   noIdSales: number;
   tags?: string[];
   budgetType?: "CBO" | "ABO";
+  budgetPeriod?: "daily" | "lifetime" | null;
   onEditBudget: (e: React.MouseEvent) => void;
   onToggle: (active: boolean) => Promise<void>;
 }
 
 export function CampaignNameCell({
   campaign, isExpanded, blurName, noIdSales, tags = [],
-  budgetType = "CBO", onEditBudget, onToggle,
+  budgetType = "CBO", budgetPeriod, onEditBudget, onToggle,
 }: CampaignNameCellProps) {
   const isUnidentified = campaign.status === "unidentified";
   const isActive = campaign.status === "active";
@@ -101,14 +102,15 @@ export function CampaignNameCell({
           ) : (
             <>
               <span className="text-[11px] text-muted-foreground tabular-nums">
-                {fmt(campaign.budget)}/dia
+                {fmt(campaign.budget)}{budgetPeriod === "lifetime" ? " total" : "/dia"}
               </span>
-              <button
+              {budgetPeriod !== "lifetime" && <button
                 onClick={onEditBudget}
-                className="opacity-0 group-hover/budget:opacity-100 transition-opacity"
+                aria-label="Editar orçamento da campanha"
+                className="rounded p-1 hover:bg-accent"
               >
                 <RiPencilLine className="size-3 text-muted-foreground hover:text-foreground" />
-              </button>
+              </button>}
             </>
           )}
           {visibleTags.length > 0 && (

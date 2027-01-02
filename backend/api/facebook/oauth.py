@@ -135,7 +135,7 @@ def start(response: Response, db: Session = Depends(get_db), admin: Admin = Depe
     response.headers["Cache-Control"] = "no-store"
     params = urlencode({
         "client_id": app_id, "config_id": config_id, "redirect_uri": redirect_uri,
-        "state": state, "response_type": "code",
+        "state": state, "response_type": "code", "auth_type": "rerequest",
     })
     return {"url": f"https://www.facebook.com/{GRAPH_API_VERSION}/dialog/oauth?{params}"}
 

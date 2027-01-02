@@ -47,7 +47,7 @@ def build_cache_key(
 def invalidate_account_cache(account_id: str) -> None:
     """Remove todas as entradas de cache de uma conta."""
     keys_to_remove = [
-        k for k in _cache if k.startswith(account_id)
+        k for k in _cache if k.startswith(f"{account_id}|")
     ]
     for k in keys_to_remove:
         _cache.pop(k, None)

@@ -88,7 +88,11 @@ class MetaAdsService:
             self.get_campaigns(date_start, date_end),
             self.get_adsets(date_start, date_end),
             self.get_ads(date_start, date_end),
+            return_exceptions=True,
         )
+        for result in (campaigns, adsets, ads):
+            if isinstance(result, BaseException):
+                raise result
         return campaigns, adsets, ads
 
     async def get_account_summary(

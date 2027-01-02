@@ -95,14 +95,15 @@ export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange }: Ad
                       {hasBudget && (
                         <div className="flex items-center gap-1 pl-[3.25rem] relative z-10">
                           <span className="text-[10px] text-muted-foreground tabular-nums">
-                            {fmt(as_.budget)}/dia
+                            {fmt(as_.budget)}{as_.budget_period === "lifetime" ? " total" : "/dia"}
                           </span>
-                          <button
+                          {as_.budget_period !== "lifetime" && <button
                             onClick={(e) => { e.stopPropagation(); setBudgetAdSet(as_); }}
+                            aria-label="Editar orçamento do conjunto"
                             className="text-muted-foreground hover:text-foreground transition-colors"
                           >
                             <RiPencilLine className="size-2.5" />
-                          </button>
+                          </button>}
                         </div>
                       )}
                     </div>

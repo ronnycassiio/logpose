@@ -27,6 +27,7 @@ export interface CampaignAdData {
 }
 
 export interface CampaignAdSetData {
+  budget_period?: "daily" | "lifetime" | null;
   id: string;
   campaign_id: string;
   name: string;
@@ -58,6 +59,7 @@ export interface UnidentifiedProduct {
 }
 
 export interface CampaignData {
+  budget_period?: "daily" | "lifetime" | null;
   id: string;
   name: string;
   status: string;

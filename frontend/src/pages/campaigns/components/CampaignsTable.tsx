@@ -160,6 +160,7 @@ export function CampaignsTable({
                           campaign={row} isExpanded={isExpanded} blurName={blur.name}
                           noIdSales={c.no_id_sales} tags={tags}
                           budgetType={c.budget_type}
+                          budgetPeriod={c.budget_period}
                           onEditBudget={(e) => { e.stopPropagation(); setBudgetModal({ open: true, campaign: c }); }}
                           onToggle={(active) => handleToggle(c.id, "campaign", active)}
                         />
@@ -179,7 +180,7 @@ export function CampaignsTable({
                       {isUnidentified ? rowContent : (
                         <CampaignContextMenu
                           isActive={row.status === "active"}
-                          isCbo={c.budget_type !== "ABO"}
+                          isCbo={c.budget_type !== "ABO" && c.budget_period !== "lifetime"}
                           onToggle={() => handleToggle(c.id, "campaign", row.status !== "active")}
                           onEditBudget={() => setBudgetModal({ open: true, campaign: c })}
                           onEditTags={() => setTagsModal({ open: true, campaign: c })}

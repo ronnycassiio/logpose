@@ -1,8 +1,5 @@
-"""
-Busca campanhas + insights da conta Meta Ads.
-Usa nested fields para obter estrutura e métricas em 1 único request.
-"""
 from integrations.meta_ads.client import MetaAdsClient
+from integrations.meta_ads.report import fetch_catalog_with_insights
 from integrations.meta_ads.schemas import CampaignInsights
 from integrations.meta_ads.helpers import (
     extract_action_value, safe_float, safe_int, calc_connect_rate,
@@ -11,56 +8,31 @@ from integrations.meta_ads.helpers import (
 # Campos de estrutura da campanha
 STRUCTURE_FIELDS = "id,name,status,daily_budget,lifetime_budget,objective,bid_strategy"
 
-# Campos de métricas (insights)
-INSIGHT_FIELDS = ",".join([
-    "spend",
-    "impressions",
-    "inline_link_clicks",
-    "inline_link_click_ctr",
-    "cost_per_unique_inline_link_click",
-    "actions",
-])
-
-
-def _build_fields(date_start: str, date_end: str) -> str:
-    """Monta fields com insights aninhados (1 request ao invés de 2)."""
-    time_range = f'{{"since":"{date_start}","until":"{date_end}"}}'
-    insights = f"insights.time_range({time_range}){{{INSIGHT_FIELDS}}}"
-    return f"{STRUCTURE_FIELDS},{insights}"
-
-
 async def fetch_campaigns(
     client: MetaAdsClient,
     date_start: str,
     date_end: str,
 ) -> list[CampaignInsights]:
-    """
-    Busca todas as campanhas da conta com insights inline.
-    1 único request com nested fields (estrutura + métricas juntos).
-    """
-    fields = _build_fields(date_start, date_end)
-
-    campaigns_raw = await client._get_all_pages(
-        f"{client.account_id}/campaigns",
-        params={"fields": fields, "limit": "200"},
+    campaigns_raw, insights = await fetch_catalog_with_insights(
+        client, "campaigns", "campaign", STRUCTURE_FIELDS, date_start, date_end,
     )
 
     results: list[CampaignInsights] = []
     for camp in campaigns_raw:
-        insight = _extract_insight(camp)
+        insight = insights.get(camp.get("id"), {})
         actions = insight.get("actions", [])
 
         lpv = safe_int(extract_action_value(actions, "landing_page_view"))
         initiate = safe_int(extract_action_value(actions, "omni_initiated_checkout"))
         clicks = safe_int(insight.get("inline_link_clicks", 0))
         spend = safe_float(insight.get("spend", 0))
-        ctr = safe_float(insight.get("inline_link_click_ctr", 0))
-        cpc = safe_float(insight.get("cost_per_unique_inline_link_click", 0))
+        impressions = safe_int(insight.get("impressions"))
+        ctr = clicks / impressions * 100 if impressions else 0.0
+        cpc = spend / clicks if clicks else 0.0
 
-        budget = safe_float(
-            camp.get("daily_budget", 0)
-            or camp.get("lifetime_budget", 0)
-        ) / 100  # Meta retorna em centavos
+        daily = safe_float(camp.get("daily_budget"))
+        lifetime = safe_float(camp.get("lifetime_budget"))
+        budget = (daily or lifetime) / 100
 
         results.append(CampaignInsights(
             id=camp.get("id", ""),
@@ -69,9 +41,10 @@ async def fetch_campaigns(
             objective=_normalize_objective(camp.get("objective", "")),
             bid_strategy=_normalize_bid_strategy(camp.get("bid_strategy", "")),
             budget=budget,
+            budget_period="daily" if daily else "lifetime" if lifetime else None,
             spend=spend,
             clicks=clicks,
-            impressions=safe_int(insight.get("impressions", 0)),
+            impressions=impressions,
             cpc=cpc,
             ctr=ctr,
             cpa=0.0,
@@ -81,12 +54,6 @@ async def fetch_campaigns(
         ))
 
     return results
-
-
-def _extract_insight(entity: dict) -> dict:
-    """Extrai o primeiro registro de insights aninhados."""
-    data = entity.get("insights", {}).get("data", [])
-    return data[0] if data else {}
 
 
 def _normalize_status(raw_status: str) -> str:
