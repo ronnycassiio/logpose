@@ -14,7 +14,7 @@ router = APIRouter(prefix="/platforms", tags=["platforms"])
 
 
 class WebhookCreate(BaseModel):
-    platform: str  # "kiwify" or "payt"
+    platform: str
     name: str
 
 
@@ -25,6 +25,8 @@ class WebhookResponse(BaseModel):
     platform: str
     name: str
     created_at: datetime | None = None
+    last_event_at: datetime | None = None
+    last_event_result: str | None = None
 
     class Config:
         from_attributes = True
@@ -44,6 +46,8 @@ def list_webhooks(
             platform=ep.platform.value,
             name=ep.name,
             created_at=ep.created_at,
+            last_event_at=ep.last_event_at,
+            last_event_result=ep.last_event_result,
         )
         for ep in endpoints
     ]

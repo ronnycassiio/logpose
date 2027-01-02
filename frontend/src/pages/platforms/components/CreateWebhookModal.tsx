@@ -7,16 +7,22 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { PlatformLogo } from "@/components/PlatformLogo";
+import { WEBHOOK_PLATFORMS, platformNames, type WebhookPlatform } from "@/utils/platforms";
+
+const descriptions: Record<WebhookPlatform, string> = {
+  yampi: "Checkout de loja", zedy: "Checkout de loja", kiwify: "Produtos digitais",
+  payt: "Gateway pagamento", api: "Integração direta",
+};
 
 interface CreateWebhookModalProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onCreate: (platform: "kiwify" | "payt" | "api", name: string) => void;
+  onCreate: (platform: WebhookPlatform, name: string) => void;
   isLoading?: boolean;
 }
 
 export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: CreateWebhookModalProps) {
-  const [platform, setPlatform] = useState<"kiwify" | "payt" | "api" | null>(null);
+  const [platform, setPlatform] = useState<WebhookPlatform | null>(null);
   const [name, setName] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -45,7 +51,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
           <div className="space-y-2">
             <Label>Plataforma</Label>
           <div className="grid grid-cols-3 gap-3">
-              {(["kiwify", "payt", "api"] as const).map((p) => (
+              {WEBHOOK_PLATFORMS.map((p) => (
                 <button
                   key={p}
                   type="button"
@@ -60,10 +66,10 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
                 >
                   <PlatformLogo platform={p} size="lg" showLabel={false} />
                   <span className="text-sm font-semibold">
-                    {p === "payt" ? "PayT" : p === "kiwify" ? "Kiwify" : "API"}
+                    {platformNames[p]}
                   </span>
                   <span className="text-[10px] text-muted-foreground">
-                    {p === "kiwify" ? "Produtos digitais" : p === "payt" ? "Gateway pagamento" : "Integração direta"}
+                    {descriptions[p]}
                   </span>
                 </button>
               ))}
@@ -74,7 +80,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
             <Label htmlFor="webhook-name">Nome de Identificação</Label>
             <Input
               id="webhook-name"
-              placeholder="Ex: Kiwify Principal"
+              placeholder="Ex: Yampi loja principal"
               value={name}
               onChange={(e) => setName(e.target.value)}
               disabled={isLoading}

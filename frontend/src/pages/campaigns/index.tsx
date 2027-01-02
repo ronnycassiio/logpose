@@ -101,7 +101,7 @@ export default function CampaignsPage() {
         ...unidentified,
         sales: filteredSales,
         revenue: filteredRevenue,
-        profit: filteredRevenue,
+        profit: visibleProducts.reduce((s, p) => s + (p.profit ?? p.revenue), 0),
       });
     } else {
       rows.push(unidentified);

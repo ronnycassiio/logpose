@@ -11,7 +11,7 @@ export const columnDescriptions: Record<string, string> = {
   revenue:
     "Faturamento\nReceita bruta total gerada pelas vendas da campanha.",
   profit:
-    "Lucro\nFaturamento menos os gastos com anúncios. Representa a margem operacional da campanha.",
+    "Lucro\nFaturamento menos gasto com anúncios, imposto da Meta, taxas por venda e custo de produto cadastrados em Taxas.",
   roas:
     "Return On Ad Spend\nRetorno sobre o investimento em anúncios. Faturamento ÷ Gastos. Um ROAS de 2x significa que para cada R$1 gasto, R$2 retornaram.",
   cpa:

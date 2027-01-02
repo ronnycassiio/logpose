@@ -43,7 +43,7 @@ interface GlobalFilterBarProps {
 const triggerStyle = "w-full min-w-0 text-[12px] data-[size=default]:h-9";
 const labelStyle = "text-xs text-muted-foreground";
 const fieldStyle = "grid min-w-0 gap-1";
-const platformLabels: Record<string, string> = { kiwify: "Kiwify", payt: "PayT", api: "API" };
+const platformLabels: Record<string, string> = { kiwify: "Kiwify", payt: "PayT", api: "API", yampi: "Yampi", zedy: "Zedy" };
 
 export function GlobalFilterBar({
   filters, onFiltersChange, settings, products, upsells, platforms, accounts,

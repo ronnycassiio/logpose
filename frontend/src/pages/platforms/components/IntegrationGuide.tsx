@@ -12,6 +12,21 @@ import {
 } from "@/components/ui/accordion";
 import { PlatformLogo } from "@/components/PlatformLogo";
 
+const YAMPI_STEPS = [
+  'Aqui no TRACKR, crie um endpoint "Yampi" e copie a URL',
+  'No painel da Yampi, abra "Configurações" e, no fim da página, "Webhooks"',
+  'Clique em "Novo webhook" e cole a URL',
+  'Marque os eventos "Pedido criado", "Pedido aprovado" e "Status do pedido atualizado"',
+  "Salve. A primeira entrega aparece na coluna Última entrega",
+];
+
+const ZEDY_STEPS = [
+  'Aqui no TRACKR, crie um endpoint "Zedy" e copie a URL',
+  'No painel da loja na Zedy, abra "Configurações" e "Webhook"',
+  "Cole a URL e marque todos os eventos",
+  "Salve. A primeira entrega aparece na coluna Última entrega",
+];
+
 const KIWIFY_STEPS = [
   'Acesse o painel da Kiwify e clique em "Apps"',
   'Clique em "Webhooks"',
@@ -185,6 +200,24 @@ export function IntegrationGuide() {
           </div>
 
           <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="yampi" className="border-border/50">
+              <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
+                <PlatformLogo platform="yampi" size="md" />
+              </AccordionTrigger>
+              <AccordionContent className="pb-3 pt-1">
+                <StepsList steps={YAMPI_STEPS} />
+              </AccordionContent>
+            </AccordionItem>
+
+            <AccordionItem value="zedy" className="border-border/50">
+              <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
+                <PlatformLogo platform="zedy" size="md" />
+              </AccordionTrigger>
+              <AccordionContent className="pb-3 pt-1">
+                <StepsList steps={ZEDY_STEPS} />
+              </AccordionContent>
+            </AccordionItem>
+
             <AccordionItem value="kiwify" className="border-border/50">
               <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
                 <PlatformLogo platform="kiwify" size="md" />

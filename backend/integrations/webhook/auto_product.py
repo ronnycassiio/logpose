@@ -30,6 +30,8 @@ PLATFORM_MAP: dict[PaymentPlatform, CheckoutPlatform | None] = {
     PaymentPlatform.KIWIFY: CheckoutPlatform.KIWIFY,
     PaymentPlatform.PAYT: CheckoutPlatform.PAYT,
     PaymentPlatform.API: None,  # API direta não tem checkout
+    PaymentPlatform.YAMPI: None,  # o pedido não informa a URL do checkout
+    PaymentPlatform.ZEDY: None,
 }
 
 

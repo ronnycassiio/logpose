@@ -14,6 +14,7 @@ from database.models.facebook_account import FacebookAccount
 from database.models.transaction import Transaction, TransactionStatus
 from api.auth.deps import get_current_user
 from api.campaigns.merge import merge_campaigns
+from api.dashboard.financial_rules import CampaignProfit
 from integrations.meta_ads.service import MetaAdsService
 from integrations.meta_ads.client import MetaAuthError
 from integrations.meta_ads.adsets import cached_campaign_adsets, fetch_adsets
@@ -76,7 +77,8 @@ async def get_campaigns_data(
     transactions = _get_fb_transactions(db, date_start, date_end)
 
     # 4. Fazer o merge
-    campaigns = merge_campaigns(meta_campaigns, meta_adsets, meta_ads, transactions)
+    costs = CampaignProfit(db, transactions, {campaign.id: fb_account.id for campaign in meta_campaigns})
+    campaigns = merge_campaigns(meta_campaigns, meta_adsets, meta_ads, transactions, costs)
 
     # 5. Buscar stats (views/plays) do VTurb por utm_campaign
     campaign_ids = [c["id"] for c in campaigns]
@@ -148,7 +150,8 @@ async def campaign_structure(
 
     campaign = CampaignInsights(id=campaign_id, name=entity["name"], status="")
     transactions = _get_fb_transactions(db, date_start, date_end)
-    merged = merge_campaigns([campaign], adsets, ads, transactions)
+    costs = CampaignProfit(db, transactions, {campaign_id: account.id})
+    merged = merge_campaigns([campaign], adsets, ads, transactions, costs)
     return {"adsets": merged[0]["adsets"], "partial": partial, "metrics_missing": metrics_missing}
 
 
@@ -214,15 +217,17 @@ def _build_unidentified(db: Session, date_start: str, date_end: str) -> dict:
     ).all()
 
     revenue = sum(t.amount for t in unid)
+    costs = CampaignProfit(db, unid)
 
     # Agrupar por produto para permitir filtro no frontend
     products_map: dict[str, dict] = {}
     for t in unid:
         pname = t.product_name or "Sem produto"
         if pname not in products_map:
-            products_map[pname] = {"name": pname, "sales": 0, "revenue": 0.0}
+            products_map[pname] = {"name": pname, "sales": 0, "revenue": 0.0, "profit": 0.0}
         products_map[pname]["sales"] += 1
         products_map[pname]["revenue"] += t.amount
+        products_map[pname]["profit"] += float(costs.order(t))
 
     return {
         "id": "unidentified",
@@ -232,7 +237,7 @@ def _build_unidentified(db: Session, date_start: str, date_end: str) -> dict:
         "budget_type": "CBO",
         "sales": len(unid),
         "revenue": revenue,
-        "profit": revenue,
+        "profit": costs.of(unid),
         "spend": 0, "budget": 0, "clicks": 0, "impressions": 0,
         "cpc": 0, "ctr": 0, "cpa": 0, "roas": 0,
         "landing_page_views": 0, "initiate_checkout": 0,

@@ -11,6 +11,7 @@ import { rotateWebhook } from "@/services/integrations";
 import { toast } from "sonner";
 import type { WebhookEndpointAPI } from "@/services/integrations";
 import { PlatformLogo } from "@/components/PlatformLogo";
+import type { WebhookPlatform } from "@/utils/platforms";
 
 interface PlatformsTableProps {
   endpoints: WebhookEndpointAPI[];
@@ -75,7 +76,7 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
   const platformBadge = (platform: string) => {
     return (
       <Badge variant="outline" className="text-[10px] font-medium border border-border/50 gap-1 px-2 py-0.5">
-        <PlatformLogo platform={platform as "kiwify" | "payt" | "api"} size="sm" />
+        <PlatformLogo platform={platform as WebhookPlatform} size="sm" />
       </Badge>
     );
   };
@@ -90,6 +91,7 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                 <TableHead>Nome</TableHead>
                 <TableHead>Plataforma</TableHead>
                 <TableHead>URL do Webhook</TableHead>
+                <TableHead>Última entrega</TableHead>
                 <TableHead>Criado em</TableHead>
                 <TableHead className="text-center">Ações</TableHead>
               </TableRow>
@@ -105,6 +107,14 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                       <code className="font-mono text-muted-foreground bg-muted/50 px-2 py-1 rounded text-xs">
                         {window.location.origin}{webhookUrl}
                       </code>
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {ep.last_event_at ? <>
+                        <p>{ep.last_event_result}</p>
+                        <p className="tabular-nums text-muted-foreground">
+                          {new Date(ep.last_event_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}
+                        </p>
+                      </> : <span className="text-muted-foreground">Nada recebido ainda</span>}
                     </TableCell>
                     <TableCell className="tabular-nums text-muted-foreground">
                       {ep.created_at

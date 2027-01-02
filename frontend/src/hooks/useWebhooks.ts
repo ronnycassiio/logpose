@@ -11,6 +11,7 @@ export function useWebhooks() {
   const { data, isLoading, error, reload } = useCachedQuery<WebhookEndpointAPI[]>({
     cachePrefix: "webhooks",
     queryFn: fetchWebhooks,
+    autoRefreshMs: 60_000,
   });
 
   const addWebhook = async (platform: string, name: string) => {

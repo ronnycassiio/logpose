@@ -125,6 +125,8 @@ export interface WebhookEndpointAPI {
   platform: string;
   name: string;
   created_at: string | null;
+  last_event_at?: string | null;
+  last_event_result?: string | null;
 }
 
 export async function fetchWebhooks(): Promise<WebhookEndpointAPI[]> {

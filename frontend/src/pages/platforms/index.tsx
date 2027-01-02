@@ -5,6 +5,7 @@ import { CreateWebhookModal } from "./components/CreateWebhookModal";
 import { ImportModal } from "./components/ImportModal";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
 import { useWebhooks } from "@/hooks/useWebhooks";
+import type { WebhookPlatform } from "@/utils/platforms";
 import type { WebhookEndpointAPI } from "@/services/integrations";
 
 export default function PlatformsPage() {
@@ -15,7 +16,7 @@ export default function PlatformsPage() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
-  const handleCreate = async (platform: "kiwify" | "payt" | "api", name: string) => {
+  const handleCreate = async (platform: WebhookPlatform, name: string) => {
     try {
       setIsCreating(true);
       await addWebhook(platform, name);

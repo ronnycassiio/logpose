@@ -1,7 +1,28 @@
+from dataclasses import dataclass
+from datetime import datetime
 from decimal import Decimal
 from typing import Optional
 from pydantic import BaseModel, EmailStr, Field
+from database.core.timezone import SP_ZONE
 from database.models.transaction import TransactionStatus, PaymentPlatform
+
+
+@dataclass(frozen=True)
+class IgnoredWebhook:
+    """Entrega válida que não altera pedidos (teste ou evento que o TRACKR não usa)."""
+    reason: str
+
+
+def parse_event_time(value) -> datetime | None:
+    """Converte a data do provedor para o horário de São Paulo, sem fuso, como no banco."""
+    if isinstance(value, dict):
+        value = value.get("date")
+    try:
+        moment = datetime.fromisoformat(value) if value else None
+    except (TypeError, ValueError):
+        return None
+    return moment.astimezone(SP_ZONE).replace(tzinfo=None) if moment and moment.tzinfo else moment
+
 
 class StandardizedWebhookEvent(BaseModel):
     """
@@ -45,3 +66,8 @@ class StandardizedWebhookEvent(BaseModel):
 
     # Identificação da conta (slug do webhook endpoint)
     webhook_slug: Optional[str] = None
+
+    # Quando o pedido nasceu no provedor; sem isso vale o horário do recebimento
+    occurred_at: Optional[datetime] = None
+    # False quando o pedido pendente ainda é parte normal da compra
+    opens_recovery: bool = True

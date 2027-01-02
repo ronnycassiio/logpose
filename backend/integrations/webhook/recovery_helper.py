@@ -64,7 +64,7 @@ def create_recovery_if_pending(
     customer: Customer,
 ):
     """Cria um registro de recuperação se a transação é pendente ou trial."""
-    if event.status not in (TransactionStatus.PENDING, TransactionStatus.TRIAL):
+    if not event.opens_recovery or event.status not in (TransactionStatus.PENDING, TransactionStatus.TRIAL):
         return
 
     existing = db.query(Recovery).filter(

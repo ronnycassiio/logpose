@@ -122,8 +122,9 @@ def _platform_dist(base, db):
         .group_by(Transaction.platform)
         .all()
     )
-    colors = {"kiwify": "var(--color-chart-1)", "payt": "var(--color-chart-2)", "api": "var(--color-chart-3)"}
-    labels = {"kiwify": "Kiwify", "payt": "PayT", "api": "API"}
+    colors = {"kiwify": "var(--color-chart-1)", "payt": "var(--color-chart-2)", "api": "var(--color-chart-3)",
+              "yampi": "var(--color-chart-4)", "zedy": "var(--color-chart-5)"}
+    labels = {"kiwify": "Kiwify", "payt": "PayT", "api": "API", "yampi": "Yampi", "zedy": "Zedy"}
     return [
         {
             "name": labels.get(r.platform.value, r.platform.value),

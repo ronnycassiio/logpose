@@ -14,6 +14,10 @@ logger = logging.getLogger(__name__)
 _NEW_ENUM_VALUES = [
     ("webhookplatform", "API"),
     ("paymentplatform", "API"),
+    ("webhookplatform", "YAMPI"),
+    ("paymentplatform", "YAMPI"),
+    ("webhookplatform", "ZEDY"),
+    ("paymentplatform", "ZEDY"),
     ("transactionstatus", "TRIAL"),
     ("recoverytype", "TRIAL"),
 ]
@@ -26,7 +30,7 @@ _DATA_FIXES: dict[tuple[str, str], dict[str, str]] = {
         "trial": "TRIAL",
     },
     ("transactions", "platform"): {
-        "kiwify": "KIWIFY", "payt": "PAYT", "api": "API",
+        "kiwify": "KIWIFY", "payt": "PAYT", "api": "API", "yampi": "YAMPI", "zedy": "ZEDY",
     },
     ("webhook_endpoints", "platform"): {
         "kiwify": "KIWIFY", "payt": "PAYT", "api": "API",

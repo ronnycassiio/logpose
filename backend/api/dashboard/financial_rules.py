@@ -212,6 +212,34 @@ def meta_tax_for_account(rules, account_id, spend_by_currency):
     return total
 
 
+def order_amounts(amount, gross, commission, platform):
+    """Comissão conhecida e valor recebido de um pedido."""
+    legacy = Decimal(str(amount))
+    if commission is None and legacy > 0 and platform in (PaymentPlatform.KIWIFY, PaymentPlatform.PAYT):
+        commission = legacy
+    return commission, commission if commission is not None else gross if gross is not None else legacy
+
+
+def order_fees(gross, commission, method, rules):
+    """Taxas de um pedido e se faltou dado para calcular alguma delas."""
+    total = Decimal(0)
+    incomplete = bool(rules) and method is None
+    for rule in rules:
+        if method not in METHODS or rule.data["method"] not in ("all", method):
+            continue
+        if commission is not None and rule.data.get("included_in_commission", False):
+            continue
+        value = Decimal(rule.data["value"])
+        if rule.data["type"] == "percentage":
+            basis = gross if rule.data["basis"] == "gross" else commission
+            if basis is None:
+                incomplete = True
+                continue
+            value = basis * value / 100
+        total += value.quantize(CENT, rounding=ROUND_HALF_UP)
+    return total, incomplete
+
+
 def sale_deductions(approved, rules):
     rows = approved.with_entities(
         Transaction.amount, Transaction.gross_amount, Transaction.commission_amount,
@@ -220,28 +248,14 @@ def sale_deductions(approved, rules):
     gross_total = known_gross_total = received_total = fees_total = Decimal(0)
     missing_gross = missing_fee_data = 0
     for amount, gross, commission, platform, method in rows:
-        legacy = Decimal(str(amount))
-        if commission is None and legacy > 0 and platform in (PaymentPlatform.KIWIFY, PaymentPlatform.PAYT):
-            commission = legacy
-        received_total += commission if commission is not None else gross if gross is not None else legacy
-        gross_total += gross if gross is not None else legacy
+        commission, received = order_amounts(amount, gross, commission, platform)
+        received_total += received
+        gross_total += gross if gross is not None else Decimal(str(amount))
         missing_gross += gross is None
         if gross is not None:
             known_gross_total += gross
-        incomplete = bool(rules) and method is None
-        for rule in rules:
-            if method not in METHODS or rule.data["method"] not in ("all", method):
-                continue
-            if commission is not None and rule.data.get("included_in_commission", False):
-                continue
-            value = Decimal(rule.data["value"])
-            if rule.data["type"] == "percentage":
-                basis = gross if rule.data["basis"] == "gross" else commission
-                if basis is None:
-                    incomplete = True
-                    continue
-                value = basis * value / 100
-            fees_total += value.quantize(CENT, rounding=ROUND_HALF_UP)
+        fees, incomplete = order_fees(gross, commission, method, rules)
+        fees_total += fees
         missing_fee_data += incomplete
     return {
         "gross_revenue": float(gross_total),
@@ -251,3 +265,26 @@ def sale_deductions(approved, rules):
         "orders_without_gross": missing_gross,
         "orders_without_fee_data": missing_fee_data,
     }
+
+
+class CampaignProfit:
+    """Lucro com as mesmas deduções do dashboard: taxas, custo de produto e imposto da Meta."""
+
+    def __init__(self, db, transactions, account_of=None):
+        self.fees = read_rules(db, "fee")
+        self.taxes = read_rules(db, "tax")
+        self.account_of = account_of or {}
+        ids = [tx.id for tx in transactions]
+        self.product_costs = dict(
+            db.query(Transaction.id, product_cost_for_order()).filter(Transaction.id.in_(ids)).all()
+        ) if ids else {}
+
+    def order(self, tx) -> Decimal:
+        commission, received = order_amounts(tx.amount, tx.gross_amount, tx.commission_amount, tx.platform)
+        fees, _ = order_fees(tx.gross_amount, commission, tx.payment_method, self.fees)
+        return received - fees - (self.product_costs.get(tx.id) or 0)
+
+    def of(self, transactions, spend=0, campaign_id=None) -> float:
+        spend = Decimal(str(spend))
+        tax = meta_tax_for_account(self.taxes, self.account_of.get(campaign_id), {"BRL": spend})
+        return float(sum((self.order(tx) for tx in transactions), Decimal(0)) - spend - tax)

@@ -18,6 +18,8 @@ class TransactionStatus(str, enum.Enum):
 class PaymentPlatform(str, enum.Enum):
     KIWIFY = "kiwify"
     PAYT = "payt"
+    YAMPI = "yampi"
+    ZEDY = "zedy"
     API = "api"
 
 

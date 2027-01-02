@@ -56,6 +56,7 @@ export interface UnidentifiedProduct {
   name: string;
   sales: number;
   revenue: number;
+  profit?: number;
 }
 
 export interface CampaignData {

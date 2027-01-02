@@ -5,7 +5,7 @@ from integrations.webhook.schemas import StandardizedWebhookEvent
 from integrations.payment_method import normalize_payment_method
 from integrations.webhook.auto_product import ensure_product_from_webhook
 from database.models.customer import Customer
-from database.models.transaction import Transaction, TransactionStatus
+from database.models.transaction import PaymentPlatform, Transaction, TransactionStatus
 from database.models.customer_product import CustomerProduct
 from database.core.timezone import now_sp
 from integrations.webhook.recovery_helper import (
@@ -19,6 +19,20 @@ logger = logging.getLogger(__name__)
 def get_saopaulo_time():
     """Helper para pegar o tempo exato de São Paulo."""
     return now_sp()
+
+
+PENDING_STATUSES = (TransactionStatus.PENDING, TransactionStatus.TRIAL)
+CLOSED_STATUSES = (TransactionStatus.APPROVED, TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK)
+
+
+def _status_after(current: TransactionStatus, event: StandardizedWebhookEvent) -> TransactionStatus:
+    """Os provedores não garantem a ordem: um aviso atrasado não desfaz uma venda."""
+    if event.status in PENDING_STATUSES and current in CLOSED_STATUSES:
+        cancelled = event.platform == PaymentPlatform.YAMPI and event.original_status == "canceled"
+        return TransactionStatus.REFUNDED if cancelled and current == TransactionStatus.APPROVED else current
+    if event.status == TransactionStatus.APPROVED and current == TransactionStatus.REFUNDED:
+        return current
+    return event.status
 
 
 def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
@@ -66,6 +80,10 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
     existing_tx = db.query(Transaction).filter(Transaction.external_id == event.external_id).first()
     
     if existing_tx:
+        # Aviso atrasado de um pedido já concluído também não abre recuperação.
+        overtaken = event.status in PENDING_STATUSES and existing_tx.status in CLOSED_STATUSES
+        event.status = _status_after(existing_tx.status, event)
+        event.opens_recovery = event.opens_recovery and not overtaken
         logger.info(f"Transação {event.external_id} já existia. Status: {existing_tx.status} -> {event.status}")
         is_newly_approved = existing_tx.status != TransactionStatus.APPROVED and event.status == TransactionStatus.APPROVED
         is_newly_refunded = existing_tx.status == TransactionStatus.APPROVED and event.status in [TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK]
@@ -158,7 +176,9 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
         src=event.src,
         webhook_slug=event.webhook_slug,
         checkout_url=event.checkout_url,
-        order_bumps=event.order_bumps
+        order_bumps=event.order_bumps,
+        # Pedido antigo avisado agora entra na data em que foi feito
+        **({"created_at": event.occurred_at} if event.occurred_at else {}),
     )
     db.add(new_tx)
     

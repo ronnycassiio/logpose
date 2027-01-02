@@ -1,3 +1,4 @@
+import { platformNames } from "@/utils/platforms";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -24,6 +25,8 @@ const statusConfig: Record<string, { label: string; className: string }> = {
 const platformColors: Record<string, string> = {
   kiwify: "bg-chart-1/15 text-chart-1 border-chart-1/20",
   payt: "bg-chart-2/15 text-chart-2 border-chart-2/20",
+  yampi: "bg-chart-3/15 text-chart-3 border-chart-3/20",
+  zedy: "bg-chart-4/15 text-chart-4 border-chart-4/20",
 };
 
 interface SalesTableProps {
@@ -105,7 +108,7 @@ export function SalesTable({ data, loading, total, page, onPageChange, onSaleDel
                         </TableCell>
                         <TableCell>
                           <Badge variant="outline" className={`text-[10px] font-medium border ${platform}`}>
-                            {sale.platform === "kiwify" ? "Kiwify" : "PayT"}
+                            {platformNames[sale.platform] ?? sale.platform}
                           </Badge>
                         </TableCell>
                         <TableCell>

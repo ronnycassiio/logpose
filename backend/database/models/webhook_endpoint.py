@@ -11,6 +11,8 @@ from database.core.secrets import EncryptedCredential
 class WebhookPlatform(str, enum.Enum):
     KIWIFY = "kiwify"
     PAYT = "payt"
+    YAMPI = "yampi"
+    ZEDY = "zedy"
     API = "api"
 
 
@@ -28,3 +30,6 @@ class WebhookEndpoint(Base):
     platform = Column(Enum(WebhookPlatform), nullable=False)
     name = Column(String(255), nullable=False)
     created_at = Column(DateTime, server_default=CREATED_AT_DEFAULT)
+    # Última entrega recebida, para conferir a conexão sem abrir o provedor
+    last_event_at = Column(DateTime, nullable=True)
+    last_event_result = Column(String(255), nullable=True)

@@ -99,8 +99,9 @@ def merge_campaigns(
     meta_adsets: list[AdSetInsights],
     meta_ads: list[AdInsights],
     transactions: list[Transaction],
+    costs=None,
 ) -> list[dict[str, Any]]:
-    """Cruza campanhas do Meta com transações do DB."""
+    """Cruza campanhas do Meta com transações do DB. ``costs`` (CampaignProfit) desconta taxas e custos do lucro."""
     grouped = _group_transactions_by_level(transactions)
     names = Counter(campaign.name.strip().lower() for campaign in meta_campaigns)
     results = []
@@ -115,10 +116,10 @@ def merge_campaigns(
         # Buscar adsets desta campanha
         camp_adsets = [a for a in meta_adsets if a.campaign_id == camp.id]
         adsets_merged = _merge_adsets_for_campaign(
-            camp_adsets, meta_ads, grouped,
+            camp_adsets, meta_ads, grouped, costs,
         )
 
-        profit = sales_data["revenue"] - camp.spend
+        profit = costs.of(txs, camp.spend, camp.id) if costs else sales_data["revenue"] - camp.spend
         roas = safe_division(sales_data["revenue"], camp.spend)
         cpa = safe_division(camp.spend, sales_data["sales"]) if sales_data["sales"] > 0 else 0
 
@@ -161,6 +162,7 @@ def _merge_adsets_for_campaign(
     meta_adsets: list[AdSetInsights],
     meta_ads: list[AdInsights],
     grouped: dict,
+    costs=None,
 ) -> list[dict[str, Any]]:
     """Merge adsets level."""
     results = []
@@ -172,9 +174,9 @@ def _merge_adsets_for_campaign(
 
         # Ads deste adset
         adset_ads = [a for a in meta_ads if a.ad_set_id == adset.id]
-        ads_merged = merge_ads(adset_ads, grouped)
+        ads_merged = merge_ads(adset_ads, grouped, costs, adset.campaign_id)
 
-        profit = sales_data["revenue"] - adset.spend
+        profit = costs.of(txs, adset.spend, adset.campaign_id) if costs else sales_data["revenue"] - adset.spend
         roas = safe_division(sales_data["revenue"], adset.spend)
         cpa = safe_division(adset.spend, sales_data["sales"]) if sales_data["sales"] > 0 else 0
 
@@ -210,6 +212,8 @@ def _merge_adsets_for_campaign(
 def merge_ads(
     meta_ads: list[AdInsights],
     grouped: dict,
+    costs=None,
+    campaign_id: str | None = None,
 ) -> list[dict[str, Any]]:
     """Merge ads level."""
     results = []
@@ -219,7 +223,7 @@ def merge_ads(
         )
         sales_data = _calc_sales_metrics(txs)
 
-        profit = sales_data["revenue"] - ad.spend
+        profit = costs.of(txs, ad.spend, campaign_id) if costs else sales_data["revenue"] - ad.spend
         roas = safe_division(sales_data["revenue"], ad.spend)
         cpa = safe_division(ad.spend, sales_data["sales"]) if sales_data["sales"] > 0 else 0
 

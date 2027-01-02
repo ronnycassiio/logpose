@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from api.auth.deps import get_current_user
 from api.campaigns.list import _apply_vturb_stats, _build_unidentified, _get_fb_transactions
 from api.campaigns.merge import merge_campaigns
+from api.dashboard.financial_rules import CampaignProfit
 from database.core.connection import get_db
 from database.core.timezone import SP_ZONE, today_sp
 from database.models.campaign_action import ActionType, CampaignAction
@@ -153,7 +154,9 @@ async def campaign_workspace(
             catalog.setdefault(campaign.id, campaign)
             metadata.setdefault(campaign.id, details[campaign.id])
 
-    rows = merge_campaigns(list(catalog.values()), [], [], _get_fb_transactions(db, start, end))
+    transactions = _get_fb_transactions(db, start, end)
+    costs = CampaignProfit(db, transactions, {key: value["account_id"] for key, value in metadata.items()})
+    rows = merge_campaigns(list(catalog.values()), [], [], transactions, costs)
     if rows:
         try:
             stats = await asyncio.wait_for(fetch_vturb_stats_by_campaign(

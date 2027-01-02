@@ -113,6 +113,15 @@
     document.querySelectorAll("form[action]").forEach(decorateForm);
   }
 
+  var lastCheckout = 0;
+  var ignored = null;
+  function checkout(url) {
+    // O mesmo clique pode passar por mais de um caminho (link, formulário, navegação).
+    if (Date.now() - lastCheckout < 1500) return;
+    lastCheckout = Date.now();
+    send("checkout", url);
+  }
+
   function send(step, target) {
     var body = {
       visitor: visitor, step: step,
@@ -133,7 +142,8 @@
     if (!link || (event.type === "auxclick" && event.button !== 1)) return;
     decorateLink(link);
     var url = parse(link.href);
-    if (url && !marked(link, "ignore") && isCheckout(url, link)) send("checkout", url);
+    ignored = url && marked(link, "ignore") ? url.href : null;
+    if (url && !marked(link, "ignore") && isCheckout(url, link)) checkout(url);
   }
   document.addEventListener("click", onClick, true);
   document.addEventListener("auxclick", onClick, true);
@@ -142,7 +152,7 @@
     if (!form || !form.getAttribute || !form.getAttribute("action")) return;
     decorateForm(form);
     var url = parse(form.getAttribute("action"));
-    if (url && !marked(form, "ignore") && isCheckout(url, form)) send("checkout", url);
+    if (url && !marked(form, "ignore") && isCheckout(url, form)) checkout(url);
   }, true);
 
   // Botões que abrem o checkout por código em nova aba.
@@ -152,10 +162,24 @@
     var url = href && parse(String(href));
     if (url && shouldPass(url, document.documentElement)) {
       args[0] = withParams(url) || args[0];
-      if (isCheckout(url, document.documentElement)) send("checkout", url);
+      if (isCheckout(url, document.documentElement)) checkout(url);
     }
     return open.apply(window, args);
   };
+
+  // Lojas que levam ao checkout por código na mesma aba (navegadores com Navigation API).
+  if (window.navigation && navigation.addEventListener) {
+    navigation.addEventListener("navigate", function (event) {
+      if (event.hashChange || event.destination.sameDocument || event.formData || event.downloadRequest || event.navigationType === "traverse" || event.navigationType === "reload") return;
+      var url = parse(event.destination.url);
+      if (!url || url.href === ignored || !isCheckout(url, document.documentElement)) return;
+      checkout(url);
+      var next = withParams(url);
+      if (!next || !event.cancelable) return;
+      event.preventDefault();
+      setTimeout(function () { location.assign(next); }, 0);
+    });
+  }
 
   // Lojas que trocam de página sem recarregar.
   var lastPath = null;

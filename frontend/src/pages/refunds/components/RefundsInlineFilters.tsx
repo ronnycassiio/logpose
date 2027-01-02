@@ -17,7 +17,7 @@ interface RefundsInlineFiltersProps {
   filterOptions: SalesFilterOptions;
 }
 
-const platformLabels: Record<string, string> = { kiwify: "Kiwify", payt: "PayT", api: "API" };
+const platformLabels: Record<string, string> = { kiwify: "Kiwify", payt: "PayT", api: "API", yampi: "Yampi", zedy: "Zedy" };
 
 export function RefundsInlineFilters({
   filters, onFiltersChange, onClose, filterOptions,

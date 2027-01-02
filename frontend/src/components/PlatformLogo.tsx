@@ -4,6 +4,8 @@ const PLATFORM_CONFIG = {
   kiwify: { label: "Kiwify", logo: "/platforms/kiwify.webp", type: "image" as const },
   payt: { label: "PayT", logo: "/platforms/payt.webp", type: "image" as const },
   api: { label: "API", logo: null, type: "badge" as const },
+  yampi: { label: "Yampi", logo: null, type: "name" as const },
+  zedy: { label: "Zedy", logo: null, type: "name" as const },
 } as const;
 
 type Platform = keyof typeof PLATFORM_CONFIG;
@@ -28,6 +30,17 @@ const textMap = {
 
 export function PlatformLogo({ platform, size = "md", showLabel = true }: PlatformLogoProps) {
   const config = PLATFORM_CONFIG[platform];
+
+  if (config.type === "name") {
+    return (
+      <div className="flex items-center gap-1.5">
+        <span aria-hidden className={`${sizeMap[size]} inline-flex items-center justify-center rounded bg-primary/15 text-xs font-bold text-primary`}>
+          {config.label[0]}
+        </span>
+        {showLabel && <span className={`${textMap[size]} font-semibold`}>{config.label}</span>}
+      </div>
+    );
+  }
 
   if (config.type === "badge") {
     return (
