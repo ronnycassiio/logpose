@@ -1,6 +1,5 @@
 import { useSyncExternalStore, type ReactNode } from "react";
-import { BrandLogo } from "@/components/BrandLogo";
-import { SalesRoutes } from "./SalesRoutes";
+import { SalesStream } from "./SalesStream";
 
 const wide = window.matchMedia("(min-width: 1024px)");
 const watchWide = (notify: () => void) => {
@@ -8,29 +7,23 @@ const watchWide = (notify: () => void) => {
   return () => wide.removeEventListener("change", notify);
 };
 
-/** Entrada da plataforma: as rotas das vendas de um lado, o formulário do outro. */
+/** Entrada da plataforma: o fluxo dos cliques ao fundo e o formulário em uma folha clara por cima. */
 export function AuthLayout({ title, description, busy, children }: { title: string; description: string; busy?: boolean; children: ReactNode }) {
-  const compact = !useSyncExternalStore(watchWide, () => wide.matches);
+  const isWide = useSyncExternalStore(watchWide, () => wide.matches);
   return (
-    <div className="dark grid min-h-dvh bg-[#0f1626] text-foreground max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_30rem] 2xl:grid-cols-[minmax(0,1fr)_36rem]">
-      <section className="relative h-52 overflow-hidden sm:h-72 lg:sticky lg:top-0 lg:h-dvh">
-        <SalesRoutes busy={busy} compact={compact} />
-        <div className="relative p-6 lg:p-12">
-          <BrandLogo className="w-44 lg:w-52" />
-          <p className="mt-12 hidden text-[44px] font-medium leading-[1.1] tracking-[-0.02em] lg:block xl:text-[56px]">
-            Veja de qual anúncio<br />veio cada venda
-          </p>
-        </div>
+    <div className="flex min-h-dvh flex-col bg-[#0b1120] text-white lg:grid lg:grid-cols-[minmax(0,1fr)_32rem] lg:p-3 2xl:grid-cols-[minmax(0,1fr)_38rem]">
+      <section className="relative h-[42dvh] max-h-96 min-h-64 shrink-0 overflow-hidden lg:sticky lg:top-0 lg:-my-3 lg:-ml-3 lg:-mr-5 lg:h-dvh lg:max-h-none">
+        <SalesStream busy={busy} tall={isWide ? 0.86 : 0.8} />
+        <img src="/gptracking-logo-dark.svg" alt="GPTracking" width={913} height={170} className="absolute left-6 top-6 h-auto w-40 lg:left-12 lg:top-12 lg:w-44" />
+        <p className="absolute bottom-12 left-6 text-[15px] leading-6 text-[#c3d0e4] lg:left-12 lg:text-[22px] lg:leading-8 lg:text-white">Veja de qual anúncio veio cada venda</p>
       </section>
 
-      <main className="flex flex-col bg-background px-6 py-8 max-lg:rounded-t-2xl sm:px-12 lg:px-14">
-        <div className="auth-stagger mx-auto mb-auto w-full max-w-sm lg:mt-auto">
-          <h1 className="text-[28px] font-medium leading-9">{title}</h1>
-          <p className="mt-2 text-[15px] leading-6 text-muted-foreground">{description}</p>
-          <div className="mt-8">{children}</div>
+      <main className="auth-sheet relative z-10 -mt-7 flex flex-1 flex-col rounded-t-[28px] bg-white px-6 pb-10 pt-9 text-[#14233a] sm:items-center lg:mt-0 lg:justify-center lg:rounded-[20px] lg:px-16 lg:py-12">
+        <div className="auth-stagger w-full max-w-[25rem]">
+          <h1 className="text-[28px] font-semibold leading-9 tracking-[-0.01em] lg:text-[32px] lg:leading-10">{title}</h1>
+          <p className="mt-1.5 text-[15px] leading-6 text-[#506481]">{description}</p>
+          <div className="mt-7 lg:mt-9">{children}</div>
         </div>
-        <a href="https://ilumin.app" target="_blank" rel="noopener noreferrer"
-          className="mx-auto mt-10 rounded text-[13px] text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring">Powered by Ilumin</a>
       </main>
     </div>
   );

@@ -81,15 +81,6 @@ export function SidebarUser() {
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user?.name || "Admin"}</span>
-                  <a
-                    href="https://ilumin.app"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="truncate text-xs text-muted-foreground hover:text-primary transition-colors"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    Powered by Ilumin
-                  </a>
                 </div>
               </div>
             </DropdownMenuLabel>

@@ -92,7 +92,7 @@ export default function SetupPage() {
   return (
     <AuthLayout {...heading} busy={loading}>
       {!inviteToken ? <SetupForm onSubmit={handleSetup} error={error} loading={loading} />
-        : inviteError ? <p role="status" className="text-[15px] text-muted-foreground">Você vai para o login em <span className="tabular-nums text-foreground">{redirectCountdown} s</span></p>
+        : inviteError ? <p role="status" className="text-[15px] text-[#506481]">Você vai para o login em <span className="tabular-nums text-[#14233a]">{redirectCountdown} s</span></p>
         : !inviteLoading && <InviteSetupForm onSubmit={handleInvite} error={error} loading={loading} />}
     </AuthLayout>
   );
