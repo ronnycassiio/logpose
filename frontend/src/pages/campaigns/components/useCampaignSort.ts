@@ -6,6 +6,9 @@ export type SortKey =
   | "cpc" | "ctr" | "clicks" | "impressions" | "lpv" | "ic"
   | "connectRate" | "budget" | null;
 
+/** A lista abre do maior lucro para o maior prejuízo. */
+const DEFAULT_SORT: SortKey = "profit";
+
 /** Colunas que suportam ordenação DESC */
 export const sortableColumns: Record<string, SortKey> = {
   spend: "spend",
@@ -47,17 +50,19 @@ function getSortValue(c: CampaignData, key: SortKey): number {
 }
 
 export function useCampaignSort(campaigns: CampaignData[]) {
-  const [sortKey, setSortKey] = useState<SortKey>(null);
+  const [sortKey, setSortKey] = useState<SortKey>(DEFAULT_SORT);
 
   const sorted = useMemo(() => {
-    if (!sortKey) return campaigns;
-    return [...campaigns].sort((a, b) => getSortValue(b, sortKey) - getSortValue(a, sortKey));
+    // "Não identificado" não é campanha: fica no fim para não disputar o ranking.
+    return [...campaigns].sort((a, b) =>
+      Number(a.status === "unidentified") - Number(b.status === "unidentified")
+      || getSortValue(b, sortKey) - getSortValue(a, sortKey));
   }, [campaigns, sortKey]);
 
   const toggleSort = (col: string) => {
     const key = sortableColumns[col] ?? null;
-    // Se clicar na mesma coluna, remove a ordenação
-    setSortKey((prev) => (prev === key ? null : key));
+    // Clicar de novo na mesma coluna volta ao padrão (maior lucro primeiro)
+    setSortKey((prev) => (prev === key ? DEFAULT_SORT : key));
   };
 
   return { sorted, sortKey, toggleSort };

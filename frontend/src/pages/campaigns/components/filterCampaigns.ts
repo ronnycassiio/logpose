@@ -20,8 +20,9 @@ export function filterCampaigns(
     if (!c.name.toLowerCase().includes(searchLower)) return false;
 
     if (!isUnidentified) {
-      if (filters.status === "focus" ? !(c.in_focus ?? c.status === "active")
-        : filters.status !== "all" && c.status !== filters.status) return false;
+      // O período escolhido define a lista; "history" mostra também o que não rodou nele.
+      if (filters.status !== "history" && !(c.in_focus ?? c.status === "active")) return false;
+      if (!["all", "history"].includes(filters.status) && c.status !== filters.status) return false;
       if (filters.objective !== "all" && c.objective !== filters.objective) return false;
       if (filters.bidStrategy !== "all" && (c.bid_strategy || "volume") !== filters.bidStrategy) return false;
       if (filters.budgetType !== "all" && c.budget_type !== filters.budgetType) return false;

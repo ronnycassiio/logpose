@@ -50,6 +50,7 @@ from api.campaigns.conversion import router as campaigns_conversion_router
 from api.campaigns.ai_action import router as campaigns_ai_action_router
 from api.campaigns.export_details import router as campaigns_export_details_router
 from api.webhook.receive import router as webhook_receiver_router
+from api.tracking.journey import router as journey_router
 from api.csv_import.preview import router as import_preview_router
 from api.csv_import.execute import router as import_execute_router
 from api.refunds.list import router as refunds_list_router
@@ -131,6 +132,7 @@ app.include_router(campaigns_conversion_router, prefix="/api")
 app.include_router(campaigns_ai_action_router, prefix="/api")
 app.include_router(campaigns_export_details_router, prefix="/api")
 app.include_router(webhook_receiver_router, prefix="/api")
+app.include_router(journey_router, prefix="/api")
 app.include_router(import_preview_router, prefix="/api")
 app.include_router(import_execute_router, prefix="/api")
 app.include_router(refunds_list_router, prefix="/api")

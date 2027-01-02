@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import { CampaignsHeader } from "./components/CampaignsHeader";
 import { CampaignsTable } from "./components/CampaignsTable";
 import { BottleneckTabs } from "./components/BottleneckTabs";
@@ -59,6 +59,18 @@ export default function CampaignsPage() {
   const defaultDR = getDefaultDateRange();
   const [dateStart, setDateStart] = useState(defaultDR.start);
   const [dateEnd, setDateEnd] = useState(defaultDR.end);
+
+  // Com a aba aberta na virada do dia, "Hoje" e "Ontem" acompanham a nova data.
+  const datePreset = filters.dateRange.preset;
+  useEffect(() => {
+    if (datePreset === "custom") return;
+    const timer = setInterval(() => {
+      const range = computeDateRange(datePreset);
+      setDateStart(range.start);
+      setDateEnd(range.end);
+    }, 60_000);
+    return () => clearInterval(timer);
+  }, [datePreset]);
 
   const {
     campaigns, unidentified, accountErrors, isLoading, error,

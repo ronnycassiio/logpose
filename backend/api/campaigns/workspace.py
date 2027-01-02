@@ -23,25 +23,42 @@ router = APIRouter(prefix="/campaigns", tags=["campaigns"])
 logger = logging.getLogger(__name__)
 
 
-def _occurred_on(value: str | None, day: date) -> bool:
+# O registro de atividades da Meta é paginado; em períodos longos a veiculação já basta.
+MAX_ACTIVITY_LOG_DAYS = 7
+
+
+def _occurred_on(value: str | None, day: date, end: date | None = None) -> bool:
+    """O instante caiu no dia (ou entre ``day`` e ``end``), no calendário de São Paulo."""
     try:
         instant = datetime.fromisoformat(value) if value else None
-        return bool(instant and instant.tzinfo and instant.astimezone(SP_ZONE).date() == day)
+        return bool(instant and instant.tzinfo and day <= instant.astimezone(SP_ZONE).date() <= (end or day))
     except ValueError:
         return False
 
 
-async def _status_changes(service: MetaAdsService, business_id: str | None, day: date) -> set[str]:
+def _active_in_period(campaign, start: date, end: date, today: date, changed: set[str]) -> bool:
+    """A campanha rodou, foi ligada ou foi pausada dentro do período escolhido."""
+    if campaign.spend or campaign.impressions or campaign.clicks or campaign.id in changed:
+        return True
+    if not start <= today <= end:
+        return False
+    return campaign.status == "active" or (
+        campaign.status == "paused" and _occurred_on(campaign.created_time, today)
+    )
+
+
+async def _status_changes(service: MetaAdsService, business_id: str | None, first: date, last: date) -> set[str]:
     client = service.client
-    key = build_cache_key(client.account_id, "campaign-status-changes", day.isoformat(), "")
+    key = build_cache_key(client.account_id, "campaign-status-changes", first.isoformat(), last.isoformat())
     if (cached := get_cached(key)) is not None:
         return cached
 
-    start = datetime.combine(day, time.min, SP_ZONE)
+    start = datetime.combine(first, time.min, SP_ZONE)
+    end = datetime.combine(last + timedelta(days=1), time.min, SP_ZONE)
     params = {
         "category": "CAMPAIGN",
         "since": int(start.timestamp()),
-        "until": int(min(start + timedelta(days=1), datetime.now(SP_ZONE)).timestamp()),
+        "until": int(min(end, datetime.now(SP_ZONE)).timestamp()),
         "fields": "event_type,event_time,object_id",
         "limit": "100",
     }
@@ -57,7 +74,7 @@ async def _status_changes(service: MetaAdsService, business_id: str | None, day:
         return set()
     changed = {
         str(event["object_id"]) for event in events
-        if event.get("object_id") and _occurred_on(event.get("event_time"), day)
+        if event.get("object_id") and _occurred_on(event.get("event_time"), first, last)
         and event.get("event_type") in {
             "update_campaign_run_status", "update_campaign_status", "update_campaign_group_status",
             "update_campaign_group_run_status",
@@ -78,12 +95,11 @@ async def campaign_workspace(
         raise HTTPException(422, "O fim do período deve ser igual ou posterior ao início.")
     start, end = date_start.isoformat(), date_end.isoformat()
     today = today_sp()
-    day_start = datetime.combine(today, time.min, SP_ZONE)
-    paused_today = {
+    changed_here = {
         row[0] for row in db.query(CampaignAction.entity_id).filter(
-            CampaignAction.action_type == ActionType.PAUSE, CampaignAction.entity_type == "campaign",
-            CampaignAction.created_at >= day_start,
-            CampaignAction.created_at < day_start + timedelta(days=1),
+            CampaignAction.action_type.in_([ActionType.PAUSE, ActionType.ACTIVATE]), CampaignAction.entity_type == "campaign",
+            CampaignAction.created_at >= datetime.combine(date_start, time.min, SP_ZONE),
+            CampaignAction.created_at < datetime.combine(date_end + timedelta(days=1), time.min, SP_ZONE),
         ).all()
     }
     accounts = db.query(FacebookAccount).order_by(FacebookAccount.id).all()
@@ -96,22 +112,20 @@ async def campaign_workspace(
             service = MetaAdsService(account.access_token, account.account_id)
             try:
                 campaigns = await service.get_campaigns(start, end)
-                delivered_today = date_start == date_end == today
                 visible = {
                     campaign.id for campaign in campaigns
-                    if campaign.status == "active" or (campaign.status == "paused" and (
-                        campaign.id in paused_today
-                        or _occurred_on(campaign.created_time, today)
-                        or (delivered_today and (campaign.spend or campaign.impressions or campaign.clicks))
-                    ))
+                    if _active_in_period(campaign, date_start, date_end, today, changed_here)
                 }
-                if any(campaign.status == "paused" and campaign.id not in visible
-                       and _occurred_on(campaign.updated_time, today) for campaign in campaigns):
-                    visible.update(await _status_changes(service, account.business_id, today))
+                # Pausas feitas direto na Meta, sem veiculação no período, só aparecem no registro dela.
+                if (date_end - date_start).days < MAX_ACTIVITY_LOG_DAYS and any(
+                    campaign.id not in visible and _occurred_on(campaign.updated_time, date_start, max(today, date_start))
+                    for campaign in campaigns
+                ):
+                    visible.update(await _status_changes(service, account.business_id, date_start, date_end))
                 metadata = {
                     campaign.id: {
                         "account_id": account.id, "account_label": account.label,
-                        "in_focus": campaign.status == "active" or (campaign.status == "paused" and campaign.id in visible),
+                        "in_focus": campaign.id in visible,
                     }
                     for campaign in campaigns
                 }
@@ -151,5 +165,7 @@ async def campaign_workspace(
         _apply_vturb_stats(rows, stats)
     for row in rows:
         row.update(metadata[row["id"]])
+        # Venda que entrou no período conta no resultado, mesmo com a campanha já pausada.
+        row["in_focus"] = row["in_focus"] or row["sales"] > 0
 
     return {"campaigns": rows, "unidentified": _build_unidentified(db, start, end), "account_errors": errors}

@@ -42,7 +42,7 @@ export function computeDateRange(preset: string, startDate?: string, endDate?: s
 }
 
 export const statusLabels: Record<string, string> = {
-  active: "Ativa", paused: "Pausada", completed: "Finalizada",
+  active: "Ativa", paused: "Pausada", completed: "Finalizada", history: "Incluindo sem atividade no período",
 };
 
 export const platformLabels: Record<string, string> = {

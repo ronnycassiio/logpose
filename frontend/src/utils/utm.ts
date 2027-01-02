@@ -11,3 +11,8 @@ export function buildUtmLink(destination: string, fields: Record<string, string>
   }
   return url.href;
 }
+
+/** Código que o usuário cola nas páginas de vendas; o arquivo é servido pelo próprio TRACKR. */
+export function utmScriptTag(origin: string) {
+  return `<script src="${origin}/tkr.js" async></script>`;
+}

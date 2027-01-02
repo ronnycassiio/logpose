@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { UtmScriptSection } from "./utms-script";
 import { buildUtmLink, META_UTM } from "@/utils/utm";
 
 const organicFields = [
@@ -47,6 +48,7 @@ export default function UtmsPage() {
   return (
     <div className="min-w-0 space-y-4 px-4 py-5 sm:px-6">
       <h1 className="text-xl font-semibold">UTMs</h1>
+      <UtmScriptSection copy={(text) => void copy(text)} />
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Meta Ads</CardTitle></CardHeader>

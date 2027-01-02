@@ -38,6 +38,19 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   const [path] = endpoint.split("?");
 
+  if (path === "/jornada") {
+    const at = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+    return {
+      days: 7, visitors: 2, checkouts: 1, last_event_at: at(3),
+      journeys: [
+        { visitor: "a1b2c3d4", source: "FB", campaign: "Campanha de exemplo", adset: "Conjunto 01", ad: "Anúncio 01", reached_checkout: true, last_at: at(3),
+          steps: [{ step: "page_view", page: "sualoja.com.br/produto", at: at(6) }, { step: "checkout", page: "checkout.exemplo.com.br/pedido", at: at(3) }] },
+        { visitor: "e5f6a7b8", source: null, campaign: null, adset: null, ad: null, reached_checkout: false, last_at: at(40),
+          steps: [{ step: "page_view", page: "sualoja.com.br/", at: at(40) }] },
+      ],
+    };
+  }
+
   if (path === "/financial-settings") return structuredClone(previewFinancial);
   if (path.startsWith("/financial-settings/")) {
     const [, , group, id] = path.split("/");

@@ -1,6 +1,10 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { RiMore2Fill } from "@remixicon/react";
+import { toast } from "sonner";
+import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,14 +16,15 @@ import { fmtFull } from "@/utils/format";
 
 const endpoint = "/financial-settings";
 const scopes = { all: "Todas as contas", currency: "Por moeda", accounts: "Contas específicas" };
-const methods = { all: "Todas", card: "Cartão de crédito", pix: "Pix", boleto: "Boleto" };
-const bases = { gross: "Valor do faturamento", commission: "Valor da comissão" };
+const methods = { all: "Todas", card: "Cartão de Crédito", pix: "Pix", boleto: "Boleto" };
+const bases = { gross: "Valor de Faturamento", commission: "Valor da Comissão" };
 const types = { percentage: "Porcentagem", fixed: "Valor fixo" };
 const recurrence = { none: "Não recorrente", monthly: "Mensal", yearly: "Anual" };
 const periods = { next: "Editar somente os próximos pedidos", all: "Editar todos os pedidos" };
 const initialTax: MetaTax = { scope: "all", currency: null, account_ids: [], rate: "" };
 const initialFee: SaleFee = { name: "", basis: "gross", method: "all", type: "percentage", value: "", included_in_commission: false };
-const percentage = (value: string | number) => Number(value).toLocaleString("pt-BR", { maximumFractionDigits: 4 }) + "%";
+const percentage = (value: string | number) => Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + "%";
+const editable = (value: string | number) => String(value).replace(".", ",");
 
 type Editor =
   | { kind: "taxes"; data: MetaTax }
@@ -28,6 +33,16 @@ type Editor =
 
 function Field({ label, id, children }: { label: string; id: string; children: ReactNode }) {
   return <div className="grid gap-1.5"><Label htmlFor={id}>{label}</Label>{children}</div>;
+}
+
+/** Campo numérico com a unidade (R$ ou %) sempre visível ao lado do valor. */
+function UnitInput({ id, unit, value, onChange }: { id: string; unit: "R$" | "%"; value: string; onChange: (value: string) => void }) {
+  const money = unit === "R$";
+  return <div className="relative">
+    <Input id={id} inputMode="decimal" required placeholder="0,00" value={value} aria-describedby={id + "-unit"}
+      className={"tabular-nums " + (money ? "pl-10" : "pr-9")} onChange={event => onChange(event.target.value)} />
+    <span id={id + "-unit"} className={"pointer-events-none absolute inset-y-0 flex items-center text-sm font-medium text-muted-foreground " + (money ? "left-3" : "right-3")}>{unit}</span>
+  </div>;
 }
 
 function Choice<T extends string>({ id, label, value, options, onChange }: {
@@ -51,18 +66,31 @@ function Panel({ title, action, onAdd, children }: { title: string; action?: str
   </Card>;
 }
 
-function Row({ name, description, edit }: { name: string; description: string; edit: () => void }) {
-  return <li className="flex items-center justify-between gap-3 rounded-md border px-3 py-2">
-    <div className="min-w-0 space-y-1">
-      <p className="break-words text-sm font-medium">{name}</p>
-      <p className="text-xs text-muted-foreground">{description}</p>
+function Row({ name, details, edit, remove }: {
+  name: string; details: readonly (readonly [string, string])[]; edit: () => void; remove: () => void;
+}) {
+  return <li className="flex items-start justify-between gap-3 rounded-md border px-4 py-3.5">
+    <div className="min-w-0 space-y-1 text-sm">
+      <p className="mb-1.5 break-words font-semibold">{name}</p>
+      {details.map(([label, value]) => <p key={label} className="break-words text-card-foreground/80">{label}: {value}</p>)}
     </div>
-    <Button size="sm" variant="ghost" onClick={edit} aria-label={"Editar " + name}>Editar</Button>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button size="icon-sm" variant="ghost" className="-mr-2 shrink-0 text-muted-foreground" aria-label={"Opções de " + name}>
+          <RiMore2Fill className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem onSelect={edit}>Editar</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onSelect={remove}>Excluir</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   </li>;
 }
 
 function decimal(input: string) {
-  const value = input.trim().replace(",", ".");
+  const typed = input.replace(/R\$|%|\s/g, "");
+  const value = typed.includes(",") ? typed.replace(/\./g, "").replace(",", ".") : typed;
   if (!/^\d+(?:\.\d+)?$/.test(value)) throw new Error("Informe um valor numérico, como 5 ou 5,25.");
   return value;
 }
@@ -76,6 +104,7 @@ export default function FeesPage() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState<{ kind: "taxes" | "fees"; id: number; name: string }>();
 
   async function reload() {
     try {
@@ -147,6 +176,20 @@ export default function FeesPage() {
     }
   }
 
+  async function removeFromList() {
+    if (!deleting || busy) return;
+    setBusy(true);
+    try {
+      await apiRequest(endpoint + "/" + deleting.kind + "/" + deleting.id, { method: "DELETE" });
+      await reload();
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Não foi possível excluir.");
+    } finally {
+      setBusy(false);
+      setDeleting(undefined);
+    }
+  }
+
   if (forbidden) return <p className="p-5 text-sm">Acesso restrito ao proprietário e a administradores.</p>;
   const products = (settings?.products ?? []).filter(product =>
     [product.display_name, product.source_name].some(name => name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))));
@@ -167,17 +210,26 @@ export default function FeesPage() {
           <ul className="space-y-2">
             {settings.taxes.map(tax => {
               const accountNames = tax.account_ids.map(id => settings.accounts.find(a => a.id === id)?.label ?? "Conta #" + id);
-              return <Row key={tax.id} name="Imposto Meta" description={percentage(tax.rate) + " · " +
-                (tax.scope === "accounts" ? accountNames.join(", ") : tax.scope === "currency" ? "BRL" : scopes.all)}
-                edit={() => open({ kind: "taxes", data: tax })} />;
+              return <Row key={tax.id} name="Imposto Meta" details={[
+                ["Taxa", percentage(tax.rate)],
+                tax.scope === "currency" ? ["Moeda", "Real brasileiro (BRL)"] :
+                  ["Contas", tax.scope === "accounts" ? accountNames.join(", ") : "Todas"],
+                ["Regra", "Valor gasto em anúncios"],
+              ]} edit={() => open({ kind: "taxes", data: { ...tax, rate: editable(tax.rate) } })}
+                remove={() => setDeleting({ kind: "taxes", id: tax.id!, name: "Imposto Meta" })} />;
             })}
           </ul>
         </Panel>
         <Panel title="Taxas por venda" action="Adicionar taxa" onAdd={() => open({ kind: "fees", data: initialFee })}>
           {settings.fees.length ? <ul className="space-y-2">{settings.fees.map(fee => <Row key={fee.id} name={fee.name}
-            description={[fee.type === "fixed" ? fmtFull(Number(fee.value)) : percentage(fee.value) + " · " + bases[fee.basis],
-              methods[fee.method], fee.included_in_commission ? "Cobrada pelo checkout" : null].filter(Boolean).join(" · ")}
-            edit={() => open({ kind: "fees", data: fee })} />)}</ul> :
+            details={[
+              ["Taxa", fee.type === "fixed" ? fmtFull(Number(fee.value)) : percentage(fee.value)],
+              ["Forma de Pagamento", methods[fee.method]],
+              ...(fee.type === "percentage" ? [["Regra", bases[fee.basis]] as const] : []),
+              ...(fee.included_in_commission ? [["Já cobrada pelo checkout", "Sim"] as const] : []),
+            ]}
+            edit={() => open({ kind: "fees", data: { ...fee, value: editable(fee.value) } })}
+            remove={() => setDeleting({ kind: "fees", id: fee.id!, name: fee.name })} />)}</ul> :
             <p className="text-sm text-muted-foreground">Nenhuma taxa por venda cadastrada.</p>}
         </Panel>
       </div>
@@ -205,11 +257,14 @@ export default function FeesPage() {
               {fmtFull(product.amount)}
             </span>
             <Button variant="ghost" size="sm" className="shrink-0 text-primary" aria-label={"Editar " + product.display_name}
-              onClick={() => open({ kind: "products", data: product, amount: String(product.amount), apply: "next" })}>Editar</Button>
+              onClick={() => open({ kind: "products", data: product, amount: product.amount ? editable(product.amount.toFixed(2)) : "", apply: "next" })}>Editar</Button>
           </li>)}
         </ul> : <p className="px-4 py-6 text-sm text-muted-foreground sm:px-5">{search ? "Nenhum produto encontrado." : "Os produtos aparecem após a primeira venda aprovada."}</p>}
       </Card>
     </div>}
+    <ConfirmDeleteModal open={Boolean(deleting)} onOpenChange={next => { if (!next && !busy) setDeleting(undefined); }}
+      onConfirm={() => void removeFromList()} isLoading={busy} title={"Excluir " + (deleting?.name ?? "taxa") + "?"}
+      description="Ela deixa de ser descontada no cálculo do lucro. Esta ação não pode ser desfeita." />
     <Sheet open={Boolean(editor)} onOpenChange={next => { if (!next && !busy) setEditor(undefined); }}>
       <SheetContent side="right" overlayClassName="bg-black/20 supports-backdrop-filter:backdrop-blur-none"
         className="gap-0 bg-card text-card-foreground data-[side=right]:w-full data-[side=right]:sm:max-w-[29rem] data-[side=right]:data-open:slide-in-from-right-full data-[side=right]:data-closed:slide-out-to-right-full">
@@ -234,8 +289,8 @@ export default function FeesPage() {
                 }} />{account.label}
               </label>) : <p className="text-sm text-muted-foreground">Nenhuma conta cadastrada.</p>}
             </fieldset>}
-            <Field id="tax-rate" label="Alíquota (%)"><Input id="tax-rate" inputMode="decimal" required value={editor.data.rate}
-              onChange={e => setEditor({ ...editor, data: { ...editor.data, rate: e.target.value } })} /></Field>
+            <Field id="tax-rate" label="Alíquota"><UnitInput id="tax-rate" unit="%" value={editor.data.rate}
+              onChange={rate => setEditor({ ...editor, data: { ...editor.data, rate } })} /></Field>
           </>}
           {editor.kind === "fees" && <>
             <Field id="fee-name" label="Nome"><Input id="fee-name" maxLength={120} required value={editor.data.name}
@@ -246,9 +301,9 @@ export default function FeesPage() {
               onChange={method => setEditor({ ...editor, data: { ...editor.data, method } })} />
             <Choice id="fee-type" label="Tipo de taxa" value={editor.data.type} options={types}
               onChange={type => setEditor({ ...editor, data: { ...editor.data, type } })} />
-            <Field id="fee-value" label={editor.data.type === "fixed" ? "Taxa por venda (R$)" : "Taxa por venda (%)"}>
-              <Input id="fee-value" inputMode="decimal" required value={editor.data.value}
-                onChange={e => setEditor({ ...editor, data: { ...editor.data, value: e.target.value } })} />
+            <Field id="fee-value" label="Taxa por venda">
+              <UnitInput id="fee-value" unit={editor.data.type === "fixed" ? "R$" : "%"} value={editor.data.value}
+                onChange={value => setEditor({ ...editor, data: { ...editor.data, value } })} />
             </Field>
             <div className="flex items-start justify-between gap-3 rounded-md border p-3">
               <div className="space-y-1">
@@ -264,8 +319,8 @@ export default function FeesPage() {
               onChange={e => setEditor({ ...editor, data: { ...editor.data, display_name: e.target.value } })} /></Field>
             <Choice id="product-recurrence" label="Recorrência" value={editor.data.recurrence} options={recurrence}
               onChange={value => setEditor({ ...editor, data: { ...editor.data, recurrence: value } })} />
-            <Field id="product-cost" label="Custo por pedido (R$)"><Input id="product-cost" inputMode="decimal" required value={editor.amount}
-              onChange={e => setEditor({ ...editor, amount: e.target.value })} /></Field>
+            <Field id="product-cost" label="Custo por pedido"><UnitInput id="product-cost" unit="R$" value={editor.amount}
+              onChange={amount => setEditor({ ...editor, amount })} /></Field>
             <Choice id="product-apply" label="Alteração de custo" value={editor.apply} options={periods}
               onChange={apply => { setConfirmDelete(false); setEditor({ ...editor, apply }); }} />
             {editor.apply === "all" && <p className="text-xs text-muted-foreground">O novo custo também será aplicado aos pedidos já registrados deste produto.</p>}
