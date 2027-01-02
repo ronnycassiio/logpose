@@ -20,6 +20,7 @@ from database.models.stripe_account import StripeAccount
 from database.models.product_alias import ProductAlias
 from database.models.tracking_event import TrackingEvent
 from database.models.transaction_item import TransactionItem
+from database.models.claude_connection import ClaudeConnection
 
 __all__ = [
     "Admin",
@@ -55,4 +56,5 @@ __all__ = [
     "ProductAlias",
     "TrackingEvent",
     "TransactionItem",
+    "ClaudeConnection",
 ]

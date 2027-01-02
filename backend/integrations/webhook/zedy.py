@@ -18,11 +18,14 @@ WITHOUT_PAYMENT = {"ORDER_CREATED", "CART_ABANDONED"}
 def parse_zedy_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | IgnoredWebhook:
     if payload.get("isTest"):
         return IgnoredWebhook("Evento de teste recebido")
-    status = STATUS.get(str(payload.get("status") or "").lower())
+    event_type = str(payload.get("eventType") or "")
+    raw_status = str(payload.get("status") or "").lower()
+    status = STATUS.get(raw_status)
+    if status is None and event_type == "CART_ABANDONED":
+        status = TransactionStatus.PENDING
     if status is None:
         return IgnoredWebhook("Status de pedido desconhecido")
 
-    event_type = str(payload.get("eventType") or "")
     customer = payload.get("customer") or {}
     products = payload.get("products") or []
     tracking = payload.get("trackingParameters") or {}
@@ -30,7 +33,7 @@ def parse_zedy_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | Ig
     items = [{"name": str(item["name"])[:255], "quantity": int(item.get("quantity") or 1),
               "unit_price": Decimal(str(item.get("priceInCents") or 0)) / 100} for item in products if item.get("name")]
     total = Decimal(str((payload.get("commission") or {}).get("totalPriceInCents") or 0)) / 100
-    original = "abandoned" if event_type == "CART_ABANDONED" else str(payload["status"]).lower()
+    original = "abandoned" if event_type == "CART_ABANDONED" else raw_status
 
     return StandardizedWebhookEvent(
         external_id=str(payload["orderId"]),

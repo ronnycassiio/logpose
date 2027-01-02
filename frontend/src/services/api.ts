@@ -1,4 +1,5 @@
 import { getCookie, removeCookie } from "@/lib/cookies";
+import { rememberReturn } from "@/lib/return-to";
 import { getMockData } from "./mockInterceptor";
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
@@ -74,6 +75,7 @@ export async function apiRequest<T>(
       const currentPath = window.location.pathname;
       if (!isRedirecting && currentPath !== "/login" && currentPath !== "/setup") {
         isRedirecting = true;
+        rememberReturn(currentPath + window.location.search);
         window.location.replace("/login");
       }
 

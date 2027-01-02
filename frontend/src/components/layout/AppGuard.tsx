@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { checkSetupStatus, getStoredUser, isAuthenticated, logout } from "@/services/auth";
 import { apiRequest } from "@/services/api";
+import { rememberReturn } from "@/lib/return-to";
 
 interface AppGuardProps {
   children: React.ReactNode;
@@ -39,6 +40,7 @@ export function AppGuard({ children }: AppGuardProps) {
         const publicPaths = ["/login", "/setup"];
         if (!publicPaths.includes(location.pathname) && !isAuthenticated()) {
           logout();
+          rememberReturn(location.pathname + location.search);
           navigate("/login", { replace: true });
           setStatus("ready");
           return;

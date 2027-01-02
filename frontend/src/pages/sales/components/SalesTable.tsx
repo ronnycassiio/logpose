@@ -1,10 +1,10 @@
+import { fmtFull } from "@/utils/format";
 import { platformNames } from "@/utils/platforms";
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { RiEyeLine, RiDeleteBinLine } from "@remixicon/react";
 import type { SaleAPI } from "@/types/sale";
@@ -16,17 +16,10 @@ import { deleteSale } from "@/services/sales";
 import { toast } from "sonner";
 
 const statusConfig: Record<string, { label: string; className: string }> = {
-  approved: { label: "Aprovada", className: "bg-[var(--color-success)]/15 text-[var(--color-success)] border-transparent" },
-  refunded: { label: "Reembolso", className: "" },
-  chargeback: { label: "Chargeback", className: "bg-destructive/15 text-destructive border-transparent" },
-  pending: { label: "Pendente", className: "" },
-};
-
-const platformColors: Record<string, string> = {
-  kiwify: "bg-chart-1/15 text-chart-1 border-chart-1/20",
-  payt: "bg-chart-2/15 text-chart-2 border-chart-2/20",
-  yampi: "bg-chart-3/15 text-chart-3 border-chart-3/20",
-  zedy: "bg-chart-4/15 text-chart-4 border-chart-4/20",
+  approved: { label: "Aprovada", className: "text-[var(--color-success)]" },
+  refunded: { label: "Reembolsada", className: "text-muted-foreground" },
+  chargeback: { label: "Chargeback", className: "text-destructive" },
+  pending: { label: "Pendente", className: "text-muted-foreground" },
 };
 
 interface SalesTableProps {
@@ -93,7 +86,6 @@ export function SalesTable({ data, loading, total, page, onPageChange, onSaleDel
                 ) : (
                   data.map((sale) => {
                     const status = statusConfig[sale.status] ?? { label: sale.status, className: "" };
-                    const platform = platformColors[sale.platform] ?? "";
                     return (
                       <TableRow key={sale.id}>
                         <TableCell className="tabular-nums whitespace-nowrap text-muted-foreground">
@@ -107,17 +99,13 @@ export function SalesTable({ data, loading, total, page, onPageChange, onSaleDel
                           {sale.product_name || "—"}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={`text-[10px] font-medium border ${platform}`}>
-                            {platformNames[sale.platform] ?? sale.platform}
-                          </Badge>
+                          {platformNames[sale.platform] ?? sale.platform}
                         </TableCell>
                         <TableCell>
-                          <Badge variant="outline" className={`text-[10px] font-medium ${status.className}`}>
-                            {status.label}
-                          </Badge>
+                          <span className={`font-medium ${status.className}`}>{status.label}</span>
                         </TableCell>
                         <TableCell className="text-right tabular-nums font-medium">
-                          R$ {sale.amount.toFixed(2)}
+                          {fmtFull(sale.amount)}
                         </TableCell>
                         <TableCell className="text-muted-foreground max-w-[160px] truncate">
                           {sale.customer_email || "—"}

@@ -63,6 +63,8 @@ class AdInsights(BaseModel):
 
 class AccountInsightsSummary(BaseModel):
     meta_tax: float = 0
+    meta_tax_by_day: dict[str, float] = {}
+    campaign_accounts: dict[str, int] = {}
     """Métricas agregadas da conta inteira."""
     spend: float = 0.0
     clicks: int = 0

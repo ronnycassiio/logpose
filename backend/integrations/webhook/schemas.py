@@ -81,6 +81,8 @@ class StandardizedWebhookEvent(BaseModel):
     occurred_at: Optional[datetime] = None
     # False quando o pedido pendente ainda é parte normal da compra
     opens_recovery: bool = True
+    # Carrinho ou tentativa de pagamento que ainda não virou pedido no provedor
+    recovery_only: bool = False
 
     @field_validator("utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", mode="after")
     @classmethod

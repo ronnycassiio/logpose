@@ -14,7 +14,7 @@ import type { ChannelConfig, CustomChannelPayload } from "@/services/recovery";
 
 const DEFAULT_META: Record<string, { label: string; icon: typeof RiWhatsappLine }> = {
   whatsapp: { label: "WhatsApp", icon: RiWhatsappLine },
-  email: { label: "Email", icon: RiMailLine },
+  email: { label: "E-mail", icon: RiMailLine },
   sms: { label: "SMS", icon: RiMessage2Line },
   back_redirect: { label: "BackRedirect", icon: RiArrowGoBackLine },
 };

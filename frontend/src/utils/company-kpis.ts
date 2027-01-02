@@ -26,7 +26,8 @@ export function calcCompanyKpis(
   const activeMonths = data.filter((m) => m.revenue > 0);
   const totalRevenue = activeMonths.reduce((s, m) => s + m.revenue, 0);
   const totalSpend = activeMonths.reduce((s, m) => s + m.spend, 0);
-  const totalProfit = totalRevenue - totalSpend;
+  // O lucro do mês já vem sem taxas, custo de produto e imposto da Meta.
+  const totalProfit = activeMonths.reduce((s, m) => s + m.profit, 0);
   const totalOpCosts =
     settings.operational_costs.reduce((s, c) => s + c.amount, 0) *
     activeMonths.length;
@@ -46,8 +47,8 @@ export function calcCompanyKpis(
       ? ((lastMonthRevenue - prevMonthRevenue) / prevMonthRevenue) * 100
       : 0;
   const realRoi =
-    totalSpend + totalOpCosts > 0
-      ? (netProfit / (totalSpend + totalOpCosts)) * 100
+    totalRevenue - netProfit > 0
+      ? (netProfit / (totalRevenue - netProfit)) * 100
       : 0;
 
   const repurchaseRate =

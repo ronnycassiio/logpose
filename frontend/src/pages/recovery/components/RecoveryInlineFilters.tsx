@@ -13,7 +13,7 @@ import { ProductSelect } from "@/components/ProductSelect";
 // Canais padrão sempre exibidos
 const DEFAULT_CHANNEL_OPTIONS = [
   { value: "whatsapp", label: "WhatsApp" },
-  { value: "email", label: "Email" },
+  { value: "email", label: "E-mail" },
   { value: "sms", label: "SMS" },
   { value: "back_redirect", label: "BackRedirect" },
   { value: "other", label: "Outras" },

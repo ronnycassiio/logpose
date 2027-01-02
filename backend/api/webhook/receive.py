@@ -122,6 +122,10 @@ async def receive_webhook(
 
     # Processar o evento (salvar transação, customer, etc.)
     transaction = process_webhook_event(db, event)
-    _note_delivery(db, endpoint, STATUS_LABELS[transaction.status.value])
+    if event.recovery_only:
+        result = "Pagamento recusado" if event.payment_status == "refused" else "Carrinho abandonado"
+    else:
+        result = STATUS_LABELS[transaction.status.value]
+    _note_delivery(db, endpoint, result)
 
     return {"status": "ok", "message": "Webhook processado com sucesso"}

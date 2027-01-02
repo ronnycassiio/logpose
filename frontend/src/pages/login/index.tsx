@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { loginUser } from "@/services/auth";
 import { LoginForm } from "./form";
+import { takeReturn } from "@/lib/return-to";
 import { BrandLogo } from "@/components/BrandLogo";
 
 export default function LoginPage() {
@@ -15,7 +16,7 @@ export default function LoginPage() {
 
     try {
       await loginUser(data);
-      navigate("/dashboard", { replace: true });
+      navigate(takeReturn(), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Credenciais inválidas");
     } finally {

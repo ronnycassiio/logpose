@@ -39,7 +39,7 @@ export default function RefundsPage() {
 
       <RefundsKpis summary={summary ?? undefined} loading={loading} />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-6 2xl:grid-cols-[minmax(0,1fr)_320px]">
         <RefundsTable
           data={refunds}
           loading={loading}

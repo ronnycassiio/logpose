@@ -51,6 +51,12 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
     };
   }
 
+  if (path === "/mcp/connections") return {
+    url: `${window.location.origin}/api/mcp`,
+    connections: [{ id: 1, client_name: "Claude", user: "Administrador", can_write: false, created_at: new Date(Date.now() - 86_400_000).toISOString(), last_used_at: new Date().toISOString() }],
+  };
+  if (path.startsWith("/mcp/connections/")) return null;
+
   if (path === "/financial-settings") return structuredClone(previewFinancial);
   if (path.startsWith("/financial-settings/")) {
     const [, , group, id] = path.split("/");
@@ -139,7 +145,8 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
       const rules = [...previewFinancial.taxes].reverse();
       const selected = rules.find(rule => rule.scope === "accounts" && rule.account_ids.includes(id)) ??
         rules.find(rule => rule.scope === "currency") ?? rules.find(rule => rule.scope === "all");
-      return sum + spend * (id === 1 ? 0.35 : 0.65) / spendShare * Number(selected?.rate ?? 0) / 100;
+      const rate = Number(selected?.rate ?? 0) / 100;
+      return sum + spend * (id === 1 ? 0.35 : 0.65) / spendShare * (selected?.base === "invoice" ? rate / (1 - rate) : rate);
     }, 0);
     return {
       costs: {

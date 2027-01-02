@@ -1,11 +1,11 @@
+import { fmtFull } from "@/utils/format";
 import { platformNames } from "@/utils/platforms";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { RiEditLine, RiCheckboxCircleLine } from "@remixicon/react";
+import { RiEditLine } from "@remixicon/react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationBar } from "@/components/PaginationBar";
 import {
@@ -22,13 +22,6 @@ interface RefundsTableProps {
   onPageChange: (page: number) => void;
   onAddReason: (item: RefundItem) => void;
 }
-
-const platformColors: Record<string, string> = {
-  kiwify: "bg-chart-1/15 text-chart-1 border-chart-1/20",
-  payt: "bg-chart-2/15 text-chart-2 border-chart-2/20",
-  yampi: "bg-chart-3/15 text-chart-3 border-chart-3/20",
-  zedy: "bg-chart-4/15 text-chart-4 border-chart-4/20",
-};
 
 export function RefundsTable({
   data, loading, total, page, onPageChange, onAddReason,
@@ -87,7 +80,6 @@ export function RefundsTable({
 
 function RefundRow({ item, onAddReason }: { item: RefundItem; onAddReason: (i: RefundItem) => void }) {
   const isChargeback = item.status === "chargeback";
-  const platform = platformColors[item.platform] ?? "";
 
   return (
     <TableRow>
@@ -102,24 +94,13 @@ function RefundRow({ item, onAddReason }: { item: RefundItem; onAddReason: (i: R
         {item.product_name || "—"}
       </TableCell>
       <TableCell>
-        <Badge variant="outline" className={`text-[10px] font-medium border ${platform}`}>
-          {platformNames[item.platform] ?? item.platform}
-        </Badge>
+        {platformNames[item.platform] ?? item.platform}
       </TableCell>
       <TableCell>
-        <Badge
-          variant="outline"
-          className={`text-[10px] font-medium ${
-            isChargeback
-              ? "bg-destructive/15 text-destructive border-transparent"
-              : "bg-orange-500/15 text-orange-600 border-transparent"
-          }`}
-        >
-          {isChargeback ? "Chargeback" : "Reembolso"}
-        </Badge>
+        <span className={isChargeback ? "font-medium text-destructive" : "text-muted-foreground"}>{isChargeback ? "Chargeback" : "Reembolso"}</span>
       </TableCell>
       <TableCell className="text-right tabular-nums font-medium">
-        R$ {item.amount.toFixed(2)}
+        {fmtFull(item.amount)}
       </TableCell>
       <TableCell className="text-muted-foreground max-w-[160px] truncate">
         {item.customer_email || "—"}
@@ -128,12 +109,9 @@ function RefundRow({ item, onAddReason }: { item: RefundItem; onAddReason: (i: R
         {item.reason_code ? (
           <Tooltip>
             <TooltipTrigger asChild>
-              <div className="flex items-center gap-1.5 text-[var(--color-success)]">
-                <RiCheckboxCircleLine className="size-3.5 shrink-0" />
-                <span className="text-xs truncate">
+              <span className="block truncate">
                   {reasonLabels[item.reason_code] || item.reason_code}
                 </span>
-              </div>
             </TooltipTrigger>
             <TooltipContent>
               <p className="text-xs font-medium">
@@ -154,8 +132,9 @@ function RefundRow({ item, onAddReason }: { item: RefundItem; onAddReason: (i: R
           size="icon-sm"
           onClick={() => onAddReason(item)}
           className="hover:bg-primary/10"
+          aria-label="Registrar motivo"
         >
-          <RiEditLine className="size-4 text-muted-foreground" />
+          <RiEditLine aria-hidden className="size-4 text-muted-foreground" />
         </Button>
       </TableCell>
     </TableRow>

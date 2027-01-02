@@ -1,5 +1,6 @@
+import { PageHeader } from "@/components/PageHeader";
 import {
-  RiFlowChart, RiLayoutLeftLine, RiLayoutColumnLine,
+  RiLayoutLeftLine, RiLayoutColumnLine,
   RiStarFill, RiRefreshLine,
 } from "@remixicon/react";
 import {
@@ -42,20 +43,9 @@ export function FunnelHeader({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <div className="rounded-lg bg-primary/10 p-2.5">
-            <RiFlowChart className="size-5 text-primary" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight">Funil</h1>
-            <p className="text-sm text-muted-foreground">
-              Visualize a conversão e recuperação do seu funil
-            </p>
-          </div>
-        </div>
+      <PageHeader title="Funil">
         <FunnelTabs viewMode={viewMode} onViewModeChange={onViewModeChange} />
-      </div>
+      </PageHeader>
 
       <div className="flex flex-wrap items-end gap-4">
         <DateFilter

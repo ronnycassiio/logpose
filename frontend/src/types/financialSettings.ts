@@ -8,6 +8,8 @@ export interface MetaTax {
   currency: "BRL" | null;
   account_ids: number[];
   rate: string;
+  /** invoice: sobre o total da fatura da Meta; spend: direto sobre o gasto. */
+  base: "invoice" | "spend";
 }
 
 export interface SaleFee {

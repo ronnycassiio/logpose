@@ -60,7 +60,8 @@ def list_customers(
     db: Session = Depends(get_db),
     _=Depends(get_current_user),
 ):
-    query = db.query(Customer)
+    # Carrinho abandonado e Pix em aberto ficam em Recuperação; aqui só entra quem já comprou.
+    query = db.query(Customer).filter(Customer.first_purchase_at.isnot(None))
 
     # Date filter on first_purchase_at
     date_start, date_end = _parse_date_range(preset, start_date, end_date)
@@ -165,7 +166,8 @@ def customers_summary(
     db: Session = Depends(get_db),
     _=Depends(get_current_user),
 ):
-    query = db.query(Customer)
+    # Carrinho abandonado e Pix em aberto ficam em Recuperação; aqui só entra quem já comprou.
+    query = db.query(Customer).filter(Customer.first_purchase_at.isnot(None))
 
     date_start, date_end = _parse_date_range(preset, start_date, end_date)
     if date_start:

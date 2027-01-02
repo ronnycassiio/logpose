@@ -13,7 +13,7 @@ from sqlalchemy.orm import Session
 
 from api.dashboard.financial_rules import (
     ProductCostProfile, ProductCostVersion, ProductInput, FinancialRule,
-    financial_settings, meta_tax_for_account, product_cost_for_order, sale_deductions, save_product,
+    financial_settings, meta_tax_for_account, meta_tax_on_spend, net_revenue_by, order_fees, product_cost_for_order, sale_deductions, save_product,
 )
 from database.models.transaction import Transaction, TransactionStatus
 from database.models.transaction_item import TransactionItem
@@ -128,14 +128,35 @@ class FinancialRulesTests(unittest.TestCase):
         )]
         totals = sale_deductions(self.db.query(Transaction).filter(Transaction.status == TransactionStatus.APPROVED), rules)
         self.assertEqual(totals, {"gross_revenue": 980, "received_revenue": 940, "known_gross_revenue": 750,
-                                  "sale_fees": 17.5, "orders_without_gross": 1, "orders_without_fee_data": 1})
+                                  "sale_fees": 19.5, "orders_without_gross": 1, "orders_without_fee_data": 1})
+
+    def test_store_fees_for_each_payment_method(self):
+        """As cinco taxas do print: cartão 4,99% + 0,99 + 2,49%; Pix 1% + 0,99. Venda de R$ 200."""
+        fee = lambda method, kind, value: SimpleNamespace(data={"method": method, "basis": "gross", "type": kind, "value": value})
+        rules = [fee("card", "percentage", "4.99"), fee("card", "fixed", "0.99"), fee("card", "percentage", "2.49"),
+                 fee("pix", "percentage", "1"), fee("pix", "fixed", "0.99")]
+        charged = {method: order_fees(Decimal(200), None, method, rules) for method in ("card", "pix", "boleto", "other", None)}
+        self.assertEqual(charged, {"card": (Decimal("15.95"), False), "pix": (Decimal("2.99"), False),
+                                   "boleto": (0, False), "other": (0, False), None: (0, True)})
+        self.add_order("Cinta", method="card", gross=200, commission=None)
+        self.add_order("Cinta", method="pix", gross=200, commission=None)
+        approved = self.db.query(Transaction).filter(Transaction.status == TransactionStatus.APPROVED)
+        totals = sale_deductions(approved, rules)
+        by_day = net_revenue_by(approved, Transaction.status, rules)
+        # Total do dashboard e soma por período/campanha têm de bater no centavo.
+        self.assertEqual(sum(by_day.values()), Decimal(str(totals["received_revenue"])) - Decimal(str(totals["sale_fees"])))
+        self.assertEqual(totals["sale_fees"], 18.94)
 
     def test_meta_tax_precedence_and_brl_only(self):
         rules = [SimpleNamespace(id=index, data={"scope": scope, "rate": rate, "currency": "BRL", "account_ids": [7]})
                  for index, (scope, rate) in enumerate([("all", "12.15"), ("currency", "10"), ("accounts", "8")])]
         spend = {"BRL": Decimal("100"), "USD": Decimal("100")}
         self.assertEqual(meta_tax_for_account([], 7, spend), 0)
-        self.assertEqual(meta_tax_for_account(rules[:1], 7, spend), Decimal("12.15"))
+        self.assertEqual(meta_tax_for_account(rules[:1], 7, spend), Decimal("13.83"))
+        # Exemplo do comunicado da Meta: R$ 1.000 no gerenciador, R$ 1.138,30 na fatura.
+        self.assertEqual(meta_tax_on_spend(Decimal(1000), {"rate": "12.15", "base": "invoice"}), Decimal("138.30"))
+        self.assertEqual(meta_tax_on_spend(Decimal(1000), {"rate": "13.83"}), Decimal("138.30"))
+        self.assertEqual(meta_tax_on_spend(Decimal(1000), {"rate": "12.15", "base": "spend"}), Decimal("121.50"))
         self.assertEqual(meta_tax_for_account(rules, 7, spend), Decimal("8.00"))
         self.assertEqual(meta_tax_for_account(rules, 3, spend), Decimal("10.00"))
 

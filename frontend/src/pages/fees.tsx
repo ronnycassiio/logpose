@@ -19,9 +19,15 @@ const scopes = { all: "Todas as contas", currency: "Por moeda", accounts: "Conta
 const methods = { all: "Todas", card: "Cartão de Crédito", pix: "Pix", boleto: "Boleto" };
 const bases = { gross: "Valor de Faturamento", commission: "Valor da Comissão" };
 const types = { percentage: "Porcentagem", fixed: "Valor fixo" };
+const taxBases = { invoice: "Sobre a fatura da Meta (padrão no Brasil)", spend: "Direto sobre o gasto" };
+/** 12,15% da fatura equivalem a 13,83% do gasto que a Meta mostra. */
+const effectiveRate = (tax: MetaTax) => {
+  const rate = Number(String(tax.rate).replace(",", ".")) / 100;
+  return (tax.base === "invoice" ? rate / (1 - rate) : rate) * 100;
+};
 const recurrence = { none: "Não recorrente", monthly: "Mensal", yearly: "Anual" };
 const periods = { next: "Editar somente os próximos pedidos", all: "Editar todos os pedidos" };
-const initialTax: MetaTax = { scope: "all", currency: null, account_ids: [], rate: "" };
+const initialTax: MetaTax = { scope: "all", currency: null, account_ids: [], rate: "12,15", base: "invoice" };
 const initialFee: SaleFee = { name: "", basis: "gross", method: "all", type: "percentage", value: "", included_in_commission: false };
 const percentage = (value: string | number) => Number(value).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 4 }) + "%";
 const editable = (value: string | number) => String(value).replace(".", ",");
@@ -214,7 +220,8 @@ export default function FeesPage() {
                 ["Taxa", percentage(tax.rate)],
                 tax.scope === "currency" ? ["Moeda", "Real brasileiro (BRL)"] :
                   ["Contas", tax.scope === "accounts" ? accountNames.join(", ") : "Todas"],
-                ["Regra", "Valor gasto em anúncios"],
+                ["Regra", tax.base === "invoice" ? "Valor da fatura da Meta" : "Valor gasto em anúncios"],
+                ...(tax.base === "invoice" ? [["Custo sobre o gasto", effectiveRate(tax).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%"] as const] : []),
               ]} edit={() => open({ kind: "taxes", data: { ...tax, rate: editable(tax.rate) } })}
                 remove={() => setDeleting({ kind: "taxes", id: tax.id!, name: "Imposto Meta" })} />;
             })}
@@ -271,7 +278,7 @@ export default function FeesPage() {
         <SheetHeader className="shrink-0 gap-2 border-b px-5 py-5 pr-12">
           <SheetTitle className="text-base font-semibold">{title}</SheetTitle>
           <SheetDescription>{editor?.kind === "products" ? editor.data.source_name :
-            editor?.kind === "taxes" ? "Incide sobre o valor gasto em anúncios da Meta, em BRL. A regra específica por conta tem prioridade." :
+            editor?.kind === "taxes" ? "A Meta mostra o gasto sem imposto e cobra o imposto na fatura. A regra de uma conta específica tem prioridade." :
             "A taxa é aplicada às vendas aprovadas."}</SheetDescription>
         </SheetHeader>
         {editor && <form className="flex min-h-0 flex-1 flex-col" onSubmit={submit}>
@@ -291,6 +298,11 @@ export default function FeesPage() {
             </fieldset>}
             <Field id="tax-rate" label="Alíquota"><UnitInput id="tax-rate" unit="%" value={editor.data.rate}
               onChange={rate => setEditor({ ...editor, data: { ...editor.data, rate } })} /></Field>
+            <Choice id="tax-base" label="Regra de cálculo" value={editor.data.base} options={taxBases}
+              onChange={base => setEditor({ ...editor, data: { ...editor.data, base } })} />
+            {effectiveRate(editor.data) > 0 && effectiveRate(editor.data) < 1000 && <p className="text-sm text-muted-foreground">
+              A cada R$ 1.000,00 em anúncios, são descontados {fmtFull(effectiveRate(editor.data) * 10)} de imposto.
+            </p>}
           </>}
           {editor.kind === "fees" && <>
             <Field id="fee-name" label="Nome"><Input id="fee-name" maxLength={120} required value={editor.data.name}

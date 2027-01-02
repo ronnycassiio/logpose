@@ -16,14 +16,15 @@ const YAMPI_STEPS = [
   'Aqui no GPTracking, crie um endpoint "Yampi" e copie a URL',
   'No painel da Yampi, abra "Configurações" e, no fim da página, "Webhooks"',
   'Clique em "Novo webhook" e cole a URL',
-  'Marque os eventos "Pedido criado", "Pedido aprovado" e "Status do pedido atualizado"',
+  'Marque "Pedido criado", "Pedido aprovado" e "Status do pedido atualizado" para vendas e reembolsos',
+  'Marque "Carrinho abandonado" e "Pagamento recusado" para a tela de Recuperação',
   "Salve. A primeira entrega aparece na coluna Última entrega",
 ];
 
 const ZEDY_STEPS = [
   'Aqui no GPTracking, crie um endpoint "Zedy" e copie a URL',
   'No painel da loja na Zedy, abra "Configurações" e "Webhook"',
-  "Cole a URL e marque todos os eventos",
+  "Cole a URL e marque todos os eventos: pedido criado, pago e recusado, Pix gerado, boleto gerado e carrinho abandonado",
   "Salve. A primeira entrega aparece na coluna Última entrega",
 ];
 
@@ -90,8 +91,8 @@ function StepsList({ steps }: { steps: string[] }) {
   return (
     <ol className="space-y-1.5 pl-1">
       {steps.map((step, i) => (
-        <li key={i} className="flex items-start gap-2 text-[11px] leading-relaxed">
-          <span className="shrink-0 flex size-5 items-center justify-center rounded-full bg-primary/10 text-primary text-[10px] font-bold mt-0.5">
+        <li key={i} className="flex items-start gap-2 text-sm leading-relaxed">
+          <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">
             {i + 1}
           </span>
           <span className="text-foreground/80">{step}</span>

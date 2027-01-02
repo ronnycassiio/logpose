@@ -1,3 +1,4 @@
+from datetime import timedelta
 import logging
 from sqlalchemy.orm import Session
 
@@ -44,6 +45,19 @@ def _save_items(db: Session, transaction: Transaction, event: StandardizedWebhoo
                                unit_price=item.unit_price) for item in event.items if item.name.strip())
 
 
+def _open_recovery(db: Session, event: StandardizedWebhookEvent) -> None:
+    """Abre a recuperação sem criar pedido nem cliente, a menos que a compra já tenha saído."""
+    since = (event.occurred_at or now_sp()) - timedelta(days=1)
+    bought = db.query(Transaction.id).filter(
+        Transaction.customer_email == event.customer_email, Transaction.product_name == event.product_name,
+        Transaction.status == TransactionStatus.APPROVED, Transaction.created_at >= since,
+    ).first()
+    if not bought:
+        customer = db.query(Customer).filter(Customer.email == event.customer_email).first()
+        create_recovery_if_pending(db, event, customer)
+    db.commit()
+
+
 def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
     """
     Processa um evento padronizado de webhook, atualizando as tabelas:
@@ -53,6 +67,9 @@ def process_webhook_event(db: Session, event: StandardizedWebhookEvent):
     4. Recovery (cria registro de recuperação se for pendente)
     """
     logger.info(f"Processando webhook event: {event.external_id} | Status: {event.status}")
+    if event.recovery_only:
+        _open_recovery(db, event)
+        return None
     
     payment_method = normalize_payment_method(event.payment_method)
 

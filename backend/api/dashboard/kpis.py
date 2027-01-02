@@ -1,6 +1,7 @@
 """
 Cálculo dos KPIs do dashboard com dados de transações + Meta Ads.
 """
+from decimal import Decimal
 from typing import Optional
 
 from sqlalchemy import func
@@ -9,7 +10,7 @@ from database.models.transaction import Transaction, TransactionStatus
 from integrations.meta_ads.schemas import AccountInsightsSummary
 
 
-def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary]) -> dict:
+def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary], db=None) -> dict:
     """
     Calcula KPIs combinando transações do DB com métricas da Meta Ads.
     
@@ -36,6 +37,14 @@ def calc_kpis(base, meta_summary: Optional[AccountInsightsSummary]) -> dict:
 
     # Métricas calculadas
     profit = total_revenue - total_spend
+    if db is not None:
+        # Com a sessão, o lucro desconta taxas, custo de produto e imposto cadastrados em Taxas.
+        from api.dashboard.financial_rules import meta_tax_for_account, net_revenue_by, read_rules
+
+        approved = base.filter(Transaction.status == TransactionStatus.APPROVED)
+        net = sum(net_revenue_by(approved, Transaction.status, read_rules(db, "fee")).values(), Decimal(0))
+        spend = Decimal(str(total_spend))
+        profit = float(net - spend - meta_tax_for_account(read_rules(db, "tax"), None, {"BRL": spend}))
     roas = round(total_revenue / total_spend, 2) if total_spend > 0 else 0
     cpa = round(total_spend / total_sales, 2) if total_sales > 0 else 0
     profit_margin = round((profit / total_revenue) * 100, 2) if total_revenue > 0 else 0

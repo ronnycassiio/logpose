@@ -16,8 +16,48 @@ def _data(node: Any) -> Any:
     return node.get("data") if isinstance(node, dict) else None
 
 
+def _items(node: Any) -> list[dict]:
+    return [{"name": str((_data(item.get("sku")) or {}).get("title") or item.get("item_sku") or ""),
+             "amount": float(item.get("price") or 0)} for item in _data(node) or []]
+
+
+def _parse_cart(event_type: str, resource: dict) -> StandardizedWebhookEvent | IgnoredWebhook:
+    """Carrinho abandonado ou cartão recusado antes de existir um pedido."""
+    refused = event_type == "transaction.payment.refused"
+    cart = (_data(resource.get("cart")) or {}) if refused else resource
+    customer = _data(resource.get("customer")) or _data(cart.get("customer")) or {}
+    contact = cart.get("tracking_data") or {}
+    email = customer.get("email") or contact.get("email")
+    items = _items(cart.get("items"))
+    if not email or not items:
+        return IgnoredWebhook("Carrinho sem e-mail ou produto: não há como recuperar")
+    amount = resource.get("amount") if refused else (cart.get("totalizers") or {}).get("total")
+    total = Decimal(str(amount or 0)).quantize(Decimal("0.01"))
+    phone = customer.get("phone") or {}
+    payment = (_data(resource.get("payment")) or {}).get("alias") or cart.get("payment_alias")
+    return StandardizedWebhookEvent(
+        external_id=f"yampi-{'tentativa' if refused else 'carrinho'}-{resource['id']}",
+        platform=PaymentPlatform.YAMPI,
+        status=TransactionStatus.PENDING,
+        amount=float(total),
+        gross_amount=total,
+        original_status="refused" if refused else "abandoned",
+        payment_status="refused" if refused else None,
+        payment_method=payment if refused else None,
+        product_external_id="",
+        product_name=items[0]["name"],
+        customer_email=email,
+        customer_name=customer.get("name") or contact.get("name"),
+        customer_phone=phone.get("full_number") if isinstance(phone, dict) else str(phone),
+        occurred_at=parse_event_time(cart.get("created_at")),
+        recovery_only=True,
+    )
+
+
 def parse_yampi_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | IgnoredWebhook:
     event_type = str(payload.get("event") or "")
+    if event_type in ("cart.reminder", "transaction.payment.refused"):
+        return _parse_cart(event_type, payload["resource"])
     if event_type not in ORDER_EVENTS:
         return IgnoredWebhook(f"Evento não usado: {event_type[:60] or 'sem nome'}")
 
@@ -43,8 +83,7 @@ def parse_yampi_webhook(payload: dict[str, Any]) -> StandardizedWebhookEvent | I
     customer = _data(order.get("customer")) or {}
     phone = customer.get("phone") or {}
     items = _data(order.get("items")) or []
-    lines = [{"name": str((_data(item.get("sku")) or {}).get("title") or item.get("item_sku") or ""),
-              "amount": float(item.get("price") or 0)} for item in items]
+    lines = _items(order.get("items"))
     quantities = [{"name": line["name"][:255], "quantity": int(item.get("quantity") or 1),
                    "unit_price": Decimal(str(item.get("price") or 0)).quantize(Decimal("0.01"))}
                   for line, item in zip(lines, items) if line["name"]]

@@ -61,7 +61,7 @@ def classify_recovery_type(event: StandardizedWebhookEvent) -> RecoveryType:
 def create_recovery_if_pending(
     db: Session,
     event: StandardizedWebhookEvent,
-    customer: Customer,
+    customer: Customer | None,
 ):
     """Cria um registro de recuperação se a transação é pendente ou trial."""
     if not event.opens_recovery or event.status not in (TransactionStatus.PENDING, TransactionStatus.TRIAL):
@@ -79,7 +79,7 @@ def create_recovery_if_pending(
     recovery_type = classify_recovery_type(event)
 
     recovery = Recovery(
-        customer_id=customer.id,
+        customer_id=customer.id if customer else None,
         customer_name=event.customer_name,
         customer_email=event.customer_email,
         product_name=event.product_name,

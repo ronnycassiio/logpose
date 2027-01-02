@@ -16,6 +16,7 @@ interface ConfirmDeleteModalProps {
   title?: string;
   description?: string;
   isLoading?: boolean;
+  confirmLabel?: string;
 }
 
 export function ConfirmDeleteModal({
@@ -25,6 +26,7 @@ export function ConfirmDeleteModal({
   title = "Confirmar exclusão",
   description = "Tem certeza que deseja excluir? Esta ação não pode ser desfeita.",
   isLoading = false,
+  confirmLabel = "Excluir",
 }: ConfirmDeleteModalProps) {
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
@@ -40,7 +42,7 @@ export function ConfirmDeleteModal({
             disabled={isLoading}
             className="bg-destructive text-white hover:bg-destructive/90"
           >
-            {isLoading ? "Excluindo..." : "Excluir"}
+            {isLoading ? "Aguarde..." : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

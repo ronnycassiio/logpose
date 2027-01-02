@@ -51,6 +51,8 @@ from api.campaigns.ai_action import router as campaigns_ai_action_router
 from api.campaigns.export_details import router as campaigns_export_details_router
 from api.webhook.receive import router as webhook_receiver_router
 from api.tracking.journey import router as journey_router
+from api.claude.oauth import discovery as claude_discovery_router, router as claude_oauth_router
+from api.claude.server import router as claude_mcp_router
 from api.csv_import.preview import router as import_preview_router
 from api.csv_import.execute import router as import_execute_router
 from api.refunds.list import router as refunds_list_router
@@ -133,6 +135,9 @@ app.include_router(campaigns_ai_action_router, prefix="/api")
 app.include_router(campaigns_export_details_router, prefix="/api")
 app.include_router(webhook_receiver_router, prefix="/api")
 app.include_router(journey_router, prefix="/api")
+app.include_router(claude_discovery_router)
+app.include_router(claude_oauth_router, prefix="/api")
+app.include_router(claude_mcp_router, prefix="/api")
 app.include_router(import_preview_router, prefix="/api")
 app.include_router(import_execute_router, prefix="/api")
 app.include_router(refunds_list_router, prefix="/api")
@@ -162,7 +167,7 @@ if os.path.isdir(_frontend_dir):
         async def dispatch(self, request: Request, call_next):
             path = request.url.path
 
-            if path.startswith("/api") or path.startswith("/assets"):
+            if path.startswith(("/api", "/assets", "/.well-known/")):
                 return await call_next(request)
 
             if request.method != "GET":

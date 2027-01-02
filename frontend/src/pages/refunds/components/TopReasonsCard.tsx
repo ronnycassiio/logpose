@@ -23,7 +23,7 @@ export function TopReasonsCard({ data }: TopReasonsCardProps) {
   return (
     <Card className="border-border/40">
       <CardHeader className="pb-3">
-        <CardTitle className="text-sm font-semibold">Principais Motivos</CardTitle>
+        <CardTitle className="text-sm font-semibold">Principais motivos</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         {data.map((item, i) => {
@@ -31,8 +31,8 @@ export function TopReasonsCard({ data }: TopReasonsCardProps) {
           const label = reasonLabels[item.code] || item.code;
           return (
             <div key={item.code} className="space-y-1">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground truncate max-w-[220px]">
+              <div className="flex items-center justify-between gap-3 text-sm">
+                <span className="text-muted-foreground min-w-0 truncate">
                   {i + 1}. {label}
                 </span>
                 <span className="font-medium tabular-nums">{item.count}</span>

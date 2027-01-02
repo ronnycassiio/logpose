@@ -45,7 +45,7 @@ def query_kpis(days_back: int = 30) -> str:
                 loop.run_until_complete(service.close())
                 loop.close()
 
-        kpis = calc_kpis(base, meta_summary)
+        kpis = calc_kpis(base, meta_summary, db)
 
         return (
             f"📊 KPIs dos últimos {days_back} dias:\n"

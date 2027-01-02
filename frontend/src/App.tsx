@@ -20,6 +20,8 @@ import ProfilePage from "@/pages/profile";
 import CompanyPage from "@/pages/company";
 import RefundsPage from "@/pages/refunds";
 import GeminiPage from "@/pages/gemini";
+import ClaudePage from "@/pages/claude";
+import ClaudeAuthorizePage from "@/pages/claude/authorize";
 import CampaignsCreatePage from "@/pages/campaigns-create";
 import UsersPage from "@/pages/users";
 import StripePage from "@/pages/stripe";
@@ -46,6 +48,7 @@ export default function App() {
           <Routes>
             <Route path="/setup" element={<SetupPage />} />
             <Route path="/login" element={<LoginPage />} />
+            <Route path="/claude/autorizar" element={<ClaudeAuthorizePage />} />
 
             <Route element={<DashboardLayout />}>
               <Route path="/dashboard" element={<DashboardPage />} />
@@ -65,6 +68,7 @@ export default function App() {
               <Route path="/utms" element={<UtmsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/gemini" element={<GeminiPage />} />
+              <Route path="/claude" element={<ClaudePage />} />
               <Route path="/users" element={<UsersPage />} />
               <Route path="/stripe" element={<StripePage />} />
               <Route path="/subscriptions" element={<SubscriptionsPage />} />

@@ -1,3 +1,4 @@
+import { fmtFull } from "@/utils/format";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -7,10 +8,6 @@ import { RiEyeLine } from "@remixicon/react";
 import type { CustomerAPI } from "@/types/customer";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PaginationBar } from "@/components/PaginationBar";
-
-function fmt(v: number): string {
-  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
-}
 
 function fmtDate(iso: string | null): string {
   if (!iso) return "—";
@@ -43,8 +40,8 @@ export function CustomersTable({ data, loading, total, page, onPageChange, onVie
                 <TableHead>Cliente</TableHead>
                 <TableHead>Telefone</TableHead>
                 <TableHead>CPF</TableHead>
-                <TableHead>Primeira Compra</TableHead>
-                <TableHead className="text-right">Total Gasto</TableHead>
+                <TableHead>Primeira compra</TableHead>
+                <TableHead className="text-right">Total gasto</TableHead>
                 <TableHead className="text-right">Pedidos</TableHead>
                 <TableHead className="text-center">Ações</TableHead>
               </TableRow>
@@ -77,7 +74,7 @@ export function CustomersTable({ data, loading, total, page, onPageChange, onVie
                       {fmtDate(customer.first_purchase_at)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums font-medium">
-                      {fmt(customer.total_spent)}
+                      {fmtFull(customer.total_spent)}
                     </TableCell>
                     <TableCell className="text-right tabular-nums">
                       {customer.total_orders}

@@ -89,6 +89,8 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
     campaigns = {}
     clicks = impressions = page_views = checkout_starts = add_to_cart = 0
     meta_tax = Decimal(0)
+    tax_by_day = defaultdict(Decimal)
+    campaign_accounts = {}
     for account, report in zip(active, reports):
         if isinstance(report, BaseException):
             raise report
@@ -99,6 +101,8 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
             spend_by_day[row["date_start"]] += spend
             if spend:
                 spend_by_currency[row.get("account_currency")] += spend
+                tax_by_day[row["date_start"]] += meta_tax_for_account(
+                    tax_rules, account.id, {row.get("account_currency"): spend})
             clicks += safe_int(row.get("inline_link_clicks"))
             impressions += safe_int(row.get("impressions"))
             page_views += safe_int(extract_action_value(row.get("actions"), "landing_page_view"))
@@ -109,9 +113,11 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
             if cart_event:
                 add_to_cart += safe_int(extract_action_value(actions, cart_event))
         campaigns.update({campaign.id: campaign for campaign in campaign_data})
+        campaign_accounts.update({campaign.id: account.id for campaign in campaign_data})
         meta_tax += meta_tax_for_account(tax_rules, account.id, spend_by_currency)
     summary = AccountInsightsSummary(
         spend=float(sum(spend_by_day.values())), clicks=clicks, impressions=impressions,
         landing_page_views=page_views, initiate_checkout=checkout_starts, add_to_cart=add_to_cart, meta_tax=float(meta_tax),
+        meta_tax_by_day={day: float(tax) for day, tax in tax_by_day.items()}, campaign_accounts=campaign_accounts,
     ) if active else None
     return summary, list(campaigns.values()), {day: float(spend) for day, spend in spend_by_day.items()}, len(accounts) - len(active)

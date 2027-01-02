@@ -14,21 +14,25 @@ def build_top_campaigns(
     base,
     meta_campaigns: list[CampaignInsights],
     limit: int = 3,
+    net_by_campaign: dict | None = None,
+    tax_of=lambda campaign: 0,
 ) -> list[dict]:
     """
     Monta top campanhas cruzando Meta Ads com transações.
     Se não houver Meta Ads, faz fallback para transações puras.
     """
     if not meta_campaigns:
-        return _top_campaigns_from_db(base, limit)
+        return _top_campaigns_from_db(base, limit, net_by_campaign)
 
-    return _top_campaigns_merged(base, meta_campaigns, limit)
+    return _top_campaigns_merged(base, meta_campaigns, limit, net_by_campaign, tax_of)
 
 
 def _top_campaigns_merged(
     base,
     meta_campaigns: list[CampaignInsights],
     limit: int,
+    net_by_campaign: dict | None,
+    tax_of,
 ) -> list[dict]:
     """Cruza campanhas da Meta com transações por utm_campaign."""
     approved = base.filter(Transaction.status == TransactionStatus.APPROVED).with_entities(
@@ -40,10 +44,11 @@ def _top_campaigns_merged(
 
     for campaign, amount, count in approved:
         name, campaign_id = parse_utm_campaign(campaign)
+        net = float(amount or 0) if net_by_campaign is None else float(net_by_campaign.get(campaign, 0))
         if campaign_id or (name and name.isdecimal()):
-            by_id[campaign_id or name].append((amount, count))
+            by_id[campaign_id or name].append((amount, count, net))
         elif name:
-            by_name[name.lower()].append((amount, count))
+            by_name[name.lower()].append((amount, count, net))
 
     results = []
     for camp in meta_campaigns:
@@ -52,9 +57,9 @@ def _top_campaigns_merged(
         if not txs:
             txs = by_name.get(camp.name.lower(), [])
 
-        revenue = sum(float(amount or 0) for amount, _ in txs)
-        sales = sum(count for _, count in txs)
-        profit = revenue - camp.spend
+        revenue = sum(float(amount or 0) for amount, _, _ in txs)
+        sales = sum(count for _, count, _ in txs)
+        profit = sum(net for _, _, net in txs) - camp.spend - float(tax_of(camp))
         roas = safe_division(revenue, camp.spend)
         cpa = safe_division(camp.spend, sales) if sales > 0 else 0
 
@@ -73,7 +78,7 @@ def _top_campaigns_merged(
     return results[:limit]
 
 
-def _top_campaigns_from_db(base, limit: int) -> list[dict]:
+def _top_campaigns_from_db(base, limit: int, net_by_campaign: dict | None = None) -> list[dict]:
     """Fallback: top campanhas apenas por transações (sem Meta Ads)."""
     approved = base.filter(
         Transaction.status == TransactionStatus.APPROVED,
@@ -97,7 +102,7 @@ def _top_campaigns_from_db(base, limit: int) -> list[dict]:
             "spend": 0,
             "revenue": float(r.revenue or 0),
             "sales": int(r.sales or 0),
-            "profit": float(r.revenue or 0),
+            "profit": float(r.revenue or 0) if net_by_campaign is None else float(net_by_campaign.get(r.utm_campaign, 0)),
             "roas": 0,
             "cpa": 0,
         }

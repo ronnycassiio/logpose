@@ -1,70 +1,42 @@
 """
-Busca spend mensal da Meta Ads para a página Company.
-Utiliza time_increment=monthly para agrupar por mês.
+Gasto mensal e imposto da Meta de todas as contas conectadas, para a página Empresa.
 """
+from decimal import Decimal
+import json
 import logging
-from typing import Optional
+
 from sqlalchemy.orm import Session
 
+from api.dashboard.financial_rules import meta_tax_for_account, read_rules
 from database.models.facebook_account import FacebookAccount
-from integrations.meta_ads.client import MetaAdsClient, MetaAuthError
-from integrations.meta_ads.helpers import safe_float, safe_int
+from integrations.meta_ads.client import MetaAdsClient
 
 logger = logging.getLogger(__name__)
 
-ACCOUNT_FIELDS = ",".join([
-    "spend",
-    "clicks",
-    "impressions",
-])
 
-
-async def fetch_monthly_spend(
-    db: Session,
-    year: int,
-) -> dict[int, dict]:
-    """
-    Busca spend mensal da Meta Ads para o ano inteiro.
-    Retorna dict: { month_num: { spend, clicks, impressions } }
-    """
-    fb = db.query(FacebookAccount).filter(
-        FacebookAccount.token_valid.is_(True)
-    ).first()
-    if not fb:
-        return {}
-
-    client = MetaAdsClient(fb.access_token, fb.account_id)
-    try:
-        date_start = f"{year}-01-01"
-        date_end = f"{year}-12-31"
-
-        data = await client._get(
-            f"{client.account_id}/insights",
-            params={
-                "fields": ACCOUNT_FIELDS,
-                "time_range": f'{{"since":"{date_start}","until":"{date_end}"}}',
+async def fetch_monthly_spend(db: Session, year: int) -> dict[int, dict]:
+    """Retorna { mês: { spend, tax } } somando as contas em BRL."""
+    accounts = db.query(FacebookAccount).filter(FacebookAccount.token_valid.is_(True)).all()
+    rules = read_rules(db, "tax")
+    result: dict[int, dict] = {}
+    for account in accounts:
+        client = MetaAdsClient(account.access_token, account.account_id)
+        try:
+            data = await client._get(f"{client.account_id}/insights", params={
+                "fields": "spend,account_currency",
+                "time_range": json.dumps({"since": f"{year}-01-01", "until": f"{year}-12-31"}),
                 "time_increment": "monthly",
-            },
-        )
-
-        rows = data.get("data", [])
-        result: dict[int, dict] = {}
-
-        for row in rows:
-            # Cada row tem date_start e date_stop
-            period_start = row.get("date_start", "")
-            if len(period_start) >= 7:
-                month_num = int(period_start[5:7])
-                result[month_num] = {
-                    "spend": safe_float(row.get("spend", 0)),
-                    "clicks": safe_int(row.get("clicks", 0)),
-                    "impressions": safe_int(row.get("impressions", 0)),
-                }
-
-        return result
-
-    except Exception as e:
-        logger.error(f"Erro ao buscar spend mensal da Meta: {e}")
-        return {}
-    finally:
-        await client.close()
+            })
+        except Exception as exc:
+            logger.warning("Falha no gasto mensal da conta %s (%s)", account.id, type(exc).__name__)
+            continue
+        finally:
+            await client.close()
+        for row in data.get("data", []):
+            if row.get("account_currency", "BRL") != "BRL" or len(row.get("date_start", "")) < 7:
+                continue
+            spend = Decimal(row.get("spend") or "0")
+            month = result.setdefault(int(row["date_start"][5:7]), {"spend": 0.0, "tax": 0.0})
+            month["spend"] += float(spend)
+            month["tax"] += float(meta_tax_for_account(rules, account.id, {"BRL": spend}))
+    return result

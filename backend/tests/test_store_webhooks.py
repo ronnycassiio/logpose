@@ -12,6 +12,8 @@ os.environ.setdefault("SECRET_KEY", "dashboard-test-secret-set-without-productio
 from api.dashboard.financial_rules import CampaignProfit
 from database.models.transaction import PaymentPlatform, TransactionStatus as S
 from integrations.webhook.processor import _status_after
+from database.models.recovery import RecoveryType
+from integrations.webhook.recovery_helper import classify_recovery_type
 from integrations.webhook.schemas import IgnoredWebhook
 from integrations.webhook.yampi import parse_yampi_webhook
 from integrations.webhook.zedy import parse_zedy_webhook
@@ -92,7 +94,21 @@ class YampiTests(unittest.TestCase):
         self.assertEqual(yampi("cancelled").status, S.PENDING)
         self.assertEqual(yampi("cancelled", history=["paid"]).status, S.REFUNDED)
         self.assertEqual(yampi("cancelled", captured=True).status, S.REFUNDED)
-        self.assertIsInstance(parse_yampi_webhook({"event": "cart.reminder", "resource": {}}), IgnoredWebhook)
+        self.assertIsInstance(parse_yampi_webhook({"event": "product.updated", "resource": {}}), IgnoredWebhook)
+
+    def test_cart_and_refused_payment_open_recovery_only(self):
+        items = YAMPI["resource"]["items"]
+        cart = parse_yampi_webhook({"event": "cart.reminder", "resource": {
+            "id": 5, "totalizers": {"total": 180}, "items": items, "tracking_data": {"name": "Ana", "email": "ana@exemplo.com"}}})
+        self.assertEqual((cart.recovery_only, cart.original_status, cart.amount, cart.customer_email, cart.product_name),
+                         (True, "abandoned", 180.0, "ana@exemplo.com", "Cinta Bege P"))
+        refused = parse_yampi_webhook({"event": "transaction.payment.refused", "resource": {
+            "id": 6, "amount": 199.9, "payment": {"data": {"alias": "credit_card"}},
+            "customer": {"data": {"email": "ana@exemplo.com"}}, "cart": {"data": {"items": items}}}})
+        self.assertEqual((refused.recovery_only, refused.payment_status, refused.amount), (True, "refused", 199.9))
+        self.assertEqual(classify_recovery_type(refused), RecoveryType.DECLINED_CARD)
+        self.assertEqual(classify_recovery_type(cart), RecoveryType.ABANDONED_CART)
+        self.assertIsInstance(parse_yampi_webhook({"event": "cart.reminder", "resource": {"id": 7, "items": items}}), IgnoredWebhook)
 
     def test_late_notice_does_not_undo_a_sale(self):
         self.assertEqual(_status_after(S.APPROVED, yampi("waiting_payment")), S.APPROVED)

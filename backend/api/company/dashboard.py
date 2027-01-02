@@ -11,6 +11,7 @@ from database.models.transaction import Transaction, TransactionStatus
 from database.core.timezone import now_sp
 from api.auth.deps import get_current_user
 from api.company.meta_spend import fetch_monthly_spend
+from api.dashboard.financial_rules import net_revenue_by, read_rules
 
 router = APIRouter(prefix="/company", tags=["company-dashboard"])
 
@@ -53,6 +54,10 @@ def _build_monthly(
     """Agrega revenue, losses e spend (Meta Ads) por mês."""
     revenue_map = _get_revenue_by_month(db, year)
     loss_map = _get_losses_by_month(db, year)
+    month_of = extract("month", Transaction.created_at)
+    approved = db.query(Transaction).filter(
+        extract("year", Transaction.created_at) == year, Transaction.status == TransactionStatus.APPROVED)
+    net_map = {int(month): float(net) for month, net in net_revenue_by(approved, month_of, read_rules(db, "fee")).items()}
 
     result = []
     for i in range(12):
@@ -65,9 +70,8 @@ def _build_monthly(
         meta = meta_monthly.get(month_num, {})
         spend = meta.get("spend", 0)
 
-        # O revenue já é a soma apenas dos APROVADOS (os reembolsos já não estão lá).
-        # Subtrair 'losses' do revenue geraria uma "dupla subtração".
-        profit = revenue - spend
+        # Só entram pedidos aprovados, então os reembolsos já estão fora.
+        profit = round(net_map.get(month_num, 0) - spend - meta.get("tax", 0), 2)
 
         result.append({
             "month": month_str,

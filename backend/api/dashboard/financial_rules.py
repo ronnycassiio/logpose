@@ -19,7 +19,6 @@ from database.models.transaction_item import TransactionItem
 
 router = APIRouter(prefix="/financial-settings", tags=["dashboard"])
 can_edit = require_role(UserRole.owner, UserRole.admin)
-METHODS = ("card", "pix", "boleto")
 CENT = Decimal("0.01")
 
 
@@ -48,7 +47,9 @@ class TaxInput(BaseModel):
     scope: Literal["all", "currency", "accounts"]
     currency: Literal["BRL"] | None = None
     account_ids: list[int] = Field(default_factory=list, max_length=200)
-    rate: Decimal = Field(gt=0, le=100, max_digits=7, decimal_places=4)
+    rate: Decimal = Field(gt=0, lt=100, max_digits=7, decimal_places=4)
+    # invoice: alíquota sobre o total cobrado pela Meta (por dentro); spend: direto sobre o gasto
+    base: Literal["invoice", "spend"] = "invoice"
 
     @model_validator(mode="after")
     def validate_scope(self):
@@ -118,7 +119,7 @@ def financial_settings(db: Session = Depends(get_db), _=Depends(can_edit)):
     ).order_by(approved.c.name).all()
     accounts = db.query(FacebookAccount.id, FacebookAccount.label).order_by(FacebookAccount.id).all()
     return {
-        "taxes": [{"id": r.id, **r.data} for r in read_rules(db, "tax")],
+        "taxes": [{"id": r.id, **r.data, "base": tax_base(r.data)} for r in read_rules(db, "tax")],
         "fees": [{"id": r.id, **r.data} for r in read_rules(db, "fee")],
         "accounts": [{"id": a.id, "label": a.label} for a in accounts],
         "products": [
@@ -206,6 +207,22 @@ def product_cost_for_order():
     return func.coalesce(items, cost_of(source_product_name()))
 
 
+META_INVOICE_RATE = Decimal("12.15")
+
+
+def tax_base(data) -> str:
+    """Regras antigas não guardavam a base; 12,15% é a alíquota que a Meta aplica sobre a fatura."""
+    return data.get("base") or ("invoice" if Decimal(data["rate"]) == META_INVOICE_RATE else "spend")
+
+
+def meta_tax_on_spend(spend, data) -> Decimal:
+    """R$ 1.000 de anúncio a 12,15% da fatura = R$ 138,30 (fatura de R$ 1.138,30), como no comunicado da Meta."""
+    rate = Decimal(data["rate"]) / 100
+    if tax_base(data) == "invoice":
+        rate = rate / (1 - rate)
+    return (spend * rate).quantize(CENT, rounding=ROUND_HALF_UP)
+
+
 def meta_tax_for_account(rules, account_id, spend_by_currency):
     if not rules:
         return Decimal(0)
@@ -221,8 +238,7 @@ def meta_tax_for_account(rules, account_id, spend_by_currency):
             or (r.data["scope"] == "accounts" and account_id in r.data["account_ids"])
         ]
         if matching:
-            rate = Decimal(max(matching, key=lambda item: item[:2])[2]["rate"])
-            total += (spend * rate / 100).quantize(CENT, rounding=ROUND_HALF_UP)
+            total += meta_tax_on_spend(spend, max(matching, key=lambda item: item[:2])[2])
     return total
 
 
@@ -237,9 +253,11 @@ def order_amounts(amount, gross, commission, platform):
 def order_fees(gross, commission, method, rules):
     """Taxas de um pedido e se faltou dado para calcular alguma delas."""
     total = Decimal(0)
-    incomplete = bool(rules) and method is None
+    incomplete = False
     for rule in rules:
-        if method not in METHODS or rule.data["method"] not in ("all", method):
+        # "Todas" vale também para carteiras digitais e outros meios que não são cartão, Pix nem boleto.
+        if rule.data["method"] not in ("all", method):
+            incomplete = incomplete or method is None
             continue
         if commission is not None and rule.data.get("included_in_commission", False):
             continue
@@ -279,6 +297,20 @@ def sale_deductions(approved, rules):
         "orders_without_gross": missing_gross,
         "orders_without_fee_data": missing_fee_data,
     }
+
+
+def net_revenue_by(approved, bucket, rules):
+    """Recebido menos taxas e custo de produto, agrupado por dia, mês ou campanha."""
+    totals = {}
+    rows = approved.with_entities(
+        bucket, Transaction.amount, Transaction.gross_amount, Transaction.commission_amount,
+        Transaction.platform, Transaction.payment_method, product_cost_for_order(),
+    ).yield_per(1000)
+    for key, amount, gross, commission, platform, method, cost in rows:
+        commission, received = order_amounts(amount, gross, commission, platform)
+        fees, _ = order_fees(gross, commission, method, rules)
+        totals[key] = totals.get(key, Decimal(0)) + received - fees - (cost or 0)
+    return totals
 
 
 class CampaignProfit:

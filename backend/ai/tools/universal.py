@@ -164,7 +164,7 @@ def _handle_kpis(db, date_start, date_end, **kwargs):
         except Exception:
             pass
 
-    k = calc_kpis(base, meta_summary)
+    k = calc_kpis(base, meta_summary, db)
     return (
         f"Revenue: R${k['total_revenue']:,.2f} | "
         f"Spend: R${k['total_spend']:,.2f} | "

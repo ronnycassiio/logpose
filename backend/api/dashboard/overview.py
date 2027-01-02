@@ -1,4 +1,5 @@
 from datetime import date
+from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import case, func
@@ -10,7 +11,7 @@ from api.dashboard.aggregations import (
     _sales_by_payment, _sales_by_product, _sales_by_source, traffic_source,
 )
 from api.dashboard.kpis import calc_kpis
-from api.dashboard.financial_rules import product_cost_for_order, read_rules, sale_deductions
+from api.dashboard.financial_rules import meta_tax_for_account, net_revenue_by, product_cost_for_order, read_rules, sale_deductions
 from api.dashboard.meta_data import fetch_dashboard_meta
 from api.dashboard.periods import dashboard_period, datetime_bounds
 from api.dashboard.top_campaigns import build_top_campaigns
@@ -89,9 +90,10 @@ async def dashboard_overview(
     start, end = dashboard_period(preset, start_date, end_date, now_sp().date())
     selected = _selected_accounts(meta_accounts)
     has_meta_source = source is None or source == "Meta Ads"
+    tax_rules, fee_rules = read_rules(db, "tax"), read_rules(db, "fee")
     summary, campaigns, spend_by_day, inactive = (None, [], {}, False)
     if has_meta_source or selected:
-        summary, campaigns, spend_by_day, inactive = await fetch_dashboard_meta(db, start, end, selected, read_rules(db, "tax") if has_meta_source else ())
+        summary, campaigns, spend_by_day, inactive = await fetch_dashboard_meta(db, start, end, selected, tax_rules if has_meta_source else ())
 
     base = _apply_filters(db.query(Transaction), db, start, end, platform, product_id, account_slug, upsell_id)
     if source is not None:
@@ -115,7 +117,12 @@ async def dashboard_overview(
     product_total, missing_cost = approved.with_entities(
         func.sum(unit_cost), func.count(Transaction.id) - func.count(unit_cost),
     ).one()
-    costs = sale_deductions(approved, read_rules(db, "fee"))
+    costs = sale_deductions(approved, fee_rules)
+    net_by_day = {str(day): value for day, value in net_revenue_by(approved, func.date(Transaction.created_at), fee_rules).items()}
+    campaign_accounts = summary.campaign_accounts if summary else {}
+
+    def campaign_tax(campaign):
+        return meta_tax_for_account(tax_rules, campaign_accounts.get(campaign.id), {"BRL": Decimal(str(campaign.spend))})
     return {
         "kpis": calc_kpis(base, summary if has_meta_source else None),
         "payment_approval": _payment_approval(base),
@@ -126,9 +133,11 @@ async def dashboard_overview(
         "costs": {**costs, "product_cost": float(product_total or 0),
                   "orders_without_product_cost": missing_cost,
                   "meta_tax": summary.meta_tax if has_meta_source and summary else 0},
-        "daily_revenue": _daily_revenue(base, spend_by_day if has_meta_source else {}),
+        "daily_revenue": _daily_revenue(base, spend_by_day if has_meta_source else {}, net_by_day,
+                                        summary.meta_tax_by_day if has_meta_source and summary else {}),
         "platform_distribution": _platform_dist(base, db),
-        "top_campaigns": build_top_campaigns(base, campaigns) if has_meta_source else [],
+        "top_campaigns": build_top_campaigns(
+            base, campaigns, net_by_campaign=net_revenue_by(approved, Transaction.utm_campaign, fee_rules), tax_of=campaign_tax) if has_meta_source else [],
         "hourly_sales": _hourly_sales(base, db),
         "meta_error": "token_invalid" if inactive else None,
     }

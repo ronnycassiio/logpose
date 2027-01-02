@@ -79,8 +79,8 @@ def _checkout_counts(base):
     }
 
 
-def _daily_revenue(base, spend_by_day):
-    """Combina o faturamento aprovado e os gastos retornados pela Meta por dia."""
+def _daily_revenue(base, spend_by_day, net_by_day=None, tax_by_day=None):
+    """Faturamento, gasto e lucro por dia. Com ``net_by_day``, o lucro desconta taxas, custo e imposto."""
     approved = base.filter(Transaction.status == TransactionStatus.APPROVED)
     rows = (
         approved.with_entities(
@@ -99,11 +99,13 @@ def _daily_revenue(base, spend_by_day):
         row = sales_by_day.get(day)
         revenue = float(row.revenue or 0) if row else 0
         spend = spend_by_day.get(day, 0)
+        net = float(net_by_day.get(day, 0)) if net_by_day is not None else revenue
+        tax = (tax_by_day or {}).get(day, 0)
         result.append({
             "date": day,
             "revenue": revenue,
             "spend": round(spend, 2),
-            "profit": round(revenue - spend, 2),
+            "profit": round(net - spend - tax, 2),
             "sales": int(row.sales or 0) if row else 0,
         })
 

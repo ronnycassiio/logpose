@@ -1,22 +1,21 @@
+import { fmtFull } from "@/utils/format";
 import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { RiCheckboxCircleLine, RiTimeLine } from "@remixicon/react";
 import type { RecoveryRow, ChannelConfig } from "@/services/recovery";
 import { PaginationBar } from "@/components/PaginationBar";
 
 const typeLabels: Record<string, string> = {
-  abandoned_cart: "Carrinho Abandonado",
-  declined_card: "Cartão Recusado",
-  unpaid_pix: "PIX Não Pago",
+  abandoned_cart: "Carrinho abandonado",
+  declined_card: "Cartão recusado",
+  unpaid_pix: "Pix não pago",
   trial: "Trial",
-  unidentified: "Não Identificado",
+  unidentified: "Não identificado",
 };
 
 const STATIC_CHANNEL_LABELS: Record<string, string> = {
   whatsapp: "WhatsApp",
-  email: "Email",
+  email: "E-mail",
   sms: "SMS",
   back_redirect: "BackRedirect",
   other: "Outro",
@@ -102,25 +101,15 @@ export function RecoveryTable({ data, isLoading, total, page, onPageChange, chan
                   </TableCell>
                   <TableCell className="max-w-[160px] truncate">{row.product}</TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="text-[10px] font-medium">
-                      {typeLabels[row.type] || row.type}
-                    </Badge>
+                    {typeLabels[row.type] || row.type}
                   </TableCell>
                   <TableCell className="text-right tabular-nums font-medium">
-                    R$ {row.amount.toFixed(2)}
+                    {fmtFull(row.amount)}
                   </TableCell>
                   <TableCell>
-                    {row.recovered ? (
-                      <div className="flex items-center gap-1.5 text-[var(--color-success)]">
-                        <RiCheckboxCircleLine className="size-4" />
-                        <span className="font-medium">Recuperado</span>
-                      </div>
-                    ) : (
-                      <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <RiTimeLine className="size-4" />
-                        <span>Pendente</span>
-                      </div>
-                    )}
+                    {row.recovered
+                      ? <span className="font-medium text-[var(--color-success)]">Recuperada</span>
+                      : <span className="text-muted-foreground">Em aberto</span>}
                   </TableCell>
                   <TableCell className="text-muted-foreground">
                     {channelLabels[row.channel] || row.channel || "—"}

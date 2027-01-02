@@ -70,7 +70,7 @@ def _calc_period_kpis(db: Session, start, end, ds: str, de: str) -> dict:
         except Exception:
             pass
 
-    return calc_kpis(base, meta_summary)
+    return calc_kpis(base, meta_summary, db)
 
 
 def _fetch_campaigns_today(db: Session, ds: str, de: str) -> str:
