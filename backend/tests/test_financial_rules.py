@@ -17,6 +17,8 @@ from api.dashboard.financial_rules import (
 )
 from database.models.transaction import Transaction, TransactionStatus
 from database.models.transaction_item import TransactionItem
+from integrations.webhook.yampi import parse_yampi_webhook
+from integrations.webhook.zedy import parse_zedy_webhook
 from integrations.webhook.kiwify import parse_kiwify_webhook
 
 
@@ -86,6 +88,29 @@ class FinancialRulesTests(unittest.TestCase):
         # Sem itens informados vale uma unidade; com itens, 3 x 10 + 2 x 7.
         self.assertEqual({key: float(value) for key, value in costs.items()}, {1: 10.0, 2: 44.0})
         self.assertEqual([(row["source_name"], row["sales"]) for row in financial_settings(self.db)["products"]], [("Bege", 2), ("Preta", 1)])
+
+    def test_store_order_with_bumps_costs_each_product(self):
+        """2 aparelhos + e-book + colchonete, na Yampi e na Zedy, custam produto a produto."""
+        cart = [("Aparelho Abdominal", 2), ("E-book", 1), ("Colchonete", 1)]
+        yampi = parse_yampi_webhook({"event": "order.paid", "resource": {
+            "id": 1, "value_total": 300, "status": {"data": {"alias": "paid"}},
+            "customer": {"data": {"email": "a@exemplo.com"}},
+            "items": {"data": [{"price": 1, "quantity": q, "sku": {"data": {"title": n}}} for n, q in cart]}}})
+        zedy = parse_zedy_webhook({"eventType": "ORDER_PAID", "orderId": "Z-1", "status": "paid",
+            "customer": {"email": "a@exemplo.com"}, "commission": {"totalPriceInCents": 30000},
+            "products": [{"name": n, "quantity": q, "priceInCents": 100} for n, q in cart]})
+        self.db.add_all(ProductCostVersion(source_name=n, effective_at=datetime(1900, 1, 1), amount=v)
+                        for n, v in (("Aparelho Abdominal", Decimal("49.90")), ("E-book", 0), ("Colchonete", Decimal("20"))))
+        for order, event in enumerate((yampi, zedy), start=1):
+            self.add_order(event.product_name)
+            self.db.add_all(TransactionItem(transaction_id=order, name=i.name, quantity=i.quantity) for i in event.items)
+        self.db.flush()
+        costs = [float(cost) for _, cost in self.db.query(Transaction.id, product_cost_for_order()).all()]
+        total = self.db.query(Transaction).with_entities(func.sum(product_cost_for_order()), func.count(Transaction.id)).one()
+        self.assertEqual(float(total[0]), 239.60)
+        self.assertEqual(costs, [119.80, 119.80])  # 2 x 49,90 + 0 + 20
+        self.assertEqual([row["source_name"] for row in financial_settings(self.db)["products"]],
+                         ["Aparelho Abdominal", "Colchonete", "E-book"])
 
     def test_fees_by_method_and_missing_base(self):
         self.add_order("Bege", method="pix")

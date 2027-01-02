@@ -257,7 +257,7 @@ export default function FeesPage() {
               {fmtFull(product.amount)}
             </span>
             <Button variant="ghost" size="sm" className="shrink-0 text-primary" aria-label={"Editar " + product.display_name}
-              onClick={() => open({ kind: "products", data: product, amount: product.amount ? editable(product.amount.toFixed(2)) : "", apply: "next" })}>Editar</Button>
+              onClick={() => open({ kind: "products", data: product, amount: product.amount ? editable(product.amount.toFixed(2)) : "", apply: product.amount ? "next" : "all" })}>Editar</Button>
           </li>)}
         </ul> : <p className="px-4 py-6 text-sm text-muted-foreground sm:px-5">{search ? "Nenhum produto encontrado." : "Os produtos aparecem após a primeira venda aprovada."}</p>}
       </Card>
