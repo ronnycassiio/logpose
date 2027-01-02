@@ -35,12 +35,13 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     campaigns: CampaignData[];
     unidentified: CampaignData | null;
     error?: string | null;
+    partial?: boolean;
   }>({
     cachePrefix: "campaigns",
     params: { dateStart, dateEnd, activeAccountId },
     queryFn: () => fetchCampaignsData(dateStart, dateEnd, activeAccountId),
     enabled: !!dateStart && !!dateEnd,
-    autoRefreshMs: 30_000,
+    autoRefreshMs: 300_000,
   });
 
   // isInitialLoading = loading + no data yet (first load only)
@@ -149,6 +150,7 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     campaigns,
     unidentified: data?.unidentified ?? null,
     metaError: data?.error ?? null,
+    partial: data?.partial ?? false,
     isLoading: isInitialLoading,
     error,
     accounts,

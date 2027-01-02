@@ -18,7 +18,6 @@ import { useCampaigns, useCampaignPresets } from "@/hooks/useCampaigns";
 import { useCampaignTags } from "@/hooks/useCampaignTags";
 import { useCampaignMarkers } from "@/hooks/useCampaignMarkers";
 import { useVturbAccounts } from "@/hooks/useVturbAccounts";
-import { useCampaignPrefetch } from "@/hooks/useCampaignPrefetch";
 
 import { campaignToMetricRow } from "./components/mappers";
 import type { CampaignData } from "@/services/campaigns";
@@ -64,7 +63,7 @@ export default function CampaignsPage() {
   const [dateEnd, setDateEnd] = useState(defaultDR.end);
 
   const {
-    campaigns, unidentified, metaError, isLoading, error,
+    campaigns, unidentified, metaError, partial, isLoading, error,
     accounts: fbAccounts, activeAccountId, setSelectedAccountId,
     toggle, changeBudget, silentReload,
   } = useCampaigns(dateStart, dateEnd);
@@ -84,8 +83,6 @@ export default function CampaignsPage() {
       });
     }
   }, [metaError, navigate]);
-
-  useCampaignPrefetch(activeAccountId);
 
   const handleRefresh = useCallback(async () => {
     invalidateCacheByPrefix("campaigns");
@@ -125,7 +122,6 @@ export default function CampaignsPage() {
 
   const quickFilters = useQuickFilters({
     filters,
-    accounts: fbAccounts,
     markersMap,
     tags: allUniqueTags,
   });
@@ -145,10 +141,6 @@ export default function CampaignsPage() {
       }
     } else if (key === "status") setFilters((p) => ({ ...p, status: value }));
     else if (key === "objective") setFilters((p) => ({ ...p, objective: value }));
-    else if (key === "account") {
-      setFilters((p) => ({ ...p, account: value }));
-      setSelectedAccountId(value === "all" ? undefined : Number(value));
-    }
     else if (key === "bidStrategy") setFilters((p) => ({ ...p, bidStrategy: value }));
     else if (key === "budgetType") setFilters((p) => ({ ...p, budgetType: value }));
     else if (key === "product") setFilters((p) => ({ ...p, product: value }));
@@ -225,6 +217,11 @@ export default function CampaignsPage() {
         <QuickFiltersBadges filters={quickFilters} onChange={handleFilterChange} />
         <AddValueFilterPopover onAdd={addValueFilter} />
       </div>
+      {partial && !error && !metaError && (
+        <p role="status" className="text-sm text-muted-foreground">
+          As campanhas estão disponíveis. A Meta não retornou todos os conjuntos ou anúncios. Atualize para tentar novamente.
+        </p>
+      )}
       {isLoading ? (
         <CampaignsLoading />
       ) : error || metaError ? (

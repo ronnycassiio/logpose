@@ -3,6 +3,7 @@ API principal de campanhas: cruza dados Meta Ads com transações do DB.
 Retorna campanhas com métricas de Ad Spend + Vendas unificadas.
 """
 import logging
+import httpx
 
 from fastapi import APIRouter, Depends, Query, HTTPException
 from sqlalchemy.orm import Session
@@ -45,7 +46,7 @@ async def get_campaigns_data(
     # 2. Buscar dados do Meta Ads
     service = MetaAdsService(fb_account.access_token, fb_account.account_id)
     try:
-        meta_campaigns, meta_adsets, meta_ads = await service.get_all_levels(
+        meta_campaigns, meta_adsets, meta_ads, partial = await service.get_all_levels(
             date_start, date_end,
         )
     except MetaAuthError:
@@ -57,6 +58,11 @@ async def get_campaigns_data(
             "unidentified": _build_unidentified(db, date_start, date_end),
             "error": "token_invalid",
         }
+    except httpx.HTTPStatusError as e:
+        if service.client._is_rate_limited(e.response):
+            raise HTTPException(429, "A Meta limitou temporariamente as consultas desta conta. Aguarde alguns minutos e atualize a lista.") from None
+        logger.warning("A Meta recusou a consulta de campanhas da conta %s (HTTP %s)", fb_account.id, e.response.status_code)
+        raise HTTPException(502, "A Meta recusou a consulta de campanhas desta conta. Confira a conexão em Facebook Ads.") from None
     except Exception as e:
         logger.warning("Falha na consulta de campanhas da conta %s (%s)", fb_account.id, type(e).__name__)
         raise HTTPException(502, "Não foi possível consultar as campanhas. Confira a conexão em Facebook Ads e tente novamente.") from None
@@ -90,7 +96,7 @@ async def get_campaigns_data(
     # 7. Vendas sem UTM (não identificadas)
     unidentified = _build_unidentified(db, date_start, date_end)
 
-    return {"campaigns": campaigns, "unidentified": unidentified}
+    return {"campaigns": campaigns, "unidentified": unidentified, "partial": partial}
 
 
 def _get_fb_account(db: Session, account_id: Optional[int]) -> Optional[FacebookAccount]:

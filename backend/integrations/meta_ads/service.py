@@ -5,6 +5,7 @@ Usa asyncio.gather para paralelizar e cache para evitar chamadas duplicadas.
 """
 import asyncio
 import logging
+import httpx
 
 from integrations.meta_ads.client import MetaAdsClient
 from integrations.meta_ads.campaigns import fetch_campaigns
@@ -78,22 +79,23 @@ class MetaAdsService:
 
     async def get_all_levels(
         self, date_start: str, date_end: str,
-    ) -> tuple[list[CampaignInsights], list[AdSetInsights], list[AdInsights]]:
+    ) -> tuple[list[CampaignInsights], list[AdSetInsights], list[AdInsights], bool]:
         """
-        Busca campanhas, adsets e ads em paralelo.
-        Usa cache individual para cada nível.
-        Reduz tempo total de resposta significativamente.
+        Prioriza as campanhas e mantém o resultado se a Meta recusar um nível inferior.
         """
-        campaigns, adsets, ads = await asyncio.gather(
-            self.get_campaigns(date_start, date_end),
+        campaigns = await self.get_campaigns(date_start, date_end)
+        if not campaigns:
+            return campaigns, [], [], False
+        adsets, ads = await asyncio.gather(
             self.get_adsets(date_start, date_end),
             self.get_ads(date_start, date_end),
             return_exceptions=True,
         )
-        for result in (campaigns, adsets, ads):
-            if isinstance(result, BaseException):
+        for result in (adsets, ads):
+            if isinstance(result, BaseException) and not isinstance(result, httpx.HTTPError):
                 raise result
-        return campaigns, adsets, ads
+        partial = isinstance(adsets, httpx.HTTPError) or isinstance(ads, httpx.HTTPError)
+        return campaigns, adsets if isinstance(adsets, list) else [], ads if isinstance(ads, list) else [], partial
 
     async def get_account_summary(
         self, date_start: str, date_end: str,

@@ -88,6 +88,7 @@ export interface CampaignData {
 }
 
 export interface CampaignsResponse {
+  partial?: boolean;
   campaigns: CampaignData[];
   unidentified: CampaignData;
   error?: string | null;

@@ -167,8 +167,8 @@ export function CampaignsInlineFilters({
 }
 
 export const defaultCampaignFilters: CampaignFilterState = {
-  status: "active",
-  objective: "sales",
+  status: "all",
+  objective: "all",
   bidStrategy: "all",
   budgetType: "all",
   account: "all",

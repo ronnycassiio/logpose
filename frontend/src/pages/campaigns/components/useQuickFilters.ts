@@ -6,7 +6,6 @@ import type { MarkerMap } from "@/hooks/useCampaignMarkers";
 
 interface QuickFiltersOptions {
   filters: CampaignFilterState;
-  accounts: { id: number; label: string }[];
   markersMap: MarkerMap;
   tags: string[];
 }
@@ -35,7 +34,7 @@ function extractMarkerOptions(
   return Array.from(seen.entries()).map(([value, label]) => ({ value, label }));
 }
 
-export function useQuickFilters({ filters, accounts, markersMap, tags }: QuickFiltersOptions) {
+export function useQuickFilters({ filters, markersMap, tags }: QuickFiltersOptions) {
   return useMemo<QuickFilter[]>(() => {
     const datePreset = filters.dateRange.preset;
     const dateLabel = datePreset === "custom"
@@ -61,7 +60,7 @@ export function useQuickFilters({ filters, accounts, markersMap, tags }: QuickFi
         label: "Status",
         value: filters.status,
         isActive: true,
-        defaultValue: "active",
+        defaultValue: "all",
         options: [
           { value: "all", label: "Todos" },
           { value: "active", label: "Ativa" },
@@ -74,7 +73,7 @@ export function useQuickFilters({ filters, accounts, markersMap, tags }: QuickFi
         label: "Objetivo",
         value: filters.objective,
         isActive: true,
-        defaultValue: "sales",
+        defaultValue: "all",
         options: [
           { value: "all", label: "Todos" },
           ...Object.entries(objectiveLabels).map(([v, l]) => ({ value: v, label: l })),
@@ -101,16 +100,6 @@ export function useQuickFilters({ filters, accounts, markersMap, tags }: QuickFi
           { value: "all", label: "Todos" },
           { value: "CBO", label: "CBO" },
           { value: "ABO", label: "ABO" },
-        ],
-      },
-      {
-        key: "account",
-        label: "Conta",
-        value: filters.account,
-        isActive: filters.account !== "all",
-        options: [
-          { value: "all", label: "Todas" },
-          ...accounts.map((a) => ({ value: String(a.id), label: a.label })),
         ],
       },
     ];
@@ -184,5 +173,5 @@ export function useQuickFilters({ filters, accounts, markersMap, tags }: QuickFi
     });
 
     return list;
-  }, [filters, accounts, markersMap, tags]);
+  }, [filters, markersMap, tags]);
 }
