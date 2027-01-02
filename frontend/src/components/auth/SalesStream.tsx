@@ -154,9 +154,9 @@ export function SalesStream({ busy = false, tall = 1 }: { busy?: boolean; /** Al
   const sale = shown === null ? null : SALES[shown];
   return (
     <div aria-hidden className="absolute inset-0">
-      <canvas ref={canvas} className="auth-appear absolute inset-0 size-full" />
+      <canvas ref={canvas} className="auth-appear auth-stream absolute inset-y-0 left-0 h-full w-full" />
       {sale && (
-        <div key={shown} className="auth-rise absolute right-6 top-[17%] flex items-center gap-3 rounded-2xl bg-white py-2.5 pl-3 pr-4 text-[#14233a] shadow-[0_12px_32px_rgba(4,9,20,0.35)] max-lg:top-20 max-lg:scale-90 max-lg:origin-right lg:right-14 lg:py-3 lg:pl-3.5 lg:pr-5">
+        <div key={shown} className="auth-rise absolute right-6 top-[17%] flex items-center gap-3 rounded-2xl bg-white py-2.5 pl-3 pr-4 text-[#14233a] shadow-[0_12px_32px_rgba(4,9,20,0.35)] max-lg:top-20 max-lg:scale-90 max-lg:origin-right lg:right-10 lg:py-3 lg:pl-3.5 lg:pr-5">
           <span className="flex size-9 items-center justify-center rounded-xl bg-[#dff6ec]">
             <svg viewBox="0 0 16 16" className="size-4" fill="none" stroke="#0a7d55" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 8.5 3.2 3L13 4.5" /></svg>
           </span>

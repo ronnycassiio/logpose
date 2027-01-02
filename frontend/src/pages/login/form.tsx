@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AuthField, AuthSubmit, PasswordField } from "@/components/auth/fields";
+import { AuthField, AuthGroup, AuthSubmit, PasswordField } from "@/components/auth/fields";
 
 interface LoginFormProps {
   onSubmit: (data: { email: string; password: string }) => void;
@@ -15,9 +15,11 @@ export function LoginForm({ onSubmit, error, loading }: LoginFormProps) {
     onSubmit({ email, password });
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
-      <AuthField label="E-mail" type="email" name="email" autoComplete="username" value={email} onChange={setEmail} />
-      <PasswordField label="Senha" name="password" autoComplete="current-password" value={password} onChange={setPassword} />
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <AuthGroup>
+        <AuthField label="E-mail" type="email" name="email" autoComplete="username" value={email} onChange={setEmail} />
+        <PasswordField label="Senha" name="password" autoComplete="current-password" value={password} onChange={setPassword} />
+      </AuthGroup>
       <AuthSubmit loading={loading} error={error} label="Entrar" loadingLabel="Entrando..." />
     </form>
   );

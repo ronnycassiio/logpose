@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AuthField, AuthSubmit, PasswordField } from "@/components/auth/fields";
+import { AuthField, AuthGroup, AuthSubmit, PasswordField } from "@/components/auth/fields";
 
 interface InviteSetupFormProps {
   onSubmit: (data: { email: string; password: string; confirmPassword: string }) => void;
@@ -16,10 +16,12 @@ export function InviteSetupForm({ onSubmit, error, loading }: InviteSetupFormPro
     onSubmit({ email, password, confirmPassword });
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
-      <AuthField label="E-mail" type="email" autoComplete="username" value={email} onChange={setEmail} />
-      <PasswordField label="Senha" hint="No mínimo 6 caracteres" autoComplete="new-password" minLength={6} value={password} onChange={setPassword} />
-      <PasswordField label="Confirmar senha" autoComplete="new-password" minLength={6} value={confirmPassword} onChange={setConfirmPassword} />
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <AuthGroup>
+        <AuthField label="E-mail" type="email" autoComplete="username" value={email} onChange={setEmail} />
+        <PasswordField label="Senha, no mínimo 6 caracteres" autoComplete="new-password" minLength={6} value={password} onChange={setPassword} />
+        <PasswordField label="Confirmar senha" autoComplete="new-password" minLength={6} value={confirmPassword} onChange={setConfirmPassword} />
+      </AuthGroup>
       <AuthSubmit loading={loading} error={error} label="Criar conta" loadingLabel="Criando..." />
     </form>
   );

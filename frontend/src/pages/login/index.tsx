@@ -27,7 +27,7 @@ export default function LoginPage() {
   };
 
   return (
-    <AuthLayout title="Entrar" description="Use o e-mail e a senha da sua conta" busy={loading}>
+    <AuthLayout title="Acesse sua conta" description="Suas campanhas e vendas estão aqui dentro" busy={loading}>
       <LoginForm onSubmit={handleSubmit} error={error} loading={loading} />
     </AuthLayout>
   );

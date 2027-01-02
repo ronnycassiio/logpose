@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { AuthField, AuthSubmit, PasswordField } from "@/components/auth/fields";
+import { AuthField, AuthGroup, AuthSubmit, PasswordField } from "@/components/auth/fields";
 
 interface SetupFormProps {
   onSubmit: (data: { name: string; email: string; password: string; confirmPassword: string; setupToken: string }) => void;
@@ -18,12 +18,14 @@ export function SetupForm({ onSubmit, error, loading }: SetupFormProps) {
     onSubmit({ name, email, password, confirmPassword, setupToken });
   };
   return (
-    <form onSubmit={submit} className="flex flex-col gap-5">
-      <AuthField label="Nome" autoComplete="name" value={name} onChange={setName} />
-      <AuthField label="E-mail" type="email" autoComplete="username" value={email} onChange={setEmail} />
-      <PasswordField label="Senha" hint="No mínimo 12 caracteres" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
-      <PasswordField label="Confirmar senha" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={setConfirmPassword} />
-      <AuthField label="Código de configuração" type="password" autoComplete="off" value={setupToken} onChange={setSetupToken} />
+    <form onSubmit={submit} className="flex flex-col gap-4">
+      <AuthGroup>
+        <AuthField label="Nome" autoComplete="name" value={name} onChange={setName} />
+        <AuthField label="E-mail" type="email" autoComplete="username" value={email} onChange={setEmail} />
+        <PasswordField label="Senha, no mínimo 12 caracteres" autoComplete="new-password" minLength={12} value={password} onChange={setPassword} />
+        <PasswordField label="Confirmar senha" autoComplete="new-password" minLength={12} value={confirmPassword} onChange={setConfirmPassword} />
+        <AuthField label="Código de configuração" type="password" autoComplete="off" value={setupToken} onChange={setSetupToken} />
+      </AuthGroup>
       <AuthSubmit loading={loading} error={error} label="Criar conta" loadingLabel="Criando..." />
     </form>
   );
