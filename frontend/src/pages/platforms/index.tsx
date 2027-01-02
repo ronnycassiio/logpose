@@ -2,6 +2,7 @@ import { useState } from "react";
 import { PlatformsHeader } from "./components/PlatformsHeader";
 import { PlatformsTable } from "./components/PlatformsTable";
 import { CreateWebhookModal } from "./components/CreateWebhookModal";
+import { WebhookSecretModal } from "./components/WebhookSecretModal";
 import { ImportModal } from "./components/ImportModal";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
 import { useWebhooks } from "@/hooks/useWebhooks";
@@ -9,10 +10,11 @@ import type { WebhookPlatform } from "@/utils/platforms";
 import type { WebhookEndpointAPI } from "@/services/integrations";
 
 export default function PlatformsPage() {
-  const { endpoints, isLoading, addWebhook, removeWebhook } = useWebhooks();
+  const { endpoints, isLoading, addWebhook, removeWebhook, reload } = useWebhooks();
   const [modalOpen, setModalOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<WebhookEndpointAPI | null>(null);
+  const [secretTarget, setSecretTarget] = useState<WebhookEndpointAPI | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isCreating, setIsCreating] = useState(false);
 
@@ -55,7 +57,16 @@ export default function PlatformsPage() {
         endpoints={endpoints}
         isLoading={isLoading}
         onDelete={handleDeleteClick}
+        onEditSecret={setSecretTarget}
       />
+      {secretTarget && (
+        <WebhookSecretModal
+          key={secretTarget.id}
+          endpoint={secretTarget}
+          onClose={() => setSecretTarget(null)}
+          onSaved={reload}
+        />
+      )}
       <CreateWebhookModal
         open={modalOpen}
         onOpenChange={setModalOpen}

@@ -2,13 +2,14 @@ import secrets
 import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from datetime import datetime
 
 from database.core.connection import get_db
 from database.models.webhook_endpoint import WebhookEndpoint, WebhookPlatform
 from api.auth.deps import require_role
 from database.models.admin import UserRole
+from integrations.webhook.signature import SIGNED_PLATFORMS
 
 router = APIRouter(prefix="/platforms", tags=["platforms"])
 
@@ -27,9 +28,24 @@ class WebhookResponse(BaseModel):
     created_at: datetime | None = None
     last_event_at: datetime | None = None
     last_event_result: str | None = None
+    # none: sem chave; waiting: aguardando a primeira entrega; ok: conferida; mismatch: não confere
+    signature: str | None = None
 
-    class Config:
-        from_attributes = True
+
+class WebhookSecret(BaseModel):
+    secret: str | None = Field(None, max_length=500)
+
+
+def _response(endpoint: WebhookEndpoint) -> WebhookResponse:
+    """A chave secreta nunca volta para o navegador, só a situação dela."""
+    signature = None
+    if endpoint.platform in SIGNED_PLATFORMS:
+        signature = ("none" if not endpoint.signing_secret else "waiting" if endpoint.signature_ok is None
+                     else "ok" if endpoint.signature_ok else "mismatch")
+    return WebhookResponse(
+        id=endpoint.id, slug=endpoint.slug, delivery_token=endpoint.delivery_token, platform=endpoint.platform.value,
+        name=endpoint.name, created_at=endpoint.created_at, last_event_at=endpoint.last_event_at,
+        last_event_result=endpoint.last_event_result, signature=signature)
 
 
 @router.get("/webhooks", response_model=list[WebhookResponse])
@@ -38,19 +54,7 @@ def list_webhooks(
     _=Depends(require_role(UserRole.owner, UserRole.admin)),
 ):
     endpoints = db.query(WebhookEndpoint).order_by(WebhookEndpoint.id.desc()).all()
-    return [
-        WebhookResponse(
-            id=ep.id,
-            slug=ep.slug,
-            delivery_token=ep.delivery_token,
-            platform=ep.platform.value,
-            name=ep.name,
-            created_at=ep.created_at,
-            last_event_at=ep.last_event_at,
-            last_event_result=ep.last_event_result,
-        )
-        for ep in endpoints
-    ]
+    return [_response(endpoint) for endpoint in endpoints]
 
 
 @router.post("/webhooks", response_model=WebhookResponse, status_code=201)
@@ -75,14 +79,7 @@ def create_webhook(
     db.commit()
     db.refresh(endpoint)
 
-    return WebhookResponse(
-        id=endpoint.id,
-        slug=endpoint.slug,
-        delivery_token=endpoint.delivery_token,
-        platform=endpoint.platform.value,
-        name=endpoint.name,
-        created_at=endpoint.created_at,
-    )
+    return _response(endpoint)
 
 
 @router.delete("/webhooks/{webhook_id}", status_code=204)
@@ -108,11 +105,29 @@ def rotate_webhook(
         raise HTTPException(status_code=404, detail="Webhook não encontrado")
     endpoint.delivery_token = secrets.token_urlsafe(32)
     db.commit()
-    return WebhookResponse(
-        id=endpoint.id,
-        slug=endpoint.slug,
-        delivery_token=endpoint.delivery_token,
-        platform=endpoint.platform.value,
-        name=endpoint.name,
-        created_at=endpoint.created_at,
-    )
+    return _response(endpoint)
+
+
+@router.put("/webhooks/{webhook_id}/secret", response_model=WebhookResponse)
+def save_secret(
+    webhook_id: int,
+    payload: WebhookSecret,
+    db: Session = Depends(get_db),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
+):
+    endpoint = db.get(WebhookEndpoint, webhook_id)
+    if not endpoint:
+        raise HTTPException(status_code=404, detail="Webhook não encontrado")
+    if endpoint.platform not in SIGNED_PLATFORMS:
+        raise HTTPException(status_code=400, detail="Esta plataforma não usa chave secreta")
+    secret = (payload.secret or "").strip()
+    # Quem copia da Zedy pode trazer o cabeçalho inteiro.
+    if secret.lower().startswith("bearer "):
+        secret = secret[7:].strip()
+    if secret and (len(secret) < 8 or any(char.isspace() for char in secret)):
+        raise HTTPException(status_code=400, detail="Essa chave parece incompleta. Copie de novo no checkout.")
+    endpoint.signing_secret = secret or None
+    endpoint.signature_ok = None
+    endpoint.signature_verified_at = None
+    db.commit()
+    return _response(endpoint)

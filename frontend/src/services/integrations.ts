@@ -127,6 +127,8 @@ export interface WebhookEndpointAPI {
   created_at: string | null;
   last_event_at?: string | null;
   last_event_result?: string | null;
+  /** Situação da chave secreta. Nulo quando a plataforma não usa. */
+  signature?: "none" | "waiting" | "ok" | "mismatch" | null;
 }
 
 export async function fetchWebhooks(): Promise<WebhookEndpointAPI[]> {
@@ -145,6 +147,10 @@ export async function createWebhook(
 
 export async function rotateWebhook(id: number): Promise<WebhookEndpointAPI> {
   return apiRequest(`/platforms/webhooks/${id}/rotate`, { method: "POST" });
+}
+
+export async function saveWebhookSecret(id: number, secret: string | null): Promise<WebhookEndpointAPI> {
+  return apiRequest(`/platforms/webhooks/${id}/secret`, { method: "PUT", body: { secret } });
 }
 
 export async function deleteWebhook(id: number): Promise<void> {

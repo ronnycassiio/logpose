@@ -17,7 +17,14 @@ interface PlatformsTableProps {
   endpoints: WebhookEndpointAPI[];
   isLoading: boolean;
   onDelete: (endpoint: WebhookEndpointAPI) => void;
+  onEditSecret: (endpoint: WebhookEndpointAPI) => void;
 }
+
+const SIGNATURE = {
+  waiting: { text: "Aguardando entrega", className: "text-muted-foreground" },
+  ok: { text: "Conferida", className: "text-[var(--color-success)]" },
+  mismatch: { text: "Não confere", className: "text-destructive" },
+};
 
 function TableSkeleton() {
   return (
@@ -37,7 +44,7 @@ function buildWebhookUrl(endpoint: WebhookEndpointAPI): string {
   return `/api/webhook/${endpoint.platform}/${endpoint.slug}`;
 }
 
-export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTableProps) {
+export function PlatformsTable({ endpoints, isLoading, onDelete, onEditSecret }: PlatformsTableProps) {
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [rotated, setRotated] = useState<Record<number, string>>({});
 
@@ -68,6 +75,7 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
           <li>Clique em Novo endpoint e escolha o checkout</li>
           <li>Copie a URL que aparece aqui</li>
           <li>Cole nos webhooks do checkout. O botão de ajuda mostra o caminho em cada um</li>
+          <li>Copie a chave secreta que o checkout gerar e adicione aqui</li>
         </ol>
       </Panel>
     );
@@ -89,8 +97,8 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                 <TableHead>Nome</TableHead>
                 <TableHead>Plataforma</TableHead>
                 <TableHead>URL do webhook</TableHead>
+                <TableHead>Chave secreta</TableHead>
                 <TableHead>Última entrega</TableHead>
-                <TableHead>Criado em</TableHead>
                 <TableHead className="text-center">Ações</TableHead>
               </TableRow>
             </TableHeader>
@@ -99,12 +107,35 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                 const webhookUrl = buildWebhookUrl(ep);
                 return (
                   <TableRow key={ep.id}>
-                    <TableCell className="font-medium">{ep.name}</TableCell>
+                    <TableCell>
+                      <p className="font-medium">{ep.name}</p>
+                      {ep.created_at && (
+                        <p className="text-xs tabular-nums text-muted-foreground">
+                          Criado em {new Date(ep.created_at).toLocaleDateString("pt-BR")}
+                        </p>
+                      )}
+                    </TableCell>
                     <TableCell>{platformBadge(ep.platform)}</TableCell>
                     <TableCell>
-                      <code className="font-mono text-muted-foreground bg-muted/50 px-2 py-1 rounded text-xs">
+                      <code className="block max-w-[300px] truncate font-mono text-muted-foreground bg-muted/50 px-2 py-1 rounded text-xs">
                         {window.location.origin}{webhookUrl}
                       </code>
+                    </TableCell>
+                    <TableCell className="text-xs">
+                      {!ep.signature ? <span className="text-muted-foreground">Não usa</span> : ep.signature === "none" ? (
+                        <Button variant="outline" size="sm" onClick={() => onEditSecret(ep)}>Adicionar</Button>
+                      ) : (
+                        <div>
+                          <p className={SIGNATURE[ep.signature].className}>{SIGNATURE[ep.signature].text}</p>
+                          <button
+                            type="button"
+                            onClick={() => onEditSecret(ep)}
+                            className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                          >
+                            Trocar
+                          </button>
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell className="text-xs">
                       {ep.last_event_at ? <>
@@ -114,17 +145,14 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                         </p>
                       </> : <span className="text-muted-foreground">Nada recebido ainda</span>}
                     </TableCell>
-                    <TableCell className="tabular-nums text-muted-foreground">
-                      {ep.created_at
-                        ? new Date(ep.created_at).toLocaleDateString("pt-BR")
-                        : "—"}
-                    </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1">
                         <Button
                           variant="ghost"
                           size="icon-sm"
                           onClick={() => handleCopy(ep)}
+                          aria-label="Copiar URL completa"
+                          title="Copiar URL completa"
                         >
                           <RiFileCopyLine className="size-4" />
                         </Button>
@@ -133,6 +161,8 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                           size="icon-sm"
                           className="text-muted-foreground hover:text-destructive"
                           onClick={() => onDelete(ep)}
+                          aria-label="Excluir endpoint"
+                          title="Excluir endpoint"
                         >
                           <RiDeleteBinLine className="size-4" />
                         </Button>

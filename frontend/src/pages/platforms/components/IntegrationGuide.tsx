@@ -12,20 +12,40 @@ import {
 } from "@/components/ui/accordion";
 import { PlatformLogo } from "@/components/PlatformLogo";
 
-const YAMPI_STEPS = [
-  'Aqui no GPTracking, crie um endpoint "Yampi" e copie a URL',
+/** Um passo simples, ou um passo com os eventos exatamente como aparecem no painel do checkout. */
+type Step = string | { text: string; events: string[] };
+
+const YAMPI_STEPS: Step[] = [
+  'Aqui no GPTracking, crie um endpoint "Yampi" e copie a URL pelo ícone de copiar',
   'No painel da Yampi, abra "Configurações" e, no fim da página, "Webhooks"',
   'Clique em "Novo webhook" e cole a URL',
-  'Marque "Pedido criado", "Pedido aprovado" e "Status do pedido atualizado" para vendas e reembolsos',
-  'Marque "Carrinho abandonado" e "Pagamento recusado" para a tela de Recuperação',
-  "Salve. A primeira entrega aparece na coluna Última entrega",
+  {
+    text: "Marque estes 5 eventos e deixe os outros desmarcados",
+    events: [
+      "Pedido criado",
+      "Pedido aprovado",
+      "O status de um pedido foi atualizado",
+      "O pagamento de uma transação foi negado",
+      "Notificação de carrinho abandonado",
+    ],
+  },
+  "Salve e copie a chave secreta do webhook",
+  'Volte aqui e clique em "Adicionar" na coluna Chave secreta para colar a chave',
+  "Na primeira entrega, a coluna muda para Conferida",
 ];
 
-const ZEDY_STEPS = [
-  'Aqui no GPTracking, crie um endpoint "Zedy" e copie a URL',
-  'No painel da loja na Zedy, abra "Configurações" e "Webhook"',
-  "Cole a URL e marque todos os eventos: pedido criado, pago e recusado, Pix gerado, boleto gerado e carrinho abandonado",
-  "Salve. A primeira entrega aparece na coluna Última entrega",
+const ZEDY_STEPS: Step[] = [
+  'Aqui no GPTracking, crie um endpoint "Zedy" e copie a URL pelo ícone de copiar',
+  'No painel da loja na Zedy, abra "Configurações" e "Webhook" e cole a URL',
+  {
+    text: 'Clique em "Selecionar todos". Os 6 eventos são usados',
+    events: [
+      "Pedido criado", "Pedido pago", "Pedido recusado", "Pix gerado", "Boleto gerado", "Carrinho abandonado",
+    ],
+  },
+  'Salve e copie o token dessa mesma tela de Webhook. O de "API Tokens" é outro e não entra aqui',
+  'Volte aqui e clique em "Adicionar" na coluna Chave secreta para colar o token',
+  "Na primeira entrega, a coluna muda para Conferida",
 ];
 
 const KIWIFY_STEPS = [
@@ -87,7 +107,7 @@ Content-Type: application/json
   "utm_campaign": "camp-principal"
 }`;
 
-function StepsList({ steps }: { steps: string[] }) {
+function StepsList({ steps }: { steps: Step[] }) {
   return (
     <ol className="space-y-1.5 pl-1">
       {steps.map((step, i) => (
@@ -95,7 +115,19 @@ function StepsList({ steps }: { steps: string[] }) {
           <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">
             {i + 1}
           </span>
-          <span className="text-foreground/80">{step}</span>
+          {typeof step === "string" ? <span className="text-foreground/80">{step}</span> : (
+            <div className="text-foreground/80">
+              {step.text}
+              <ul className="my-1 space-y-0.5">
+                {step.events.map((event) => (
+                  <li key={event} className="flex items-start gap-1.5 text-foreground">
+                    <RiCheckLine className="mt-1 size-3.5 shrink-0 text-[var(--color-success)]" />
+                    {event}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </li>
       ))}
     </ol>
@@ -181,7 +213,7 @@ export function IntegrationGuide() {
         <Tooltip>
           <TooltipTrigger asChild>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="icon" className="size-9">
+              <Button variant="outline" size="icon" className="size-9" aria-label="Como integrar">
                 <RiQuestionLine className="size-4" />
               </Button>
             </PopoverTrigger>
@@ -192,7 +224,7 @@ export function IntegrationGuide() {
         </Tooltip>
       </TooltipProvider>
 
-      <PopoverContent align="end" className="w-[460px] p-0">
+      <PopoverContent align="end" className="w-[min(460px,calc(100vw-2rem))] p-0">
         <div className="max-h-[80vh] overflow-y-auto p-4 space-y-3">
           <div>
             <h4 className="text-sm font-semibold">Como configurar webhooks</h4>
@@ -250,14 +282,6 @@ export function IntegrationGuide() {
               </AccordionContent>
             </AccordionItem>
           </Accordion>
-
-          <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-            <p className="text-xs text-primary/80 leading-relaxed">
-              <strong>Dica:</strong> Após criar o endpoint aqui no GPTracking, copie
-              a URL gerada e cole na plataforma de pagamento seguindo o tutorial acima.
-              Selecione todos os eventos para capturar vendas, reembolsos e abandonos.
-            </p>
-          </div>
         </div>
       </PopoverContent>
     </Popover>

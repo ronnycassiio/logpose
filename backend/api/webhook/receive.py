@@ -11,6 +11,7 @@ from database.models.webhook_endpoint import WebhookEndpoint, WebhookPlatform
 from integrations.webhook.kiwify import parse_kiwify_webhook
 from integrations.webhook.payt import parse_payt_webhook
 from integrations.webhook.schemas import IgnoredWebhook
+from integrations.webhook.signature import signature_matches
 from integrations.webhook.yampi import parse_yampi_webhook
 from integrations.webhook.zedy import parse_zedy_webhook
 from integrations.webhook.api_direct import parse_api_webhook
@@ -36,6 +37,20 @@ STATUS_LABELS = {"approved": "Venda aprovada", "pending": "Pedido pendente", "re
 def _note_delivery(db: Session, endpoint: WebhookEndpoint, result: str) -> None:
     endpoint.last_event_at = now_sp()
     endpoint.last_event_result = result[:255]
+    db.commit()
+
+
+def _check_signature(db: Session, endpoint: WebhookEndpoint, request: Request, body: bytes) -> None:
+    """Uma chave colada errada não pode derrubar as vendas: só passa a ser exigida depois de conferir uma vez."""
+    if not endpoint.signing_secret:
+        return
+    endpoint.signature_ok = signature_matches(endpoint.platform, endpoint.signing_secret, request.headers, body)
+    if endpoint.signature_ok:
+        endpoint.signature_verified_at = endpoint.signature_verified_at or now_sp()
+    elif endpoint.signature_verified_at:
+        logger.warning("Assinatura inválida no endpoint %s", endpoint.id)
+        _note_delivery(db, endpoint, "Recusado: a chave secreta não confere")
+        raise HTTPException(status_code=401, detail="Assinatura inválida")
     db.commit()
 
 
@@ -75,12 +90,13 @@ async def receive_webhook(
         )
 
     # Ler o body do POST
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_WEBHOOK_BYTES:
+            raise HTTPException(status_code=413, detail="Webhook muito grande")
+        body.extend(chunk)
+    _check_signature(db, endpoint, request, bytes(body))
     try:
-        body = bytearray()
-        async for chunk in request.stream():
-            if len(body) + len(chunk) > MAX_WEBHOOK_BYTES:
-                raise HTTPException(status_code=413, detail="Webhook muito grande")
-            body.extend(chunk)
         payload = json.loads(body)
     except (ValueError, UnicodeError):
         raise HTTPException(status_code=400, detail="Payload JSON inválido")

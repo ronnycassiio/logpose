@@ -1,5 +1,5 @@
 from sqlalchemy import (
-    Column, Integer, String, DateTime,
+    Boolean, Column, Integer, String, DateTime,
     Enum, ForeignKey,
 )
 from database.core.connection import Base
@@ -28,6 +28,10 @@ class WebhookEndpoint(Base):
     slug = Column(String(50), unique=True, nullable=False)
     delivery_token = Column(EncryptedCredential(), nullable=True)
     platform = Column(Enum(WebhookPlatform), nullable=False)
+    # Chave que o checkout gera para o webhook. Depois da primeira entrega conferida, sem ela nada entra.
+    signing_secret = Column(EncryptedCredential(), nullable=True)
+    signature_ok = Column(Boolean, nullable=True)
+    signature_verified_at = Column(DateTime, nullable=True)
     name = Column(String(255), nullable=False)
     created_at = Column(DateTime, server_default=CREATED_AT_DEFAULT)
     # Última entrega recebida, para conferir a conexão sem abrir o provedor
