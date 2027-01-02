@@ -2,7 +2,7 @@
 Lógica de merge entre dados do Meta Ads e transações do banco.
 Cruza por ID (confiável) ou por nome (fallback).
 """
-from collections import defaultdict
+from collections import Counter, defaultdict
 from typing import Any
 
 from database.models.transaction import Transaction
@@ -25,6 +25,10 @@ def _group_transactions_by_level(transactions: list[Transaction]) -> dict:
     by_ad_name: dict[str, list[Transaction]] = defaultdict(list)
 
     for tx in transactions:
+        if (tx.utm_medium or "").strip().lower() in {"organic", "organico", "orgânico"} or (
+            tx.utm_source or ""
+        ).strip().lower() in {"bio", "organic", "organico", "orgânico"}:
+            continue
         # Campaign level
         camp_name, camp_id = parse_utm_campaign(tx.utm_campaign)
         if camp_id:
@@ -69,6 +73,7 @@ def _match_transactions(
     grouped: dict,
     id_key: str,
     name_key: str,
+    allow_name: bool = True,
 ) -> tuple[list[Transaction], int]:
     """
     Tenta match por ID primeiro, depois por nome.
@@ -78,7 +83,7 @@ def _match_transactions(
     by_id = grouped[id_key].get(entity_id, [])
 
     # Match por nome (fallback)
-    by_name = grouped[name_key].get(entity_name.lower(), [])
+    by_name = grouped[name_key].get(entity_name.strip().lower(), []) if allow_name else []
 
     # Se tem match por ID, usa ele e conta as vendas por nome-only
     if by_id:
@@ -97,11 +102,13 @@ def merge_campaigns(
 ) -> list[dict[str, Any]]:
     """Cruza campanhas do Meta com transações do DB."""
     grouped = _group_transactions_by_level(transactions)
+    names = Counter(campaign.name.strip().lower() for campaign in meta_campaigns)
     results = []
 
     for camp in meta_campaigns:
         txs, no_id_count = _match_transactions(
             camp.id, camp.name, grouped, "campaign_id", "campaign_name",
+            allow_name=names[camp.name.strip().lower()] == 1,
         )
         sales_data = _calc_sales_metrics(txs)
 

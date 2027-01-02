@@ -39,6 +39,7 @@ from api.recovery.config import router as recovery_config_router
 from api.recovery.list import router as recovery_list_router
 from api.dashboard.overview import router as dashboard_router
 from api.campaigns.list import router as campaigns_data_router
+from api.campaigns.workspace import router as campaigns_workspace_router
 from api.campaigns.toggle import router as campaigns_toggle_router
 from api.campaigns.budget import router as campaigns_budget_router
 from api.campaigns.presets import router as campaigns_presets_router
@@ -119,6 +120,7 @@ app.include_router(recovery_config_router, prefix="/api")
 app.include_router(dashboard_router, prefix="/api")
 app.include_router(recovery_list_router, prefix="/api")
 app.include_router(campaigns_data_router, prefix="/api")
+app.include_router(campaigns_workspace_router, prefix="/api")
 app.include_router(campaigns_toggle_router, prefix="/api")
 app.include_router(campaigns_budget_router, prefix="/api")
 app.include_router(campaigns_presets_router, prefix="/api")

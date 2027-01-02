@@ -12,6 +12,15 @@ interface RequestOptions {
   headers?: Record<string, string>;
 }
 
+export class ApiRequestError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 export async function apiRequest<T>(
   endpoint: string,
   options: RequestOptions = {}
@@ -87,7 +96,7 @@ export async function apiRequest<T>(
       });
     }
 
-    throw new Error(errorMsg);
+    throw new ApiRequestError(errorMsg, response.status);
   }
 
   if (response.status === 204) {

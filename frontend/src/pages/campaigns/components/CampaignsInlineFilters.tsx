@@ -18,7 +18,6 @@ export interface CampaignFilterState {
   objective: string;
   bidStrategy: string;
   budgetType: string;
-  account: string;
   product: string;
   video: string;
   checkout: string;
@@ -106,7 +105,8 @@ export function CampaignsInlineFilters({
           <Select value={filters.status} onValueChange={(v) => onFiltersChange({ ...filters, status: v })}>
             <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos</SelectItem>
+              <SelectItem value="focus">Ativas e pausadas hoje</SelectItem>
+              <SelectItem value="all">Histórico completo</SelectItem>
               <SelectItem value="active">Ativa</SelectItem>
               <SelectItem value="paused">Pausada</SelectItem>
               <SelectItem value="completed">Finalizada</SelectItem>
@@ -167,11 +167,10 @@ export function CampaignsInlineFilters({
 }
 
 export const defaultCampaignFilters: CampaignFilterState = {
-  status: "all",
+  status: "focus",
   objective: "all",
   bidStrategy: "all",
   budgetType: "all",
-  account: "all",
   product: "all",
   video: "all",
   checkout: "all",

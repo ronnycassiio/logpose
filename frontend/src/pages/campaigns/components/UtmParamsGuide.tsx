@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { RiCodeLine, RiFileCopyLine, RiCheckLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { META_UTM } from "@/utils/utm";
 import {
   Popover, PopoverContent, PopoverTrigger,
 } from "@/components/ui/popover";
 import {
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
 } from "@/components/ui/tooltip";
-
-const UTM_TEMPLATE =
-  "utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}";
 
 const PARAMS = [
   {
@@ -43,7 +42,7 @@ export function UtmParamsGuide() {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
-    await navigator.clipboard.writeText(UTM_TEMPLATE);
+    await navigator.clipboard.writeText(META_UTM);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -72,8 +71,7 @@ export function UtmParamsGuide() {
             <div>
               <h4 className="text-sm font-semibold">Parâmetros UTM</h4>
               <p className="text-[11px] text-muted-foreground">
-                Configure no Facebook Ads · Compatível com{" "}
-                <span className="font-semibold text-foreground/70">UTMify</span>
+                Parâmetros de URL para o Meta Ads
               </p>
             </div>
             <Button
@@ -107,7 +105,7 @@ export function UtmParamsGuide() {
             <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-sans font-medium block mb-1.5">
               Clique para copiar
             </span>
-            {UTM_TEMPLATE}
+            {META_UTM}
           </button>
 
           {/* Param breakdown */}
@@ -132,6 +130,7 @@ export function UtmParamsGuide() {
               </div>
             ))}
           </div>
+          <Link to="/utms" className="text-xs text-primary underline">Abrir gerador de UTMs</Link>
 
           {/* Tip */}
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">

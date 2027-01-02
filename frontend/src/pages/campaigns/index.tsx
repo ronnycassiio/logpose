@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { CampaignsHeader } from "./components/CampaignsHeader";
 import { CampaignsTable } from "./components/CampaignsTable";
 import { BottleneckTabs } from "./components/BottleneckTabs";
@@ -29,8 +29,6 @@ import type { ValueFilter } from "@/components/ValueFiltersSection";
 import { useCampaignPageData } from "@/hooks/useCampaignPageData";
 import { useKpiColors } from "@/hooks/useKpiColors";
 import { invalidateCacheByPrefix } from "@/lib/queryCache";
-import { useNavigate } from "react-router-dom";
-import { toast } from "sonner";
 
 const DEFAULT_PRESET_IDS = defaultPresets.map((p) => p.id);
 
@@ -63,26 +61,10 @@ export default function CampaignsPage() {
   const [dateEnd, setDateEnd] = useState(defaultDR.end);
 
   const {
-    campaigns, unidentified, metaError, partial, isLoading, error,
+    campaigns, unidentified, accountErrors, isLoading, error,
     accounts: fbAccounts, activeAccountId, setSelectedAccountId,
     toggle, changeBudget, silentReload,
   } = useCampaigns(dateStart, dateEnd);
-
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    if (metaError === "token_invalid") {
-      toast.error("Token do Facebook Ads inválido", {
-        description: "O token de acesso expirou ou o app foi deletado. Atualize o token na página de integrações.",
-        duration: Infinity,
-        action: {
-          label: "Corrigir agora",
-          onClick: () => navigate("/facebook-ads"),
-        },
-        id: "meta-token-invalid",
-      });
-    }
-  }, [metaError, navigate]);
 
   const handleRefresh = useCallback(async () => {
     invalidateCacheByPrefix("campaigns");
@@ -203,7 +185,8 @@ export default function CampaignsPage() {
         <label className="flex w-fit items-center gap-2 text-sm">
           Conta de anúncio
           <select className="h-9 max-w-60 rounded-md border border-border bg-card px-2 text-sm"
-            value={activeAccountId ?? ""} onChange={(event) => setSelectedAccountId(Number(event.target.value))}>
+            value={activeAccountId ?? ""} onChange={(event) => setSelectedAccountId(event.target.value ? Number(event.target.value) : undefined)}>
+            <option value="">Todas as contas</option>
             {fbAccounts.map((account) => (
               <option key={account.id} value={account.id}>
                 {account.label}{account.token_valid ? "" : " (reconectar)"}
@@ -217,16 +200,16 @@ export default function CampaignsPage() {
         <QuickFiltersBadges filters={quickFilters} onChange={handleFilterChange} />
         <AddValueFilterPopover onAdd={addValueFilter} />
       </div>
-      {partial && !error && !metaError && (
-        <p role="status" className="text-sm text-muted-foreground">
-          As campanhas estão disponíveis. A Meta não retornou todos os conjuntos ou anúncios. Atualize para tentar novamente.
-        </p>
+      {!!accountErrors.length && !error && (
+        <ul role="status" className="text-sm text-muted-foreground">
+          {accountErrors.map((message) => <li key={message}>{message}</li>)}
+        </ul>
       )}
       {isLoading ? (
         <CampaignsLoading />
-      ) : error || metaError ? (
+      ) : error ? (
         <div role="alert" className="text-center py-12 text-destructive">
-          {error || "Reconecte o perfil em Facebook Ads para consultar esta conta."}
+          {error}
         </div>
       ) : activePresetId === "gargalos" ? (
         <BottleneckTabs data={filtered} hasVturb={hasVturb} dateStart={dateStart} dateEnd={dateEnd} />
@@ -245,10 +228,9 @@ export default function CampaignsPage() {
             onSaveMarker={async (id, type, refId, refLabel) => {
               await saveMarker(id, type, refId, refLabel);
             }}
-            accountId={activeAccountId}
+            showAccounts={!activeAccountId}
             dateStart={dateStart}
             dateEnd={dateEnd}
-            partial={partial}
           />
         </KpiColorsProvider>
       )}

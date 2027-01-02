@@ -6,6 +6,7 @@ import SetupPage from "@/pages/setup";
 import LoginPage from "@/pages/login";
 import DashboardPage from "@/pages/dashboard";
 import FeesPage from "@/pages/fees";
+import UtmsPage from "@/pages/utms";
 import CampaignsPage from "@/pages/campaigns";
 import SalesPage from "@/pages/sales";
 import CustomersPage from "@/pages/customers";
@@ -61,6 +62,7 @@ export default function App() {
               <Route path="/vturb" element={<VturbPage />} />
               <Route path="/company" element={<CompanyPage />} />
               <Route path="/fees" element={<FeesPage />} />
+              <Route path="/utms" element={<UtmsPage />} />
               <Route path="/profile" element={<ProfilePage />} />
               <Route path="/gemini" element={<GeminiPage />} />
               <Route path="/users" element={<UsersPage />} />

@@ -9,6 +9,8 @@ class CampaignInsights(BaseModel):
     id: str
     name: str
     status: str
+    created_time: str | None = None
+    updated_time: str | None = None
     objective: str = ""
     bid_strategy: str = ""
     budget: float = 0.0

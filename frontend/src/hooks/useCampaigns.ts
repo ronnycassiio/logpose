@@ -1,7 +1,7 @@
 import { useState, useCallback, useRef } from "react";
 import { useCachedQuery } from "./useCachedQuery";
 import {
-  fetchCampaignsData,
+  fetchCampaignWorkspace,
   toggleCampaignStatus,
   updateBudget,
   fetchPresets,
@@ -28,21 +28,19 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
   // Guard against concurrent toggles on the same entity
   const toggleInProgressRef = useRef<Set<string>>(new Set());
 
-  const activeAccountId = accounts.find((account) => account.id === selectedAccountId)?.id
-    ?? accounts.find((account) => account.token_valid)?.id ?? accounts[0]?.id;
+  const activeAccountId = accounts.find((account) => account.id === selectedAccountId)?.id;
 
-  const requestKey = `${activeAccountId ?? ""}|${dateStart}|${dateEnd}`;
+  const requestKey = `${dateStart}|${dateEnd}`;
   const { data: response, isLoading, error, reload, silentReload } = useCachedQuery<{
     requestKey: string;
     campaigns: CampaignData[];
     unidentified: CampaignData | null;
-    error?: string | null;
-    partial?: boolean;
+    account_errors: Record<number, string>;
   }>({
     cachePrefix: "campaigns",
-    params: { dateStart, dateEnd, activeAccountId },
+    params: { dateStart, dateEnd },
     queryFn: async () => ({
-      ...(await fetchCampaignsData(dateStart, dateEnd, activeAccountId)),
+      ...(await fetchCampaignWorkspace(dateStart, dateEnd)),
       requestKey,
     }),
     enabled: !!dateStart && !!dateEnd,
@@ -78,6 +76,7 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     setOptimisticOverrides((prev) => {
       const next = { ...prev };
       if (next[entityId]) {
+        next[entityId] = { ...next[entityId] };
         delete next[entityId][key];
         if (Object.keys(next[entityId]).length === 0) delete next[entityId];
       }
@@ -92,8 +91,9 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     entityName?: string,
     metrics?: Record<string, number>,
     budget?: number,
+    accountId?: number,
   ) => {
-    if (!activeAccountId) return;
+    if (!accountId) return;
 
     // Prevent concurrent toggles on the same entity
     if (toggleInProgressRef.current.has(entityId)) return;
@@ -106,7 +106,7 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     }));
     try {
       await toggleCampaignStatus(
-        activeAccountId, entityId, entityType, active,
+        accountId, entityId, entityType, active,
         entityName, metrics, budget,
       );
       invalidateCacheByPrefix("campaigns");
@@ -128,15 +128,16 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     entityName?: string,
     budgetBefore?: number,
     metrics?: Record<string, number>,
+    accountId?: number,
   ) => {
-    if (!activeAccountId) throw new Error("Selecione uma conta de anúncio.");
+    if (!accountId) throw new Error("Não foi possível identificar a conta de anúncio desta campanha.");
     setOptimisticOverrides((prev) => ({
       ...prev,
       [entityId]: { ...prev[entityId], budget: dailyBudget },
     }));
     try {
       await updateBudget(
-        activeAccountId, entityId, entityType, dailyBudget,
+        accountId, entityId, entityType, dailyBudget,
         entityName, budgetBefore, metrics,
       );
       invalidateCacheByPrefix("campaigns");
@@ -149,14 +150,14 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
     }
   };
 
-  const rawCampaigns = data?.campaigns ?? [];
+  const rawCampaigns = (data?.campaigns ?? []).filter((campaign) => !activeAccountId || campaign.account_id === activeAccountId);
   const campaigns = applyOverrides(rawCampaigns);
 
   return {
     campaigns,
-    unidentified: data?.unidentified ?? null,
-    metaError: data?.error ?? null,
-    partial: data?.partial ?? false,
+    unidentified: activeAccountId ? null : data?.unidentified ?? null,
+    accountErrors: accounts.filter((account) => (!activeAccountId || activeAccountId === account.id) && data?.account_errors?.[account.id])
+      .map((account) => `${account.label} — ${data?.account_errors[account.id]}`),
     isLoading: isInitialLoading,
     error,
     accounts,

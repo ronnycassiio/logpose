@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Link } from "react-router-dom";
 import type { ConversionFunnel } from "@/types/dashboard";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -72,6 +73,12 @@ export function ConversionFunnelCard({ data, showCart }: {
             </div>
         )}
       </CardContent>
+      {!!data?.checkout_starts && data.orders_started === 0 && (
+        <p className="px-6 text-xs text-muted-foreground">
+          Há inícios de checkout na Meta. Para contar vendas aqui, o TRACKR precisa receber pedidos do checkout com a UTM da campanha.{" "}
+          <Link to="/utms" className="text-primary underline">Ver UTMs</Link>
+        </p>
+      )}
     </Card>
   );
 }

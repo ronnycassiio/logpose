@@ -58,7 +58,7 @@ def _apply_filters(query, db, start, end, platform, product_id, account_slug, up
 def _filter_campaigns(base, campaign_ids):
     # The trailing ID is stable when a campaign is renamed and unique across accounts.
     attributed_id = func.btrim(func.regexp_replace(Transaction.utm_campaign, r"^.*[|]", ""))
-    return base.filter(attributed_id.in_(campaign_ids))
+    return base.filter(attributed_id.in_(campaign_ids), traffic_source().not_in(("Bio", "Orgânico")))
 
 
 @router.get("/summary-context")

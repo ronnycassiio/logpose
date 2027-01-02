@@ -19,7 +19,7 @@ export function ProfileForm() {
     setMessage({ text: "", type: "" });
 
     try {
-      const updatedUser = await apiRequest<{ id: number; name: string; email: string }>("/profile", {
+      const updatedUser = await apiRequest<{ id: number; name: string; email: string; role: string }>("/profile", {
         method: "PUT",
         body: { name, email },
       });

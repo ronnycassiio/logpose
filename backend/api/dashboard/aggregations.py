@@ -11,7 +11,11 @@ def traffic_source():
     aliases = {"fb": "Meta Ads", "facebook": "Meta Ads", "instagram": "Meta Ads", "ig": "Meta Ads",
                "meta": "Meta Ads", "meta ads": "Meta Ads", "metaads": "Meta Ads", "meta_ads": "Meta Ads",
                "bio": "Bio", "organic": "Orgânico", "organico": "Orgânico", "orgânico": "Orgânico"}
-    return case(aliases, value=source, else_=func.coalesce(func.nullif(source, ""), "Sem UTM"))
+    return case(
+        (source == "bio", "Bio"),
+        (func.lower(func.trim(Transaction.utm_medium)).in_(("organic", "organico", "orgânico")), "Orgânico"),
+        else_=case(aliases, value=source, else_=func.coalesce(func.nullif(source, ""), "Sem UTM")),
+    )
 
 
 PAID_STATUSES = (TransactionStatus.APPROVED, TransactionStatus.REFUNDED, TransactionStatus.CHARGEBACK)

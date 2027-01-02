@@ -6,7 +6,7 @@ from integrations.meta_ads.helpers import (
 )
 
 # Campos de estrutura da campanha
-STRUCTURE_FIELDS = "id,name,status,daily_budget,lifetime_budget,objective,bid_strategy"
+STRUCTURE_FIELDS = "id,name,status,created_time,updated_time,daily_budget,lifetime_budget,objective,bid_strategy"
 
 async def fetch_campaigns(
     client: MetaAdsClient,
@@ -38,6 +38,8 @@ async def fetch_campaigns(
             id=camp.get("id", ""),
             name=camp.get("name", ""),
             status=_normalize_status(camp.get("status", "")),
+            created_time=camp.get("created_time"),
+            updated_time=camp.get("updated_time"),
             objective=_normalize_objective(camp.get("objective", "")),
             bid_strategy=_normalize_bid_strategy(camp.get("bid_strategy", "")),
             budget=budget,

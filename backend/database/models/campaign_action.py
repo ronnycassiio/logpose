@@ -5,7 +5,7 @@ do momento da ação. Usado como "memória" para a AI aprender padrões.
 """
 from sqlalchemy import Column, Integer, String, Float, DateTime, Enum
 from database.core.connection import Base
-from database.core.timezone import now_sp
+from datetime import datetime, timezone
 import enum
 
 
@@ -44,4 +44,4 @@ class CampaignAction(Base):
     impressions = Column(Integer, default=0)
     connect_rate = Column(Float, default=0)
 
-    created_at = Column(DateTime(timezone=True), default=now_sp)
+    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))

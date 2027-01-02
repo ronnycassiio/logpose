@@ -14,6 +14,7 @@ from sqlalchemy.dialects import postgresql
 from sqlalchemy.orm import Session
 
 from api.dashboard.aggregations import _checkout_counts, _daily_revenue, _payment_approval, _sales_by_source, _sales_by_payment, _sales_by_product, traffic_source
+from api.campaigns.workspace import _occurred_on
 from api.dashboard.kpis import calc_kpis
 from api.dashboard.costs import summarize_costs
 from api.dashboard.meta_data import _account_report, fetch_dashboard_meta
@@ -25,6 +26,11 @@ from integrations.meta_ads.schemas import CampaignInsights
 
 
 class DashboardFilterTests(unittest.TestCase):
+    def test_campaign_activity_uses_sao_paulo_calendar_day(self):
+        self.assertTrue(_occurred_on("2026-01-03T02:59:59+0000", date(2026, 1, 2)))
+        self.assertFalse(_occurred_on("2026-01-03T03:00:00+0000", date(2026, 1, 2)))
+        self.assertFalse(_occurred_on("2026-01-03T00:00:00", date(2026, 1, 2)))
+
     def test_calendar_presets(self):
         today = date(2024, 3, 1)
         self.assertEqual(dashboard_period("today", None, None, today), (today, today))
@@ -80,6 +86,7 @@ class DashboardFilterTests(unittest.TestCase):
                 (3, 'APPROVED', 'API', 3, 70, NULL),
                 (4, 'REFUNDED', 'KIWIFY', 2, 400, 'bio')
             """))
+            db.execute(text("ALTER TABLE transactions ADD COLUMN utm_medium TEXT"))
             base = db.query(Transaction)
             self.assertEqual(summarize_costs(base), {
                 "product_cost": 60.0, "orders_without_product_cost": 1,
@@ -118,6 +125,7 @@ class DashboardFilterTests(unittest.TestCase):
                 (5, 'TRIAL', 'boleto', 'bio', 110, NULL),
                 (6, 'APPROVED', NULL, 'bio', 200, NULL)
             """))
+            db.execute(text("ALTER TABLE transactions ADD COLUMN utm_medium TEXT"))
             base = db.query(Transaction).filter(traffic_source() == "Meta Ads")
             approval = {row["method"]: (row["approved"], row["total"]) for row in _payment_approval(base)}
             self.assertEqual(approval, {"card": (0, 0), "pix": (3, 4), "boleto": (0, 0)})

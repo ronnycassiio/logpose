@@ -31,14 +31,13 @@ interface CampaignsTableProps {
   blur?: BlurState;
   tagsMap?: Record<string, string[]>;
   markersMap?: MarkerMap;
-  onToggle: (entityId: string, entityType: "campaign" | "adset" | "ad", active: boolean, entityName?: string, metrics?: Record<string, number>, budget?: number) => Promise<void>;
-  onBudgetChange: (entityId: string, entityType: "campaign" | "adset", dailyBudget: number, entityName?: string, budgetBefore?: number, metrics?: Record<string, number>) => Promise<void>;
+  onToggle: (entityId: string, entityType: "campaign" | "adset" | "ad", active: boolean, entityName?: string, metrics?: Record<string, number>, budget?: number, accountId?: number) => Promise<void>;
+  onBudgetChange: (entityId: string, entityType: "campaign" | "adset", dailyBudget: number, entityName?: string, budgetBefore?: number, metrics?: Record<string, number>, accountId?: number) => Promise<void>;
   onSaveTags?: (campaignId: string, tags: string[]) => Promise<void>;
   onSaveMarker?: (campaignId: string, type: "video" | "checkout" | "product" | "platform", refId: string, refLabel: string) => Promise<void>;
-  accountId?: number;
+  showAccounts?: boolean;
   dateStart: string;
   dateEnd: string;
-  partial?: boolean;
 }
 
 interface DeactivateState {
@@ -47,6 +46,7 @@ interface DeactivateState {
   entityName: string;
   entityType: "campaign" | "adset" | "ad";
   metrics: DeactivateMetrics;
+  accountId?: number;
 }
 
 const emptyMetrics: DeactivateMetrics = {
@@ -61,7 +61,7 @@ export function CampaignsTable({
   blur = { name: false, values: false, hideUnidentified: false, hiddenProducts: [] },
   tagsMap = {}, markersMap = {},
   onToggle, onBudgetChange, onSaveTags, onSaveMarker,
-  accountId, dateStart, dateEnd, partial,
+  showAccounts, dateStart, dateEnd,
 }: CampaignsTableProps) {
   const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -75,7 +75,8 @@ export function CampaignsTable({
   const [deactivateModal, setDeactivateModal] = useState<DeactivateState>(emptyDeactivate);
   const [deactivateLoading, setDeactivateLoading] = useState(false);
   const expandedCampaign = data.find((campaign) => campaign.id === expandedId);
-  const fetchStructure = Boolean(expandedCampaign && accountId && (partial || !expandedCampaign.adsets.length));
+  const accountId = expandedCampaign?.account_id;
+  const fetchStructure = Boolean(expandedCampaign && accountId && !expandedCampaign.adsets.length);
   const { data: structure, isLoading: structureLoading, error: structureError, silentReload: reloadStructure } = useCachedQuery({
     cachePrefix: "campaigns-structure",
     params: { accountId, campaignId: expandedId, dateStart, dateEnd },
@@ -100,6 +101,9 @@ export function CampaignsTable({
         ? data.map((campaign) => campaign.id === expandedId ? { ...campaign, adsets: scopedAdSets } : campaign)
         : data;
       const found = findEntityMetrics(campaigns, entityId, entityType);
+      const ownerId = entityType === "campaign"
+        ? campaigns.find((campaign) => campaign.id === entityId)?.account_id : accountId;
+      if (!ownerId) return;
       const metricsObj = found ? {
         spend: found.metrics.spend, revenue: found.metrics.revenue,
         profit: found.metrics.profit, sales: found.metrics.sales,
@@ -109,13 +113,13 @@ export function CampaignsTable({
       } : undefined;
 
       if (active) {
-        await onToggle(entityId, entityType, true, found?.name, metricsObj, found?.metrics.budget);
+        await onToggle(entityId, entityType, true, found?.name, metricsObj, found?.metrics.budget, ownerId);
         if (scopedStructure && entityType !== "campaign") await reloadStructure();
         return;
       }
-      if (!found) { await onToggle(entityId, entityType, false); return; }
-      setDeactivateModal({ open: true, entityId, entityName: found.name, entityType, metrics: found.metrics });
-    }, [data, expandedId, onToggle, reloadStructure, scopedAdSets, scopedStructure],
+      if (!found) return;
+      setDeactivateModal({ open: true, entityId, entityName: found.name, entityType, metrics: found.metrics, accountId: ownerId });
+    }, [accountId, data, expandedId, onToggle, reloadStructure, scopedAdSets, scopedStructure],
   );
 
   const confirmDeactivate = async () => {
@@ -129,7 +133,7 @@ export function CampaignsTable({
     try {
       await onToggle(
         deactivateModal.entityId, deactivateModal.entityType, false,
-        deactivateModal.entityName, metricsObj, m.budget,
+        deactivateModal.entityName, metricsObj, m.budget, deactivateModal.accountId,
       );
       if (scopedStructure && deactivateModal.entityType !== "campaign") await reloadStructure();
     }
@@ -184,6 +188,7 @@ export function CampaignsTable({
                           noIdSales={c.no_id_sales} tags={tags}
                           budgetType={c.budget_type}
                           budgetPeriod={c.budget_period}
+                          accountLabel={showAccounts ? c.account_label : undefined}
                           onEditBudget={(e) => { e.stopPropagation(); setBudgetModal({ open: true, campaign: c }); }}
                           onToggle={(active) => handleToggle(c.id, "campaign", active)}
                         />
@@ -210,8 +215,8 @@ export function CampaignsTable({
                           onDefineVideo={() => setVideoModal({ open: true, campaign: c })}
                           onDefineCheckout={() => setCheckoutModal({ open: true, campaign: c })}
                           onDefineProduct={() => setProductModal({ open: true, campaign: c })}
-                          onExportCampaign={() => handleExportCampaignFromTable({ campaign: c, markersMap, accountId })}
-                          onDuplicateCampaign={() => handleDuplicateCampaign({ campaign: c, markersMap, accountId, navigate })}
+                          onExportCampaign={() => handleExportCampaignFromTable({ campaign: c, markersMap, accountId: c.account_id })}
+                          onDuplicateCampaign={() => handleDuplicateCampaign({ campaign: c, markersMap, accountId: c.account_id, navigate })}
                           onViewInfo={() => setInfoModal({ open: true, campaign: c })}
                         >{rowContent}</CampaignContextMenu>
                       )}
@@ -229,7 +234,7 @@ export function CampaignsTable({
                                 <AdSetsSubTable adSets={scopedAdSets} columns={columns} onToggle={handleToggle}
                                   metricsMissing={scopedStructure?.metrics_missing}
                                   onBudgetChange={async (...args) => {
-                                    await onBudgetChange(...args);
+                                    await onBudgetChange(...args, accountId);
                                     if (scopedStructure) await reloadStructure();
                                   }} />
                               </>
@@ -264,7 +269,8 @@ export function CampaignsTable({
         productModal={productModal} setProductModal={setProductModal}
         infoModal={infoModal} setInfoModal={setInfoModal}
         tagsMap={tagsMap} markersMap={markersMap}
-        onBudgetChange={onBudgetChange} onSaveTags={onSaveTags} onSaveMarker={onSaveMarker}
+        onBudgetChange={async (...args) => onBudgetChange(...args, budgetModal.campaign?.account_id)}
+        onSaveTags={onSaveTags} onSaveMarker={onSaveMarker}
       />
 
       <DeactivateConfirmModal

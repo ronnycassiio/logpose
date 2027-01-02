@@ -178,7 +178,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
     };
   }
 
-  if (path === "/campaigns/data") {
+  if (path === "/campaigns/data" || path === "/campaigns/workspace") {
     const mapAd = (ad: any) => ({
       id: ad.id,
       ad_set_id: ad.adSetId,
@@ -230,7 +230,9 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
     const mapCampaign = (c: any, i: number) => ({
       ...c,
-      // objective, bid_strategy, budget_type, account_id, account_name come from mock data
+      account_id: c.account_id === "act_987654321" ? 2 : 1,
+      account_label: c.account_name,
+      in_focus: c.status === "active",
       landing_page_views: c.landingPageViews,
       initiate_checkout: c.initiateCheckout,
       connect_rate: c.connectRate,
@@ -243,6 +245,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
     return {
       campaigns: campaignsData.filter((c) => c.id !== "unidentified").map((c, i) => mapCampaign(c, i)),
       unidentified: mapCampaign(campaignsData.find((c) => c.id === "unidentified") || {}, 99),
+      account_errors: {},
     };
   }
 

@@ -18,13 +18,14 @@ interface CampaignNameCellProps {
   tags?: string[];
   budgetType?: "CBO" | "ABO";
   budgetPeriod?: "daily" | "lifetime" | null;
+  accountLabel?: string;
   onEditBudget: (e: React.MouseEvent) => void;
   onToggle: (active: boolean) => Promise<void>;
 }
 
 export function CampaignNameCell({
   campaign, isExpanded, blurName, noIdSales, tags = [],
-  budgetType = "CBO", budgetPeriod, onEditBudget, onToggle,
+  budgetType = "CBO", budgetPeriod, accountLabel, onEditBudget, onToggle,
 }: CampaignNameCellProps) {
   const isUnidentified = campaign.status === "unidentified";
   const isActive = campaign.status === "active";
@@ -94,7 +95,8 @@ export function CampaignNameCell({
             </TooltipProvider>
           )}
         </div>
-        <div className="group/budget flex items-center gap-1.5">
+        <div className="group/budget flex flex-wrap items-center gap-1.5">
+          {accountLabel && <span className="text-[11px] text-muted-foreground">{accountLabel}</span>}
           {isAbo ? (
             <span className="text-[11px] text-muted-foreground">
               Orçamento ABO

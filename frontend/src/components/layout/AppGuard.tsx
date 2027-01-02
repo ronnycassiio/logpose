@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { checkSetupStatus, isAuthenticated, logout } from "@/services/auth";
+import { checkSetupStatus, getStoredUser, isAuthenticated, logout } from "@/services/auth";
+import { apiRequest } from "@/services/api";
 
 interface AppGuardProps {
   children: React.ReactNode;
@@ -41,6 +42,10 @@ export function AppGuard({ children }: AppGuardProps) {
           navigate("/login", { replace: true });
           setStatus("ready");
           return;
+        }
+        if (!publicPaths.includes(location.pathname) && !getStoredUser()?.role) {
+          const profile = await apiRequest<{ id: number; name: string; email: string; role: string }>("/profile");
+          localStorage.setItem("user", JSON.stringify(profile));
         }
 
         setStatus("ready");

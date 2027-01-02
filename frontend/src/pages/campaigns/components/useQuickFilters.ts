@@ -60,9 +60,10 @@ export function useQuickFilters({ filters, markersMap, tags }: QuickFiltersOptio
         label: "Status",
         value: filters.status,
         isActive: true,
-        defaultValue: "all",
+        defaultValue: "focus",
         options: [
-          { value: "all", label: "Todos" },
+          { value: "focus", label: "Ativas e pausadas hoje" },
+          { value: "all", label: "Histórico completo" },
           { value: "active", label: "Ativa" },
           { value: "paused", label: "Pausada" },
           { value: "completed", label: "Finalizada" },

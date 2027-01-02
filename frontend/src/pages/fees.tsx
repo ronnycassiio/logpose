@@ -6,8 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { apiRequest } from "@/services/api";
-import { getStoredUser } from "@/services/auth";
+import { ApiRequestError, apiRequest } from "@/services/api";
 import type { FinancialSettings, MetaTax, ProductCostProfile, SaleFee } from "@/types/financialSettings";
 import { fmtFull } from "@/utils/format";
 
@@ -69,9 +68,9 @@ function decimal(input: string) {
 }
 
 export default function FeesPage() {
-  const canEdit = ["owner", "admin"].includes(getStoredUser()?.role);
   const [settings, setSettings] = useState<FinancialSettings>();
   const [loadFailed, setLoadFailed] = useState(false);
+  const [forbidden, setForbidden] = useState(false);
   const [editor, setEditor] = useState<Editor>();
   const [search, setSearch] = useState("");
   const [error, setError] = useState("");
@@ -82,11 +81,12 @@ export default function FeesPage() {
     try {
       setSettings(await apiRequest<FinancialSettings>(endpoint));
       setLoadFailed(false);
-    } catch {
+    } catch (error) {
+      setForbidden(error instanceof ApiRequestError && error.status === 403);
       setLoadFailed(true);
     }
   }
-  useEffect(() => { if (canEdit) void reload(); }, [canEdit]);
+  useEffect(() => { void reload(); }, []);
 
   function open(next: Editor) {
     setError("");
@@ -147,7 +147,7 @@ export default function FeesPage() {
     }
   }
 
-  if (!canEdit) return <p className="p-5 text-sm">Acesso restrito a administradores.</p>;
+  if (forbidden) return <p className="p-5 text-sm">Acesso restrito ao proprietário e a administradores.</p>;
   const products = (settings?.products ?? []).filter(product =>
     [product.display_name, product.source_name].some(name => name.toLocaleLowerCase("pt-BR").includes(search.trim().toLocaleLowerCase("pt-BR"))));
   const title = editor?.kind === "products" ? "Editar custo do produto" :

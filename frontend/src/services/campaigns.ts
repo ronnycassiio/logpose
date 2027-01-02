@@ -60,6 +60,9 @@ export interface UnidentifiedProduct {
 
 export interface CampaignData {
   budget_period?: "daily" | "lifetime" | null;
+  account_id?: number;
+  account_label?: string;
+  in_focus?: boolean;
   id: string;
   name: string;
   status: string;
@@ -103,17 +106,11 @@ export interface PresetAPI {
 
 // ─── API Calls ────────────────────────────────────────────────────────
 
-export async function fetchCampaignsData(
-  dateStart: string,
-  dateEnd: string,
-  accountId?: number,
-): Promise<CampaignsResponse> {
-  const params = new URLSearchParams({
-    date_start: dateStart,
-    date_end: dateEnd,
-  });
-  if (accountId) params.set("account_id", String(accountId));
-  return apiRequest<CampaignsResponse>(`/campaigns/data?${params}`);
+export function fetchCampaignWorkspace(dateStart: string, dateEnd: string) {
+  const params = new URLSearchParams({ date_start: dateStart, date_end: dateEnd });
+  return apiRequest<CampaignsResponse & { account_errors: Record<number, string> }>(
+    `/campaigns/workspace?${params}`,
+  );
 }
 
 export function fetchCampaignStructure(campaignId: string, accountId: number, start: string, end: string) {
