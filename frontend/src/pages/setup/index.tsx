@@ -1,4 +1,4 @@
-import { BrandLogo } from "@/components/BrandLogo";
+import { AuthLayout } from "@/components/auth/AuthLayout";
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { createAdmin } from "@/services/auth";
@@ -83,52 +83,17 @@ export default function SetupPage() {
     }
   };
 
-  const renderContent = () => {
-    if (inviteToken) {
-      if (inviteLoading) {
-        return (
-          <div className="flex items-center justify-center py-12">
-            <div className="h-6 w-6 animate-spin rounded-full border-3 border-white border-t-transparent" />
-          </div>
-        );
-      }
-      if (inviteError) {
-        return (
-          <div className="rounded-xl border border-white/10 bg-black/50 backdrop-blur-xl shadow-2xl p-6 text-center space-y-3">
-            <p className="text-red-400 font-medium">{inviteError}</p>
-            <p className="text-white/50 text-sm">
-              Redirecionando para o login em{" "}
-              <span className="text-white font-medium">{redirectCountdown}s</span>...
-            </p>
-          </div>
-        );
-      }
-      return (
-        <InviteSetupForm
-          name={inviteInfo?.name ?? ""}
-          role={inviteInfo?.role ?? ""}
-          onSubmit={handleInvite}
-          error={error}
-          loading={loading}
-        />
-      );
-    }
-    return <SetupForm onSubmit={handleSetup} error={error} loading={loading} />;
-  };
+  const roles: Record<string, string> = { admin: "administrador", viewer: "visualizador" };
+  const heading = !inviteToken
+    ? { title: "Criar conta de administrador", description: "Esta será a conta principal da GPTracking" }
+    : inviteError ? { title: "Convite indisponível", description: inviteError }
+    : { title: "Criar sua conta", description: inviteInfo ? `Convite para ${inviteInfo.name}, com acesso de ${roles[inviteInfo.role] ?? inviteInfo.role}` : "Conferindo o convite" };
 
   return (
-    <div className="dark flex min-h-dvh items-center justify-center bg-[#11192a] p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="flex flex-col items-center gap-3">
-          <BrandLogo className="w-52 max-w-full" />
-          <p className="text-sm text-white/70 text-center">
-            {inviteToken
-              ? "Configure sua conta para acessar o GPTracking"
-              : "Configure sua conta de administrador para começar"}
-          </p>
-        </div>
-        {renderContent()}
-      </div>
-    </div>
+    <AuthLayout {...heading} busy={loading}>
+      {!inviteToken ? <SetupForm onSubmit={handleSetup} error={error} loading={loading} />
+        : inviteError ? <p role="status" className="text-[15px] text-muted-foreground">Você vai para o login em <span className="tabular-nums text-foreground">{redirectCountdown} s</span></p>
+        : !inviteLoading && <InviteSetupForm onSubmit={handleInvite} error={error} loading={loading} />}
+    </AuthLayout>
   );
 }
