@@ -73,17 +73,17 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="h-9 w-full justify-between gap-2 border-input bg-transparent px-3 text-sm font-normal"
+          className="h-8 w-full justify-between gap-2 border-input bg-transparent px-3 text-sm font-normal"
         >
           <span className="truncate">{getDateRangeLabel(value)}</span>
-          <RiCalendarLine aria-hidden className="size-4 text-muted-foreground" />
+          <RiCalendarLine aria-hidden className="size-3.5 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[260px] p-3 space-y-3" align="start">
         <div className="space-y-1.5">
           <Label className="text-xs">Período</Label>
           <Select value={value.preset} onValueChange={handlePresetChange}>
-            <SelectTrigger className="h-9 w-full text-xs">
+            <SelectTrigger className="h-8 w-full text-xs">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -104,7 +104,7 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
                 type="date"
                 value={value.startDate}
                 onChange={(e) => onChange({ ...value, startDate: e.target.value })}
-                className="h-9 text-xs"
+                className="h-8 text-xs"
               />
             </div>
             <div className="space-y-1.5">
@@ -115,7 +115,7 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
                 type="date"
                 value={value.endDate}
                 onChange={(e) => onChange({ ...value, endDate: e.target.value })}
-                className="h-9 text-xs"
+                className="h-8 text-xs"
               />
             </div>
           </div>

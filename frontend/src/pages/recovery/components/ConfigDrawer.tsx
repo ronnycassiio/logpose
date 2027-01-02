@@ -84,7 +84,7 @@ export function ConfigDrawer({
                     value={draft[cfg.channel] || ""}
                     onChange={(e) => handleChange(cfg.channel, e.target.value)}
                     placeholder={`Ex: ${cfg.channel}`}
-                    className="h-9 text-sm"
+                    className="h-8 text-sm"
                     disabled={isSaving}
                   />
                   <p className="text-xs text-muted-foreground">

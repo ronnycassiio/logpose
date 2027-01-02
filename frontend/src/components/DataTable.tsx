@@ -37,7 +37,7 @@ export function DataTable<T>({ rows, columns, rowKey, loading, empty, total, pag
           {loading ? Array.from({ length: 6 }, (_, row) => <TableRow key={row}>
             {columns.map((column) => <TableCell key={column.label} className={style(column)}><Skeleton className="h-4 w-full" /></TableCell>)}
           </TableRow>) : rows.length === 0 ? <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={columns.length} className="whitespace-normal py-14 text-center text-muted-foreground">{empty}</TableCell>
+            <TableCell colSpan={columns.length} className="whitespace-normal py-12 text-center text-muted-foreground">{empty}</TableCell>
           </TableRow> : rows.map((row) => <TableRow key={rowKey(row)}>
             {columns.map((column) => <TableCell key={column.label} className={style(column)}>{column.cell(row)}</TableCell>)}
           </TableRow>)}
@@ -52,6 +52,6 @@ export function DataTable<T>({ rows, columns, rowKey, loading, empty, total, pag
 export function TwoLines({ main, sub }: { main: ReactNode; sub?: ReactNode }) {
   return <div className="max-w-72 leading-5">
     <p className="truncate font-medium">{main || "—"}</p>
-    {sub && <p className="truncate text-[13px] text-muted-foreground">{sub}</p>}
+    {sub && <p className="truncate text-xs text-muted-foreground">{sub}</p>}
   </div>;
 }

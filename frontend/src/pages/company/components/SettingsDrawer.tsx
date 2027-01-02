@@ -98,12 +98,12 @@ export function SettingsDrawer({
                     <Input
                       type="number" aria-label={`Valor mensal de ${cost.name}`} value={cost.amount}
                       onChange={(e) => handleUpdateAmount(cost.id, e.target.value)}
-                      className="pl-7 h-9 text-sm tabular-nums"
+                      className="pl-7 h-8 text-sm tabular-nums"
                     />
                   </div>
                   <Button
                     variant="ghost" size="icon"
-                    className="size-9 text-muted-foreground hover:text-destructive shrink-0"
+                    className="size-8 text-muted-foreground hover:text-destructive shrink-0"
                     aria-label={`Remover ${cost.name}`}
                     onClick={() => handleRemoveCost(cost.id)}
                   >
@@ -119,14 +119,14 @@ export function SettingsDrawer({
               <Input
                 id="cost-name" placeholder="Ex. Hospedagem" value={newName}
                 onChange={(e) => setNewName(e.target.value)}
-                className="h-9 text-sm flex-1"
+                className="h-8 text-sm flex-1"
               />
               <div className="relative min-w-0">
                 <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
                 <Input
                   id="cost-amount" type="number" placeholder="0" value={newAmount}
                   onChange={(e) => setNewAmount(e.target.value)}
-                  className="pl-7 h-9 text-sm tabular-nums"
+                  className="pl-7 h-8 text-sm tabular-nums"
                   onKeyDown={(e) => e.key === "Enter" && handleAddCost()}
                 />
               </div>

@@ -64,6 +64,8 @@ class WebhookSignatureTest(unittest.TestCase):
         saved = self.http.put(f"/platforms/webhooks/{row}/secret", json={"secret": f" {SECRET} "})
         self.assertNotIn(SECRET, saved.text)
         self.assertEqual(saved.json()["signature"], "waiting")
+        # A chave salva não é trocada por cima: primeiro remove, depois adiciona.
+        self.assertEqual(self.http.put(f"/platforms/webhooks/{row}/secret", json={"secret": "z" * 40}).status_code, 409)
         # Chave errada antes da primeira conferência: avisa, mas não perde a venda.
         self.assertEqual(self.http.post(url, content=body, headers={"X-Yampi-Hmac-SHA256": "errada"}).status_code, 200)
         self.assertEqual((self.state()["signature"], self.sales()), ("mismatch", 1))
@@ -83,6 +85,12 @@ class WebhookSignatureTest(unittest.TestCase):
         self.assertEqual(self.http.post(url, json=ZEDY, headers={"Authorization": "Bearer outro"}).status_code, 401)
         self.assertEqual(self.http.put(f"/platforms/webhooks/{row}/secret", json={"secret": None}).json()["signature"], "none")
         self.assertEqual(self.http.post(url, json=ZEDY).status_code, 200)
+
+    def test_rename(self):
+        row, url = self.create("yampi")
+        self.assertEqual(self.http.patch(f"/platforms/webhooks/{row}", json={"name": " Yampi Checkout "}).json()["name"], "Yampi Checkout")
+        self.assertEqual(self.http.patch(f"/platforms/webhooks/{row}", json={"name": "  "}).status_code, 400)
+        self.assertEqual(self.http.post(url, json=YAMPI).status_code, 200)
 
     def test_invalid_key_and_platform(self):
         row, _ = self.create("yampi")

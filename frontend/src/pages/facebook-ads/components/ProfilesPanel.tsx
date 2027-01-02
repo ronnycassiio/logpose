@@ -41,8 +41,8 @@ export function ProfilesPanel({ profiles, loading, failed, enabled, connecting, 
                   <div className="min-w-0 flex-1 leading-5">
                     <p className="truncate text-sm font-medium">{profile.name}</p>
                     {profile.expired
-                      ? <p className="text-[13px] text-destructive">A autorização expirou</p>
-                      : <p className="text-[13px] text-muted-foreground">
+                      ? <p className="text-xs text-destructive">A autorização expirou</p>
+                      : <p className="text-xs text-muted-foreground">
                         {count === 0 ? "Nenhuma conta integrada" : count === 1 ? "1 conta integrada" : `${count} contas integradas`}
                       </p>}
                   </div>

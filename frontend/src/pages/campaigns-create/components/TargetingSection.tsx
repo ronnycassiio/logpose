@@ -81,7 +81,7 @@ export function TargetingSection({
                 <Button
                   variant="outline"
                   role="combobox"
-                  className="border-input bg-transparent w-full justify-between font-normal h-9 px-3"
+                  className="border-input bg-transparent w-full justify-between font-normal h-8 px-3"
                 >
                   <span className="truncate text-sm">
                     {getLocaleLabels(form.locales)}

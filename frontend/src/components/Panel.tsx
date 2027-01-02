@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils";
 /** Bloco de conteúdo com título à esquerda e ações à direita. */
 export function Panel({ title, meta, actions, children, className }: { title: string; meta?: string; actions?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={cn("flex min-w-0 flex-col rounded-lg bg-card text-card-foreground", className)}>
-      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5">
+    <section className={cn("flex min-w-0 flex-col overflow-hidden rounded-lg border bg-card text-card-foreground", className)}>
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2">
         <h2 className="text-sm font-semibold">{title}{meta && <span className="ml-2 font-normal text-muted-foreground tabular-nums">{meta}</span>}</h2>
         {actions}
       </div>
@@ -18,9 +18,9 @@ export function Panel({ title, meta, actions, children, className }: { title: st
 
 export function PanelSearch({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
   return (
-    <div className="relative w-full sm:w-72">
-      <RiSearchLine aria-hidden className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <Input type="search" aria-label={placeholder} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} className="h-9 pl-9 text-sm" />
+    <div className="relative w-full sm:w-60">
+      <RiSearchLine aria-hidden className="absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+      <Input type="search" aria-label={placeholder} placeholder={placeholder} value={value} onChange={(event) => onChange(event.target.value)} className="h-8 pl-8 text-sm" />
     </div>
   );
 }
@@ -50,7 +50,7 @@ export function RankedList({ items, empty }: { items: RankedItem[]; empty: strin
           </span>
           <span className="mt-1.5 flex items-center gap-3">
             <span aria-hidden className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
-              <span className="block h-full rounded-full bg-primary" style={{ width: `${item.weight / max * 100}%` }} />
+              <span className="block h-full rounded-full bg-[var(--chart-1)]" style={{ width: `${item.weight / max * 100}%` }} />
             </span>
             {item.detail && <span className="w-24 shrink-0 text-right text-xs text-muted-foreground tabular-nums">{item.detail}</span>}
           </span>

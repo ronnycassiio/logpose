@@ -6,7 +6,7 @@ export function CheckoutIdentifierCell({ url, checkoutCode, platform, name }: { 
   const title = name || (platform === "payt" ? checkoutCode : null);
   const href = url.startsWith("http") ? url : `https://${url}`;
   const link = url && (
-    <a href={href} target="_blank" rel="noreferrer" title={url} className="flex min-w-0 items-center gap-1 text-[13px] font-normal text-muted-foreground underline-offset-4 hover:underline">
+    <a href={href} target="_blank" rel="noreferrer" title={url} className="flex min-w-0 items-center gap-1 text-xs font-normal text-muted-foreground underline-offset-4 hover:underline">
       <span className="truncate">{url.replace(/^https?:\/\//, "")}</span><RiExternalLinkLine aria-hidden className="size-3.5 shrink-0" />
     </a>
   );

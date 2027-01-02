@@ -58,9 +58,9 @@ export default function FacebookAdsPage() {
 
   return (
     <Page>
-      <PageHeader title="Meta Ads" description="Perfis e contas de anúncio que alimentam os gastos">
+      <PageHeader title="Meta Ads">
         {meta.enabled && (
-          <Button className="h-9" disabled={meta.connecting} onClick={meta.connect}>
+          <Button className="h-8" disabled={meta.connecting} onClick={meta.connect}>
             {meta.connecting ? "Abrindo a Meta" : "Conectar perfil"}
           </Button>
         )}

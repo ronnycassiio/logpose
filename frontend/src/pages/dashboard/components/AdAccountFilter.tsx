@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { FilterField } from "@/components/FilterPanel";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { FacebookAccountAPI } from "@/services/integrations";
 
@@ -24,14 +24,13 @@ export function AdAccountFilter({ accounts, selected, onApply, loading, error }:
     : `${selected.length} contas`;
 
   return (
-    <div className="grid min-w-0 gap-1">
-      <Label htmlFor="dashboard-ad-accounts" className="text-xs text-muted-foreground">Contas de anúncios</Label>
+    <FilterField label="Contas">
       <Popover open={open} onOpenChange={next => {
         if (next) setDraft(selected);
         setOpen(next);
       }}>
         <PopoverTrigger asChild>
-          <Button id="dashboard-ad-accounts" variant="outline" className="h-9 w-full min-w-0 justify-between gap-1 px-2.5 text-[12px] font-normal">
+          <Button id="dashboard-ad-accounts" variant="ghost" aria-label="Contas de anúncios" className="justify-between gap-1 px-2 text-sm">
             <span className="min-w-0 truncate">{display}</span>
             <RiArrowDownSLine aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
           </Button>
@@ -58,6 +57,6 @@ export function AdAccountFilter({ accounts, selected, onApply, loading, error }:
           </div>
         </PopoverContent>
       </Popover>
-    </div>
+    </FilterField>
   );
 }

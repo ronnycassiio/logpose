@@ -53,7 +53,7 @@ export function UtmParamsGuide() {
         <Tooltip>
           <TooltipTrigger asChild>
             <PopoverTrigger asChild>
-              <Button variant="outline" size="icon" className="size-9">
+              <Button variant="outline" size="icon" className="size-8">
                 <RiCodeLine className="size-4" />
               </Button>
             </PopoverTrigger>

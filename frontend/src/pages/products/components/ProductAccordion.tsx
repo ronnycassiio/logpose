@@ -34,7 +34,7 @@ export function ProductAccordion({ product, onAddItem, onEditProduct, onDeletePr
         <ProductAvatar name={product.name} logoUrl={product.logoUrl} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{product.name}</span>
-          <span className="block truncate text-[13px] text-muted-foreground">{platforms ? `${platforms}, ` : ""}{plural(product.checkouts.length, "checkout", "checkouts")}</span>
+          <span className="block truncate text-xs text-muted-foreground">{platforms ? `${platforms}, ` : ""}{plural(product.checkouts.length, "checkout", "checkouts")}</span>
         </span>
         <span className="w-20 shrink-0 text-right max-sm:hidden"><span className="block text-xs text-muted-foreground">Vendas</span><span className="text-sm font-medium tabular-nums">{fmtNumber(sales)}</span></span>
         <span className="w-32 shrink-0 text-right"><span className="block text-xs text-muted-foreground">Faturamento</span><span className="text-sm font-medium tabular-nums">{fmtFull(revenue)}</span></span>

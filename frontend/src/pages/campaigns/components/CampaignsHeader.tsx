@@ -42,19 +42,19 @@ export function CampaignsHeader({
       <PageHeader title="Campanhas">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
           <div className="relative w-full sm:w-auto">
-            <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+            <RiSearchLine className="absolute left-2.5 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
             <Input
               placeholder="Buscar campanha"
               aria-label="Buscar campanha"
               value={search}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-9 w-full sm:w-[220px] h-9 text-sm"
+              className="pl-8 w-full sm:w-[200px] h-8 text-sm"
             />
           </div>
           <div className="flex items-center gap-2">
             <Button
               size="sm"
-              className="gap-1.5 h-9 hidden sm:flex"
+              className="gap-1.5 h-8 hidden sm:flex"
               onClick={() => navigate("/campaigns/create")}
             >
               <RiAddLine className="size-4" />
@@ -69,7 +69,7 @@ export function CampaignsHeader({
             <Button
               variant="outline"
               size="icon"
-              className="size-9"
+              className="size-8"
               onClick={onOpenSettings}
               title="Configurações dos KPIs"
             >
@@ -81,7 +81,7 @@ export function CampaignsHeader({
       </PageHeader>
 
       {/* Preset tabs */}
-      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card w-fit overflow-x-auto max-w-full">
+      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-secondary w-fit overflow-x-auto max-w-full">
         {presets.map((preset) => {
           const isDefault = defaultPresetIds.includes(preset.id);
           return (
@@ -99,7 +99,7 @@ export function CampaignsHeader({
         <Button
           variant="ghost"
           size="icon"
-          className="size-9 rounded-md text-muted-foreground hover:text-foreground"
+          className="size-7 rounded-md text-muted-foreground hover:text-foreground"
           onClick={onCreatePreset}
         >
           <RiAddLine className="size-3.5" />

@@ -87,7 +87,7 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    label: "IA e MCP",
+    label: "MCP e inteligência artificial",
     items: [
       { title: "VTurb", icon: RiPlayCircleLine, url: "/vturb", roles: ["owner", "admin"] },
       { title: "Claude", icon: RiClaudeLine, url: "/claude", roles: ["owner", "admin"] },
@@ -133,10 +133,10 @@ export function AppSidebar() {
     <Sidebar
       variant="floating"
       collapsible="none"
-      className="h-full min-h-0 shrink-0 overflow-hidden rounded-xl"
+      className="h-full min-h-0 shrink-0 overflow-hidden border-r border-sidebar-border"
     >
-      <SidebarHeader className="shrink-0 items-center px-5 py-5">
-        <BrandLogo className="w-48 max-w-full" />
+      <SidebarHeader className="shrink-0 px-5 pb-4 pt-5">
+        <BrandLogo className="w-36 max-w-full" />
       </SidebarHeader>
       <SidebarContent role="region" aria-label="Menu lateral do GPTracking" tabIndex={0}
         className="gap-0 overflow-x-hidden overflow-y-auto overscroll-y-contain px-2 [scrollbar-gutter:stable]">

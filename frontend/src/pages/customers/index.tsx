@@ -30,7 +30,7 @@ export default function CustomersPage() {
         <FilterField label="Produto"><ProductSelect value={filters.productId} onValueChange={(productId) => set({ productId })} products={filterOptions.products} upsells={filterOptions.upsells} /></FilterField>
         <FilterSelect label="Campanha" value={filters.campaign} onChange={(campaign) => set({ campaign })}
           options={[{ value: "all", label: "Todas" }, ...(filterOptions.campaigns ?? []).map((value) => ({ value, label: campaignName(value) ?? value }))]} />
-        <FilterField label="SRC"><Input aria-label="SRC" value={filters.src} onChange={(event) => set({ src: event.target.value })} className="h-9 text-sm" /></FilterField>
+        <FilterField label="SRC"><Input aria-label="SRC" value={filters.src} onChange={(event) => set({ src: event.target.value })} className="h-8 text-sm" /></FilterField>
       </FilterPanel>
       <CustomersKpis summary={summary} loading={loading} />
       <CustomersTable data={customers} loading={loading} total={total} page={page} onPageChange={setPage} onViewCustomer={setSelectedCustomer}

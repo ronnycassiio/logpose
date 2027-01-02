@@ -9,12 +9,12 @@ interface GeminiHeaderProps {
 
 export function GeminiHeader({ onAddAccount, onOpenInstructions }: GeminiHeaderProps) {
   return (
-    <PageHeader title="Gemini API" description="Chaves usadas pelo assistente">
-      <Button variant="outline" onClick={onOpenInstructions} className="gap-1.5 h-9">
+    <PageHeader title="Gemini API">
+      <Button variant="outline" onClick={onOpenInstructions} className="gap-1.5 h-8">
         <RiFileTextLine className="size-4" />
         Instruções
       </Button>
-      <Button onClick={onAddAccount} className="gap-1.5 h-9">
+      <Button onClick={onAddAccount} className="gap-1.5 h-8">
         <RiAddCircleLine className="size-4" />
         Adicionar chave
       </Button>

@@ -53,9 +53,9 @@ export default function UtmsPage() {
         <Card>
           <CardHeader><CardTitle>Meta Ads</CardTitle></CardHeader>
           <CardContent className="space-y-3">
-            <p className="text-sm text-muted-foreground">Cole estes parâmetros no campo de parâmetros de URL do anúncio. A Meta preenche os IDs da campanha, do conjunto e do anúncio.</p>
-            <pre className="whitespace-pre-wrap break-all rounded-md bg-muted px-3 py-3 font-mono text-[13px] leading-5">{META_UTM}</pre>
-            <Button type="button" onClick={() => void copy(META_UTM)}>Copiar parâmetros</Button>
+            <p className="text-xs text-muted-foreground">Cole no campo de parâmetros de URL do anúncio</p>
+            <pre className="whitespace-pre-wrap break-all rounded-md bg-muted px-3 py-2.5 font-mono text-xs leading-5">{META_UTM}</pre>
+            <Button type="button" size="sm" variant="outline" onClick={() => void copy(META_UTM)}>Copiar parâmetros</Button>
           </CardContent>
         </Card>
       } right={

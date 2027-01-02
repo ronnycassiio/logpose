@@ -63,7 +63,7 @@ export function BlurToggle({ blur, onBlurChange, unidentifiedProducts = [] }: Bl
         <Button
           variant={isActive ? "default" : "outline"}
           size="icon"
-          className="size-9"
+          className="size-8"
         >
           {isActive ? (
             <RiEyeOffLine className="size-4" />

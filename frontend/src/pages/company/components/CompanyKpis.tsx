@@ -17,14 +17,14 @@ export function CompanyKpis({ data, settings, totalSalesCount, uniqueCustomersCo
   const year = data.at(-1)?.month.slice(0, 4) ?? new Date().getFullYear();
   return <>
     <StatGrid label="Resultado do ano" stats={[
-      { label: "Lucro líquido", value: fmtFull(k.netProfit), tone: tone(k.netProfit), detail: "depois de anúncios, taxas e custos operacionais" },
+      { label: "Lucro líquido", value: fmtFull(k.netProfit), tone: tone(k.netProfit) },
       { label: "Faturamento do ano", value: fmtFull(k.totalRevenue), detail: `em ${k.currentMonth} ${k.currentMonth === 1 ? "mês" : "meses"}` },
       { label: "Investido em anúncios", value: fmtFull(k.totalSpend) },
-      { label: "ROI", value: `${fmtDecimal(k.realRoi)}%`, tone: tone(k.realRoi), detail: "com custos operacionais" },
+      { label: "ROI", value: `${fmtDecimal(k.realRoi)}%`, tone: tone(k.realRoi) },
     ]} />
     <StatGrid label="Ritmo da operação" stats={[
       { label: `Projeção para ${year}`, value: fmtFull(k.projectedAnnualRevenue), detail: `média de ${fmtFull(k.avgMonthlyRevenue)} por mês` },
-      { label: "Crescimento", value: `${k.growthRate > 0 ? "+" : ""}${fmtDecimal(k.growthRate)}%`, tone: tone(k.growthRate), detail: "em relação ao mês anterior" },
+      { label: "Crescimento", value: `${k.growthRate > 0 ? "+" : ""}${fmtDecimal(k.growthRate)}%`, tone: tone(k.growthRate), detail: "vs mês anterior" },
       { label: "Ticket médio", value: fmtFull(k.aov), detail: `em ${fmtNumber(k.totalSales)} vendas` },
       { label: "Compras por cliente", value: fmtDecimal(k.repurchaseRate, 2), detail: `${fmtNumber(uniqueCustomersCount)} clientes` },
     ]} />

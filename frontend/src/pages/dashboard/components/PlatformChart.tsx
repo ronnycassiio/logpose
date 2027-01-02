@@ -1,6 +1,6 @@
 import { Pie, PieChart, Cell } from "recharts";
 import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
+  Card, CardContent, CardHeader, CardTitle,
 } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { RiShoppingBag3Line, RiMoneyDollarBoxLine } from "@remixicon/react";
@@ -74,7 +74,6 @@ export function PlatformChart({ data }: PlatformChartProps) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Plataformas</CardTitle>
-        <CardDescription>Distribuição de faturamento por plataforma</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="mx-auto aspect-auto h-[clamp(96px,calc(var(--dashboard-chart-height,200px)-45px),240px)] w-full">

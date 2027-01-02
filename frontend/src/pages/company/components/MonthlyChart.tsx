@@ -7,8 +7,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import type { CompanySettings, MonthlyFinancial } from "@/types/company";
 
 const series = [
-  { key: "revenue", label: "Faturamento", color: "var(--primary)" },
-  { key: "spend", label: "Anúncios", color: "var(--input)" },
+  { key: "revenue", label: "Faturamento", color: "var(--chart-1)" },
+  { key: "spend", label: "Anúncios", color: "color-mix(in srgb, var(--muted-foreground) 55%, transparent)" },
   { key: "profit", label: "Lucro líquido", color: "var(--chart-2)" },
 ] as const;
 

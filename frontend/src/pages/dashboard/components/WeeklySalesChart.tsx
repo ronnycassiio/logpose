@@ -19,7 +19,7 @@ export function WeeklySalesChart({ data }: { data: DailyRevenue[] }) {
 
   return (
     <Card className="gap-2 rounded-md py-3 shadow-none ring-0">
-      <CardHeader><CardTitle>Vendas por dia da semana</CardTitle><p className="text-xs text-muted-foreground">Participação nas vendas aprovadas do período</p></CardHeader>
+      <CardHeader><CardTitle>Vendas por dia da semana</CardTitle></CardHeader>
       <CardContent className="pb-2">
         {total ? <ChartContainer config={chartConfig} className="aspect-auto h-[var(--dashboard-chart-height,180px)] min-h-24 w-full">
           <BarChart accessibilityLayer data={rows} margin={{ top: 5, left: 0, right: 4, bottom: 0 }}>

@@ -63,7 +63,7 @@ export function DashboardBoard({ layout, editing, metricsHidden, panels, onChang
             const target = visible[index + direction]?.id;
             if (target) onChange(moveWidget(layoutRef.current, widget.id, target));
           }}>
-          {metricsHidden ? <div className="h-full rounded-md bg-card px-4 py-3 text-card-foreground">
+          {metricsHidden ? <div className="h-full rounded-md border bg-card px-4 py-3 text-card-foreground">
             <p data-dashboard-kpi-title className="text-sm font-medium">{widgetLabels[widget.id]}</p>
             <p data-dashboard-kpi-value className="mt-1 text-xl tracking-wider" aria-label="Valor oculto">****</p>
           </div> : panels[widget.id]}
@@ -82,7 +82,8 @@ function BoardTile({ widget, editing, width, gap, min, isMoving, isTarget, onWid
   onKeyboardMove: (direction: -1 | 1) => void;
 }) {
   const drag = useRef<{ origin: number; size: number; step: number } | null>(null);
-  const span = clampWidth(widget.width, Math.min(tracks, min));
+  // No celular o funil precisa da linha inteira para as etapas não se sobreporem.
+  const span = width < 480 && widget.id === "funnel" ? tracks : clampWidth(widget.width, Math.min(tracks, min));
   const height = clampHeight(widget.height, widget.id);
   const name = widgetLabels[widget.id];
 

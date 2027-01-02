@@ -83,7 +83,7 @@ export function ImportStepPlatform({
               onValueChange={(v) => onWebhookSlugChange?.(v === "__none__" ? undefined : v)}
               disabled={isLoading}
             >
-              <SelectTrigger className="h-9 text-sm">
+              <SelectTrigger className="h-8 text-sm">
                 <SelectValue placeholder="Nenhuma — importar sem conta" />
               </SelectTrigger>
               <SelectContent>

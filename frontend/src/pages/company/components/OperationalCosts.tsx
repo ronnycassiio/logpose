@@ -66,13 +66,13 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
                   type="number"
                   value={cost.amount}
                   onChange={(e) => handleUpdateAmount(cost.id, e.target.value)}
-                  className="pl-8 h-9 text-sm tabular-nums"
+                  className="pl-8 h-8 text-sm tabular-nums"
                 />
               </div>
               <Button
                 variant="ghost"
                 size="icon"
-                className="size-9 text-muted-foreground hover:text-destructive"
+                className="size-8 text-muted-foreground hover:text-destructive"
                 onClick={() => handleRemove(cost.id)}
               >
                 <RiDeleteBinLine className="size-4" />
@@ -87,7 +87,7 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
             placeholder="Nome do custo"
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
-            className="h-9 text-sm flex-1"
+            className="h-8 text-sm flex-1"
           />
           <div className="relative w-28">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -98,14 +98,14 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
               placeholder="0"
               value={newAmount}
               onChange={(e) => setNewAmount(e.target.value)}
-              className="pl-8 h-9 text-sm tabular-nums"
+              className="pl-8 h-8 text-sm tabular-nums"
               onKeyDown={(e) => e.key === "Enter" && handleAdd()}
             />
           </div>
           <Button
             variant="outline"
             size="icon"
-            className="size-9"
+            className="size-8"
             onClick={handleAdd}
           >
             <RiAddLine className="size-4" />

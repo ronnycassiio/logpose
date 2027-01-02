@@ -10,17 +10,17 @@ import type { WebhookEndpointAPI } from "@/services/integrations";
 import type { WebhookPlatform } from "@/utils/platforms";
 import { AddPlatformPanel } from "./components/AddPlatformPanel";
 import { CreateWebhookModal } from "./components/CreateWebhookModal";
+import { EditWebhookModal } from "./components/EditWebhookModal";
 import { ImportModal } from "./components/ImportModal";
 import { IntegrationGuide } from "./components/IntegrationGuide";
-import { WebhookCard } from "./components/WebhookCard";
-import { WebhookSecretModal } from "./components/WebhookSecretModal";
+import { WebhookList } from "./components/WebhookList";
 
 export default function WebhooksPage() {
   const { endpoints, isLoading, addWebhook, removeWebhook, reload } = useWebhooks();
   const [creating, setCreating] = useState<WebhookPlatform | null>(null);
   const [guide, setGuide] = useState<WebhookPlatform | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-  const [secretTarget, setSecretTarget] = useState<WebhookEndpointAPI | null>(null);
+  const [editing, setEditing] = useState<WebhookEndpointAPI | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<WebhookEndpointAPI | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -52,36 +52,27 @@ export default function WebhooksPage() {
 
   return (
     <Page>
-      <PageHeader title="Webhooks" description="Os pedidos do checkout chegam por aqui">
-        <Button variant="outline" className="h-9" onClick={() => setImportOpen(true)}>
+      <PageHeader title="Webhooks">
+        <Button variant="outline" onClick={() => setImportOpen(true)}>
           <RiUploadCloud2Line className="size-4" />
           Importar dados
         </Button>
-        <Button className="h-9" onClick={() => setCreating("yampi")}>
+        <Button onClick={() => setCreating("yampi")}>
           <RiAddLine className="size-4" />
           Novo webhook
         </Button>
       </PageHeader>
 
-      {isLoading ? (
-        <div className="grid gap-3 xl:grid-cols-2">{[1, 2].map((item) => <Skeleton key={item} className="h-64 rounded-lg" />)}</div>
-      ) : endpoints.length > 0 && (
-        <div className="grid gap-3 xl:grid-cols-2">
-          {endpoints.map((endpoint) => (
-            <WebhookCard
-              key={endpoint.id} endpoint={endpoint}
-              onDelete={() => setDeleteTarget(endpoint)} onEditSecret={() => setSecretTarget(endpoint)}
-              onOpenGuide={() => setGuide(endpoint.platform as WebhookPlatform)}
-            />
-          ))}
-        </div>
-      )}
-      {!isLoading && <AddPlatformPanel first={endpoints.length === 0} onSelect={setCreating} />}
+      {isLoading ? <Skeleton className="h-32 rounded-lg" />
+        : endpoints.length ? <WebhookList endpoints={endpoints} onEdit={setEditing} />
+        : <AddPlatformPanel onSelect={setCreating} />}
 
       {creating && <CreateWebhookModal initial={creating} onClose={() => setCreating(null)} onCreate={create} isLoading={busy} />}
       {guide && <IntegrationGuide initial={guide} onClose={() => setGuide(null)} />}
-      {secretTarget && (
-        <WebhookSecretModal key={secretTarget.id} endpoint={secretTarget} onClose={() => setSecretTarget(null)} onSaved={reload} />
+      {editing && (
+        <EditWebhookModal key={editing.id} endpoint={editing} onClose={() => setEditing(null)} onSaved={reload}
+          onDelete={() => { setDeleteTarget(editing); setEditing(null); }}
+          onOpenGuide={() => { setGuide(editing.platform as WebhookPlatform); setEditing(null); }} />
       )}
       <ImportModal open={importOpen} onOpenChange={setImportOpen} />
       <ConfirmDeleteModal

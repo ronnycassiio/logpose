@@ -12,7 +12,7 @@ interface StepperNavProps {
 
 export function StepperNav({ currentStep, maxReachedStep, onStepClick }: StepperNavProps) {
   return (
-    <nav aria-label="Passos da campanha" className="rounded-lg bg-card px-2">
+    <nav aria-label="Passos da campanha" className="rounded-lg border bg-card px-2">
       <ol className="flex">
         {STEPS.map((label, index) => {
           const active = index === currentStep;

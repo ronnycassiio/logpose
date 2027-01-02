@@ -1,43 +1,44 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
     --dashboard-profit: #2c9231;
     --dashboard-loss: #ee4542;
-    --radius: 0.5rem;
-    --background: #edf2f8;
-    --foreground: #14233a;
+    --radius: 0.625rem;
+    --background: #f6f7f9;
+    --foreground: #161b26;
     --card: #ffffff;
-    --card-foreground: #14233a;
+    --card-foreground: #161b26;
     --popover: #ffffff;
-    --popover-foreground: #14233a;
+    --popover-foreground: #161b26;
     --primary: #215ab3;
     --primary-foreground: #ffffff;
-    --secondary: #e4ecf7;
-    --secondary-foreground: #243953;
-    --muted: #e9eff6;
-    --muted-foreground: #506481;
-    --accent: #dce8fa;
-    --accent-foreground: #153e79;
+    --secondary: #eef1f5;
+    --secondary-foreground: #2b3444;
+    --muted: #f0f2f6;
+    --muted-foreground: #5d687a;
+    --accent: #e8effb;
+    --accent-foreground: #1a4388;
     --destructive: #b62c47;
-    --border: #ccd8e7;
-    --input: #b3c2d5;
+    --border: #e3e7ed;
+    --input: #d3d9e2;
     --ring: #3971c2;
     --chart-1: #2965bc;
     --chart-2: #087862;
     --chart-3: #2a7792;
     --chart-4: #516b93;
     --chart-5: #5a7187;
-    --sidebar: #f8faff;
-    --sidebar-foreground: #334862;
+    --sidebar: #ffffff;
+    --sidebar-foreground: #434d5e;
     --sidebar-primary: #215ab3;
     --sidebar-primary-foreground: #ffffff;
-    --sidebar-accent: #e0eafa;
-    --sidebar-accent-foreground: #153e79;
-    --sidebar-border: #d3deed;
+    --sidebar-accent: #edf2fb;
+    --sidebar-accent-foreground: #1a4388;
+    --sidebar-border: #e3e7ed;
     --sidebar-ring: #3971c2;
     --success: #08745a;
 }
@@ -47,47 +48,55 @@
 }
 
 .dashboard-metrics [data-dashboard-kpi-value] {
-    font-size: 25px;
+    font-size: 24px;
+    letter-spacing: -0.01em;
+}
+@media (max-width: 639px) {
+    .dashboard-metrics [data-dashboard-kpi-value] {
+        font-size: 18px;
+    }
 }
 
 .dark {
-    --background: #171e30;
-    --dashboard-action: #1259c7;
-    --foreground: #e7edf6;
-    --card: #242d42;
-    --card-foreground: #e7edf6;
-    --popover: #223149;
-    --popover-foreground: #e7edf6;
+    --dashboard-profit: #3fb950;
+    --dashboard-loss: #f2635f;
+    --background: #10141d;
+    --dashboard-action: #2b66d9;
+    --foreground: #e8ebf1;
+    --card: #181d29;
+    --card-foreground: #e8ebf1;
+    --popover: #1e2432;
+    --popover-foreground: #e8ebf1;
     --primary: #91baff;
     --primary-foreground: #14233a;
-    --secondary: #26364d;
-    --secondary-foreground: #dbe6f6;
-    --muted: #25344a;
-    --muted-foreground: #aabbd0;
-    --accent: #2c415d;
-    --accent-foreground: #ecf3ff;
+    --secondary: #222938;
+    --secondary-foreground: #dce2ec;
+    --muted: #212837;
+    --muted-foreground: #98a3b6;
+    --accent: #25324c;
+    --accent-foreground: #e6eefc;
     --destructive: #ff909b;
-    --border: #394660;
-    --input: #4b607c;
+    --border: #272e3d;
+    --input: #343d50;
     --ring: #98beff;
-    --chart-1: #91baff;
+    --chart-1: #5d93f0;
     --chart-2: #55c6ae;
     --chart-3: #61b7d0;
     --chart-4: #9eacca;
     --chart-5: #778fb0;
-    --sidebar: #222c41;
-    --sidebar-foreground: #c4d4e8;
+    --sidebar: #141924;
+    --sidebar-foreground: #b3bdcd;
     --sidebar-primary: #9cc2ff;
     --sidebar-primary-foreground: #16243a;
-    --sidebar-accent: #2e4a7a;
-    --sidebar-accent-foreground: #f1f6ff;
-    --sidebar-border: #2d415b;
+    --sidebar-accent: #212c43;
+    --sidebar-accent-foreground: #eef3fc;
+    --sidebar-border: #232a38;
     --sidebar-ring: #a4c8ff;
     --success: #59db74;
 }
 
 @theme inline {
-    --font-sans: UberMove, "Uber Move", "Uber Move Text", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --font-sans: "Geist Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);
     --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -128,6 +137,41 @@
     --radius-4xl: calc(var(--radius) * 2.6);
     --color-success: var(--success);
     --color-warning: oklch(0.769 0.189 70.08);
+}
+
+/* Escala da plataforma: um passo abaixo do padrão, para a densidade de quem trabalha com números */
+@theme {
+    --text-xs: 0.75rem;
+    --text-xs--line-height: 1rem;
+    --text-sm: 0.8125rem;
+    --text-sm--line-height: 1.25rem;
+    --text-base: 0.875rem;
+    --text-base--line-height: 1.25rem;
+    --text-lg: 1rem;
+    --text-lg--line-height: 1.5rem;
+    --text-xl: 1.125rem;
+    --text-xl--line-height: 1.5rem;
+    --text-2xl: 1.375rem;
+    --text-2xl--line-height: 1.75rem;
+}
+
+/* A tabela de campanhas mantém o tamanho e o respiro que já tinha */
+.campaigns-board {
+    --text-sm: 0.875rem;
+}
+.campaigns-board [data-slot="table-cell"] {
+    padding-block: 0.875rem;
+}
+
+/* A entrada tem escala própria, maior */
+.auth-form {
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+}
+
+/* Superfícies com o mesmo fio em volta */
+[data-slot="card"] {
+    border: 1px solid var(--border);
 }
 
 @layer base {

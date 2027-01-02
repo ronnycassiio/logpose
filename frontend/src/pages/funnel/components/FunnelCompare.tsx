@@ -62,7 +62,7 @@ export function FunnelCompare({
   return (
     <div className="flex flex-col gap-3">
       {/* Horizontal product selectors + Add button */}
-      <div className="flex flex-wrap items-end gap-3 rounded-lg bg-card px-4 py-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border bg-card px-4 py-3">
         <div className="min-w-[200px] max-w-[280px] flex-1 shrink-0">
           <ProductSelector
             label="Produto A"
@@ -108,7 +108,7 @@ export function FunnelCompare({
           <div className="shrink-0">
             <Button
               variant="outline"
-              className="h-9 gap-1.5"
+              className="h-8 gap-1.5"
               onClick={addSlot}
             >
               <RiAddLine className="size-3.5" />
@@ -144,7 +144,7 @@ function ProductSelector({
     <div className="w-full">
       <Label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="h-9 w-full">
+        <SelectTrigger className="h-8 w-full">
           <span className="truncate flex-1 text-left pr-2 text-sm">
             <SelectValue />
           </span>

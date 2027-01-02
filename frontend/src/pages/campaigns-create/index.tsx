@@ -130,7 +130,7 @@ export default function CampaignsCreatePage() {
         {currentStep === 4 && <ReviewStep form={form} onUpdate={updateField} accounts={accounts} />}
       </div>
 
-      <div className="flex justify-between rounded-lg bg-card px-4 py-3">
+      <div className="flex justify-between rounded-lg border bg-card px-4 py-3">
         <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}> Anterior
         </Button>
         {currentStep < 4 ? (

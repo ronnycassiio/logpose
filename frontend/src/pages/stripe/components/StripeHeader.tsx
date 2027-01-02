@@ -8,8 +8,8 @@ interface StripeHeaderProps {
 
 export function StripeHeader({ onAddAccount }: StripeHeaderProps) {
   return (
-    <PageHeader title="Stripe" description="Conecte sua conta Stripe para visualizar dados de assinatura">
-      <Button onClick={onAddAccount} className="gap-1.5 h-9">
+    <PageHeader title="Stripe">
+      <Button onClick={onAddAccount} className="gap-1.5 h-8">
         <RiAddCircleLine className="size-4" />
         Adicionar conta
       </Button>

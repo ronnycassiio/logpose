@@ -29,12 +29,11 @@ export function UtmScriptSection({ copy, left, right }: { copy: (text: string) =
         </CardAction>}
       </CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">Cole este código antes de <code>&lt;/head&gt;</code> em todas as páginas de vendas. Ele lê as UTMs do link do anúncio, guarda por 7 dias e leva até o checkout, para o pedido chegar com a campanha certa. Quem chega sem UTM vai como orgânico.</p>
-        <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-muted px-3 py-3 font-mono text-[13px] leading-5">{tag}</pre>
-        <Button type="button" onClick={() => copy(tag)}>Copiar script</Button>
+        <p className="text-xs text-muted-foreground">Cole antes de <code>&lt;/head&gt;</code> em todas as páginas de vendas. Ele leva as UTMs até o checkout.</p>
+        <pre className="overflow-x-auto whitespace-pre-wrap break-all rounded-md bg-muted px-3 py-2.5 font-mono text-xs leading-5">{tag}</pre>
+        <Button type="button" size="sm" variant="outline" onClick={() => copy(tag)}>Copiar script</Button>
         <p className="text-xs leading-relaxed text-muted-foreground">
-          O checkout é reconhecido pelo endereço do link. Se o seu não for, adicione <code>data-gptracking="checkout"</code> ao link do botão.
-          O script não registra nome, e-mail, telefone nem IP.
+          Se o seu checkout não for reconhecido, adicione <code>data-gptracking="checkout"</code> ao link do botão.
         </p>
       </CardContent>
     </Card>
@@ -68,7 +67,7 @@ export function UtmScriptSection({ copy, left, right }: { copy: (text: string) =
                     <RiArrowDownSLine className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} />
                   </span>
                 </button>
-                {open && <div className="space-y-2 px-4 pb-3 text-[13px]">
+                {open && <div className="space-y-2 px-4 pb-3 text-xs">
                   {journey.adset && <p className="break-words">Conjunto: {journey.adset}</p>}
                   {journey.ad && <p className="break-words">Anúncio: {journey.ad}</p>}
                   <ol className="space-y-1.5">

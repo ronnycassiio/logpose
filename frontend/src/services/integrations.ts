@@ -104,6 +104,10 @@ export async function rotateWebhook(id: number): Promise<WebhookEndpointAPI> {
   return apiRequest(`/platforms/webhooks/${id}/rotate`, { method: "POST" });
 }
 
+export async function renameWebhook(id: number, name: string): Promise<WebhookEndpointAPI> {
+  return apiRequest(`/platforms/webhooks/${id}`, { method: "PATCH", body: { name } });
+}
+
 export async function saveWebhookSecret(id: number, secret: string | null): Promise<WebhookEndpointAPI> {
   return apiRequest(`/platforms/webhooks/${id}/secret`, { method: "PUT", body: { secret } });
 }

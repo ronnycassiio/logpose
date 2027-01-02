@@ -1,7 +1,7 @@
 import { RiFileCopyLine, RiCheckLine } from "@remixicon/react";
 import { useState } from "react";
 import { PlatformLogo } from "@/components/PlatformLogo";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { WEBHOOK_PLATFORMS, platformNames, type WebhookPlatform } from "@/utils/platforms";
 
 /** Um passo simples, ou um passo com os eventos exatamente como aparecem no painel do checkout. */
@@ -22,8 +22,8 @@ const YAMPI_STEPS: Step[] = [
     ],
   },
   "Salve e copie a chave secreta do webhook",
-  'Volte aqui e clique em "Adicionar chave" para colar',
-  "Na primeira entrega, a chave aparece como Conferida",
+  'Volte aqui e clique em "Editar" para colar a chave',
+  "No primeiro pedido, a loja aparece como Recebendo",
 ];
 
 const ZEDY_STEPS: Step[] = [
@@ -36,8 +36,8 @@ const ZEDY_STEPS: Step[] = [
     ],
   },
   'Salve e copie o token dessa mesma tela de Webhook. O de "API Tokens" é outro e não entra aqui',
-  'Volte aqui e clique em "Adicionar token" para colar',
-  "Na primeira entrega, o token aparece como Conferido",
+  'Volte aqui e clique em "Editar" para colar o token',
+  "No primeiro pedido, a loja aparece como Recebendo",
 ];
 
 const KIWIFY_STEPS = [
@@ -206,15 +206,14 @@ export function IntegrationGuide({ initial, onClose }: { initial: WebhookPlatfor
   const [platform, setPlatform] = useState(initial);
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-[560px]">
+      <DialogContent aria-describedby={undefined} className="flex max-h-[90dvh] flex-col gap-0 p-0 sm:max-w-[560px]">
         <DialogHeader className="px-5 pb-4 pt-5">
           <DialogTitle>Passo a passo</DialogTitle>
-          <DialogDescription>Escolha de onde vêm os pedidos</DialogDescription>
         </DialogHeader>
         <div role="group" aria-label="Plataforma" className="flex flex-wrap gap-1 border-b px-4 pb-3">
           {WEBHOOK_PLATFORMS.map((item) => (
             <button key={item} type="button" aria-pressed={platform === item} onClick={() => setPlatform(item)}
-              className="flex h-9 items-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground">
+              className="flex h-8 items-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted/60 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring aria-pressed:bg-accent aria-pressed:text-accent-foreground">
               <PlatformLogo platform={item} size="sm" showLabel={false} />
               {platformNames[item]}
             </button>

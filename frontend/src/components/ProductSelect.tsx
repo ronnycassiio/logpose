@@ -38,7 +38,7 @@ export function ProductSelect({
 
   return (
     <Select value={value} onValueChange={onValueChange}>
-      <SelectTrigger id={id} className={className ?? "h-9 w-full"}>
+      <SelectTrigger id={id} className={className ?? "h-8 w-full"}>
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

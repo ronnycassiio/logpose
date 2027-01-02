@@ -66,16 +66,16 @@ export default function ClaudePage() {
 
   return (
     <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
-      <PageHeader title="Claude" description="Converse com o Claude sobre seus números e, se você permitir, altere campanhas, taxas e custos por lá." />
+      <PageHeader title="Claude" />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <div className="grid items-start gap-3 lg:grid-cols-[3fr_2fr]">
-        <section className="rounded-lg bg-card p-4">
+        <section className="rounded-lg border bg-card p-4">
           <h2 className="text-sm font-semibold">Conectar</h2>
           <label htmlFor="mcp-url" className="mt-4 block text-sm text-muted-foreground">Endereço do conector</label>
           <div className="mt-1.5 flex gap-2">
-            <Input id="mcp-url" readOnly value={url} onFocus={(event) => event.target.select()} className="h-10" />
-            <Button onClick={copy} disabled={!url} className="h-10 shrink-0">
+            <Input id="mcp-url" readOnly value={url} onFocus={(event) => event.target.select()} />
+            <Button onClick={copy} disabled={!url} className="shrink-0">
               {copied ? <RiCheckLine aria-hidden className="size-4" /> : <RiFileCopyLine aria-hidden className="size-4" />}
               {copied ? "Copiado" : "Copiar"}
             </Button>
@@ -86,7 +86,7 @@ export default function ClaudePage() {
           <p className="mt-5 text-sm text-muted-foreground">O Claude nunca recebe sua senha, as chaves da Meta nem nome, e-mail, CPF ou telefone dos clientes.</p>
         </section>
 
-        <section className="self-stretch rounded-lg bg-card p-4">
+        <section className="self-stretch rounded-lg border bg-card p-4">
           <h2 className="text-sm font-semibold">O que dá para pedir</h2>
           <ul className="mt-3 divide-y text-sm">
             {examples.map((example) => <li key={example} className="py-2.5">{example}</li>)}
@@ -94,7 +94,7 @@ export default function ClaudePage() {
         </section>
       </div>
 
-      <section className="rounded-lg bg-card p-4">
+      <section className="rounded-lg border bg-card p-4">
         <h2 className="text-sm font-semibold">Conexões ativas</h2>
         {!connections && !error && <Skeleton className="mt-3 h-16 w-full" />}
         {connections?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Nenhum Claude conectado ainda.</p>}

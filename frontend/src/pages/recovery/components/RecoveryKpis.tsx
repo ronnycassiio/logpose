@@ -8,6 +8,6 @@ export function RecoveryKpis({ summary, loading }: { summary: RecoverySummary | 
     { label: "Valor em aberto", value: fmtFull(summary?.lost_amount ?? 0), detail: `em ${fmtNumber(summary?.pending ?? 0)} ${summary?.pending === 1 ? "oportunidade" : "oportunidades"}` },
     { label: "Valor recuperado", value: fmtFull(summary?.recovered_amount ?? 0), tone: recovered > 0 ? "positive" : undefined, detail: `em ${fmtNumber(recovered)} ${recovered === 1 ? "venda" : "vendas"}` },
     { label: "Taxa de recuperação", value: `${(summary?.recovery_rate ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`, detail: `de ${fmtNumber(summary?.total ?? 0)} no período` },
-    { label: "Ticket em aberto", value: fmtFull(summary?.pending ? summary.lost_amount / summary.pending : 0), detail: "por oportunidade" },
+    { label: "Ticket em aberto", value: fmtFull(summary?.pending ? summary.lost_amount / summary.pending : 0) },
   ]} />;
 }

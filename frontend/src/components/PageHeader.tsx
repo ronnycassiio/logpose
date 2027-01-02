@@ -6,13 +6,13 @@ export function Page({ children, className }: { children: ReactNode; className?:
   return <div className={cn("flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6", className)}>{children}</div>;
 }
 
-/** Barra de título da página, no mesmo padrão do dashboard. */
+/** Linha de título da página: nome à esquerda, ações à direita, direto sobre o fundo. */
 export function PageHeader({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
   return (
-    <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-card px-4 py-2.5 text-card-foreground">
-      <div className="min-w-0">
-        <h1 className="text-lg font-semibold sm:text-xl">{title}</h1>
-        {description && <p className="text-[13px] leading-5 text-muted-foreground">{description}</p>}
+    <header className="flex min-h-8 flex-wrap items-center justify-between gap-x-6 gap-y-2 text-foreground">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
+        <h1 className="text-lg font-semibold">{title}</h1>
+        {description && <p className="text-xs text-muted-foreground">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </header>

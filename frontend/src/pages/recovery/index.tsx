@@ -77,7 +77,7 @@ export default function RecoveryPage() {
 
   return (
     <Page>
-      <PageHeader title="Recuperação"><Button variant="outline" className="h-9" onClick={() => setConfigOpen(true)}>Configurar canais</Button></PageHeader>
+      <PageHeader title="Recuperação"><Button variant="outline" className="h-8" onClick={() => setConfigOpen(true)}>Configurar canais</Button></PageHeader>
       <FilterPanel activeCount={activeCount} onClear={clear}>
         <FilterField label="Período"><DateRangeFilter value={dateRange} onChange={setDateRange} /></FilterField>
         <FilterSelect label="Motivo" value={typeFilter} onChange={setTypeFilter}

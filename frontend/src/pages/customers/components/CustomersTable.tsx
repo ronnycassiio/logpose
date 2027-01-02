@@ -29,7 +29,7 @@ export function CustomersTable({ data, loading, total, page, search, onSearchCha
     { label: "Total comprado", align: "right", cell: (row) => <span className="font-medium tabular-nums">{fmtFull(row.total_spent)}</span> },
     { label: "Ações", align: "right", className: "w-24", cell: (row) => <Button variant="ghost" size="sm" className="-mr-2" onClick={() => onViewCustomer(row)}>Detalhes</Button> },
   ];
-  return <Panel title="Clientes" meta={fmtNumber(total)} actions={<PanelSearch value={search} onChange={onSearchChange} placeholder="Buscar por nome, e-mail ou CPF" />}>
+  return <Panel title="Clientes" meta={fmtNumber(total)} actions={<PanelSearch value={search} onChange={onSearchChange} placeholder="Nome, e-mail ou CPF" />}>
     <DataTable rows={data} columns={columns} rowKey={(row) => row.id} loading={loading} total={total} page={page} onPageChange={onPageChange}
       unit="clientes" empty="Nenhum cliente com esses filtros" />
   </Panel>;

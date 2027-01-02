@@ -32,6 +32,10 @@ class WebhookResponse(BaseModel):
     signature: str | None = None
 
 
+class WebhookName(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+
 class WebhookSecret(BaseModel):
     secret: str | None = Field(None, max_length=500)
 
@@ -82,6 +86,24 @@ def create_webhook(
     return _response(endpoint)
 
 
+@router.patch("/webhooks/{webhook_id}", response_model=WebhookResponse)
+def rename_webhook(
+    webhook_id: int,
+    payload: WebhookName,
+    db: Session = Depends(get_db),
+    _=Depends(require_role(UserRole.owner, UserRole.admin)),
+):
+    endpoint = db.get(WebhookEndpoint, webhook_id)
+    if not endpoint:
+        raise HTTPException(status_code=404, detail="Webhook não encontrado")
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Informe um nome")
+    endpoint.name = name
+    db.commit()
+    return _response(endpoint)
+
+
 @router.delete("/webhooks/{webhook_id}", status_code=204)
 def delete_webhook(
     webhook_id: int,
@@ -126,6 +148,8 @@ def save_secret(
         secret = secret[7:].strip()
     if secret and (len(secret) < 8 or any(char.isspace() for char in secret)):
         raise HTTPException(status_code=400, detail="Essa chave parece incompleta. Copie de novo no checkout.")
+    if secret and endpoint.signing_secret:
+        raise HTTPException(status_code=409, detail="Remova a chave atual antes de adicionar outra.")
     endpoint.signing_secret = secret or None
     endpoint.signature_ok = None
     endpoint.signature_verified_at = None

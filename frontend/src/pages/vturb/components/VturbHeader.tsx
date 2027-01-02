@@ -8,8 +8,8 @@ interface VturbHeaderProps {
 
 export function VturbHeader({ onAddAccount }: VturbHeaderProps) {
   return (
-    <PageHeader title="VTurb" description="Conecte suas contas do VTurb Analytics para visualizar dados de vídeo">
-      <Button onClick={onAddAccount} className="gap-1.5 h-9">
+    <PageHeader title="VTurb">
+      <Button onClick={onAddAccount} className="gap-1.5 h-8">
         <RiAddCircleLine className="size-4" />
         Adicionar conta
       </Button>

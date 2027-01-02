@@ -1,6 +1,6 @@
 import { Bar, BarChart, XAxis, YAxis } from "recharts";
 import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
+  Card, CardContent, CardHeader, CardTitle,
 } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { RiShoppingBag3Line, RiMoneyDollarBoxLine } from "@remixicon/react";
@@ -55,7 +55,6 @@ export function HourlySalesChart({ data }: HourlySalesChartProps) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Vendas por Hora</CardTitle>
-        <CardDescription>Horários de pico de vendas no período</CardDescription>
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="aspect-auto h-[var(--dashboard-chart-height,200px)] min-h-24 w-full">

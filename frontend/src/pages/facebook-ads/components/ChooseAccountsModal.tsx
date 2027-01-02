@@ -93,12 +93,12 @@ export function ChooseAccountsModal({ profile, onClose, onSaved }: ChooseAccount
                       />
                       <span className="min-w-0 flex-1 leading-5">
                         <span className={cn("block truncate text-sm font-medium", !enabled && "text-muted-foreground")}>{account.name}</span>
-                        <span className="block truncate text-[13px] tabular-nums text-muted-foreground">
+                        <span className="block truncate text-xs tabular-nums text-muted-foreground">
                           {account.id.replace("act_", "")}{account.currency && ` (${account.currency})`}
                         </span>
                       </span>
                       {!enabled && (
-                        <span className={cn("shrink-0 text-[13px]", account.connected ? "text-[var(--color-success)]" : "text-muted-foreground")}>
+                        <span className={cn("shrink-0 text-xs", account.connected ? "text-[var(--color-success)]" : "text-muted-foreground")}>
                           {account.connected ? "Integrada" : "Inativa na Meta"}
                         </span>
                       )}
@@ -110,7 +110,7 @@ export function ChooseAccountsModal({ profile, onClose, onSaved }: ChooseAccount
         </div>
 
         <div className="flex items-center justify-between gap-3 px-5 py-4">
-          <p className="text-[13px] tabular-nums text-muted-foreground" aria-live="polite">
+          <p className="text-xs tabular-nums text-muted-foreground" aria-live="polite">
             {selected.length === 0 ? "Nenhuma marcada" : selected.length === 1 ? "1 marcada" : `${selected.length} marcadas`}
           </p>
           <div className="flex gap-2">

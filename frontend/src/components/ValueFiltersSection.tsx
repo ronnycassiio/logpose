@@ -56,7 +56,7 @@ export function ValueFiltersSection({
       {filters.map((vf) => (
         <div key={vf.id} className="flex items-center gap-2">
           <Select value={vf.metric} onValueChange={(v) => onUpdate(vf.id, "metric", v)}>
-            <SelectTrigger className="h-9 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {metricOptions.map((m) => (
                 <SelectItem key={m.value} value={m.value}>{m.label}</SelectItem>
@@ -64,7 +64,7 @@ export function ValueFiltersSection({
             </SelectContent>
           </Select>
           <Select value={vf.operator} onValueChange={(v) => onUpdate(vf.id, "operator", v)}>
-            <SelectTrigger className="h-9 w-[130px] text-xs"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-[130px] text-xs"><SelectValue /></SelectTrigger>
             <SelectContent>
               {operatorOptions.map((o) => (
                 <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
@@ -76,7 +76,7 @@ export function ValueFiltersSection({
             placeholder="Valor"
             value={vf.value}
             onChange={(e) => onUpdate(vf.id, "value", e.target.value)}
-            className="h-9 w-[120px] text-xs"
+            className="h-8 w-[120px] text-xs"
           />
           <Button variant="ghost" size="icon-sm" className="shrink-0" onClick={() => onRemove(vf.id)}>
             <RiCloseLine className="size-3.5 text-muted-foreground" />

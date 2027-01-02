@@ -20,7 +20,7 @@ export function SalesChart({ summary }: { summary: SalesSummary | null }) {
   return (
     <Panel title={titles[unit]}>
       {empty ? <div className="flex min-h-52 flex-1 items-center justify-center px-4 pb-4 text-sm text-muted-foreground">Nenhuma venda aprovada neste período</div> : (
-        <ChartContainer config={{ revenue: { label: "Faturamento", color: "var(--primary)" } }} className="aspect-auto min-h-52 w-full flex-1 px-2 pb-3">
+        <ChartContainer config={{ revenue: { label: "Faturamento", color: "var(--chart-1)" } }} className="aspect-auto min-h-52 w-full flex-1 px-2 pb-3">
           <BarChart data={series} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
             <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.6} />
             <XAxis dataKey="at" tickLine={false} axisLine={false} tickMargin={8} minTickGap={20} tickFormatter={(at: string) => label(at, unit)} />

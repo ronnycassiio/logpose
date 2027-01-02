@@ -1,6 +1,6 @@
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
+  Card, CardContent, CardHeader, CardTitle,
 } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
 import { RiMoneyDollarBoxLine, RiBarChartLine, RiLineChartLine } from "@remixicon/react";
@@ -79,9 +79,6 @@ export function RevenueChart({ data }: RevenueChartProps) {
     <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Performance Diária</CardTitle>
-        <CardDescription>
-          Faturamento, investimento e lucro no período
-        </CardDescription>
       </CardHeader>
       <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
         <ChartContainer config={chartConfig} className="aspect-auto h-[var(--dashboard-chart-height,280px)] min-h-24 w-full">

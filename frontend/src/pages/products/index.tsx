@@ -145,10 +145,10 @@ export default function ProductsPage() {
       )}
 
       {products.length > 0 && <StatGrid label="Resumo dos produtos" stats={[
-        { label: "Faturamento dos produtos", value: fmtFull(totals.revenue), detail: "com order bumps e upsells" },
+        { label: "Faturamento dos produtos", value: fmtFull(totals.revenue) },
         { label: "Vendas", value: fmtNumber(totals.sales), detail: `em ${products.length} ${products.length === 1 ? "produto" : "produtos"}` },
         { label: "Carrinhos abandonados", value: fmtNumber(totals.abandons) },
-        { label: "Extras por venda", value: fmtFull(totals.sales ? totals.extras / totals.sales : 0), detail: "em order bumps e upsells" },
+        { label: "Extras por venda", value: fmtFull(totals.sales ? totals.extras / totals.sales : 0) },
       ]} />}
 
       <Panel title="Produtos cadastrados" meta={products.length ? String(products.length) : undefined}>

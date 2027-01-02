@@ -13,7 +13,7 @@ export function CompanyHeader({ onOpenSettings, onRefresh }: CompanyHeaderProps)
         <RefreshButton onRefresh={onRefresh} label="Atualizar" showLabel />
         <Button
           variant="outline"
-          className="gap-2 h-9"
+          className="gap-2 h-8"
           aria-label="Custos operacionais"
           onClick={onOpenSettings}
         >

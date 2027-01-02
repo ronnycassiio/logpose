@@ -194,10 +194,10 @@ export default function CampaignsPage() {
         onOpenSettings={() => setSettingsOpen(true)}
         defaultPresetIds={DEFAULT_PRESET_IDS}
       />
-      <section aria-label="Filtros" className="flex flex-wrap items-center gap-2 rounded-lg bg-card px-4 py-3">
+      <section aria-label="Filtros" className="flex flex-wrap items-center gap-2">
         {fbAccounts.length > 0 && (
           <Select value={activeAccountId ? String(activeAccountId) : "all"} onValueChange={(value) => setSelectedAccountId(value === "all" ? undefined : Number(value))}>
-            <SelectTrigger aria-label="Conta de anúncio" className="h-8 max-w-60"><SelectValue /></SelectTrigger>
+            <SelectTrigger aria-label="Conta de anúncio" className="max-w-60 bg-card"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas as contas</SelectItem>
               {fbAccounts.map((account) => <SelectItem key={account.id} value={String(account.id)}>{account.label}{account.token_valid ? "" : " (reconectar)"}</SelectItem>)}
@@ -222,7 +222,7 @@ export default function CampaignsPage() {
       ) : activePresetId === "gargalos" ? (
         <BottleneckTabs data={filtered} hasVturb={hasVturb} dateStart={dateStart} dateEnd={dateEnd} />
       ) : (
-        <KpiColorsProvider value={kpiColors}>
+        <div className="campaigns-board"><KpiColorsProvider value={kpiColors}>
           <CampaignsTable
             key={`${activeAccountId}|${dateStart}|${dateEnd}`}
             data={filtered}
@@ -240,7 +240,7 @@ export default function CampaignsPage() {
             dateStart={dateStart}
             dateEnd={dateEnd}
           />
-        </KpiColorsProvider>
+        </KpiColorsProvider></div>
       )}
       <PresetDrawer
         open={drawerOpen}

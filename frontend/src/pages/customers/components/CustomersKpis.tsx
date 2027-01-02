@@ -8,8 +8,8 @@ export function CustomersKpis({ summary, loading }: { summary: CustomersSummary 
   const repeat = summary?.repeat_customers ?? 0;
   return <StatGrid label="Resumo dos clientes" loading={loading && !summary} stats={[
     { label: "Total comprado", value: fmtFull(summary?.total_spent ?? 0), detail: `em ${fmtNumber(orders)} ${orders === 1 ? "pedido" : "pedidos"}` },
-    { label: "Clientes", value: fmtNumber(customers), detail: "com primeira compra no período" },
+    { label: "Clientes", value: fmtNumber(customers) },
     { label: "Compraram mais de uma vez", value: fmtNumber(repeat), detail: customers ? `${Math.round(repeat / customers * 100)}% dos clientes` : undefined },
-    { label: "Ticket médio", value: fmtFull(summary?.avg_ticket ?? 0), detail: "por pedido" },
+    { label: "Ticket médio", value: fmtFull(summary?.avg_ticket ?? 0) },
   ]} />;
 }

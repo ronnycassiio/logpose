@@ -103,7 +103,7 @@ export function CampaignsInlineFilters({
         <div className="space-y-1.5">
           <Label className="text-xs">Status</Label>
           <Select value={filters.status} onValueChange={(v) => onFiltersChange({ ...filters, status: v })}>
-            <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="active">Ativa</SelectItem>
@@ -116,7 +116,7 @@ export function CampaignsInlineFilters({
         <div className="space-y-1.5">
           <Label className="text-xs">Objetivo</Label>
           <Select value={filters.objective} onValueChange={(v) => onFiltersChange({ ...filters, objective: v })}>
-            <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               <SelectItem value="sales">Vendas</SelectItem>
@@ -131,7 +131,7 @@ export function CampaignsInlineFilters({
         <div className="space-y-1.5">
           <Label className="text-xs">Produto</Label>
           <Select value={filters.product} onValueChange={(v) => onFiltersChange({ ...filters, product: v })}>
-            <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todos</SelectItem>
               {availableProducts.map((p) => (
@@ -143,7 +143,7 @@ export function CampaignsInlineFilters({
         <div className="space-y-1.5">
           <Label className="text-xs">Tag</Label>
           <Select value={filters.tag} onValueChange={(v) => onFiltersChange({ ...filters, tag: v })}>
-            <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="h-8 w-full"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Todas</SelectItem>
               {availableTags.map((tag) => (

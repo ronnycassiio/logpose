@@ -1,3 +1,4 @@
+import { FilterField } from "@/components/FilterPanel";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -37,20 +38,17 @@ export function DateFilter({
   onDateEndChange,
 }: DateFilterProps) {
   return (
-    <div className="flex flex-wrap items-end gap-2">
-      <div>
-      <span className="mb-1 block text-xs font-medium text-muted-foreground">Período</span>
-      <Select value={preset} onValueChange={(v) => onPresetChange(v as DatePreset)}>
-        <SelectTrigger className="h-9 w-44 text-sm">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {Object.entries(presetLabels).map(([key, label]) => (
-            <SelectItem key={key} value={key}>{label}</SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <FilterField label="Período">
+        <Select value={preset} onValueChange={(v) => onPresetChange(v as DatePreset)}>
+          <SelectTrigger aria-label="Período"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {Object.entries(presetLabels).map(([key, label]) => (
+              <SelectItem key={key} value={key}>{label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </FilterField>
 
       {preset === "custom" && (
         <div className="flex items-center gap-1.5 animate-in fade-in slide-in-from-left-2 duration-200">
@@ -58,14 +56,14 @@ export function DateFilter({
             type="date"
             value={dateStart}
             onChange={(e) => onDateStartChange(e.target.value)}
-            className="h-9 w-[150px] text-xs"
+            className="h-8 w-[150px] text-xs"
           />
           <span className="text-xs text-muted-foreground">até</span>
           <Input
             type="date"
             value={dateEnd}
             onChange={(e) => onDateEndChange(e.target.value)}
-            className="h-9 w-[150px] text-xs"
+            className="h-8 w-[150px] text-xs"
           />
         </div>
       )}

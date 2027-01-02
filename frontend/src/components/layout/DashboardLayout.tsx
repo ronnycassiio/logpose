@@ -30,10 +30,10 @@ export function DashboardLayout() {
   return (
     <>
       <SidebarProvider
-        style={{ "--sidebar-width": "14.5rem" } as React.CSSProperties}
+        style={{ "--sidebar-width": "14rem" } as React.CSSProperties}
         className="h-dvh min-h-0 overflow-hidden"
       >
-        <div className="flex h-full min-h-0 min-w-0 flex-1 gap-2.5 overflow-hidden p-2.5">
+        <div className="flex h-full min-h-0 min-w-0 flex-1 overflow-hidden">
           <AppSidebar />
           <SidebarInset className="overflow-y-auto overflow-x-hidden flex-1 min-w-0">
             <div

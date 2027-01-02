@@ -8,7 +8,7 @@ interface ProductsHeaderProps {
 export function ProductsHeader({ onAddProduct }: ProductsHeaderProps) {
   return (
     <PageHeader title="Produtos">
-      <Button onClick={onAddProduct} className="gap-1.5 h-9">
+      <Button onClick={onAddProduct} className="gap-1.5 h-8">
         Novo produto
       </Button>
     </PageHeader>

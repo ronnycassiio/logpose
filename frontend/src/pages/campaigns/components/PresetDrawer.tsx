@@ -71,7 +71,7 @@ export function PresetDrawer({ open, onOpenChange, onSave, editingPreset }: Pres
               placeholder="Ex: Minha Análise"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="h-9"
+              className="h-8"
             />
           </div>
 
