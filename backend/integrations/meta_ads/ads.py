@@ -12,9 +12,10 @@ async def fetch_ads(
     client: MetaAdsClient,
     date_start: str,
     date_end: str,
+    campaign_id: str | None = None,
 ) -> list[AdInsights]:
     ads_raw, insights = await fetch_catalog_with_insights(
-        client, "ads", "ad", STRUCTURE_FIELDS, date_start, date_end,
+        client, "ads", "ad", STRUCTURE_FIELDS, date_start, date_end, campaign_id,
     )
 
     results: list[AdInsights] = []

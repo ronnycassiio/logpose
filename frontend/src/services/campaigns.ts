@@ -116,6 +116,13 @@ export async function fetchCampaignsData(
   return apiRequest<CampaignsResponse>(`/campaigns/data?${params}`);
 }
 
+export function fetchCampaignStructure(campaignId: string, accountId: number, start: string, end: string) {
+  const params = new URLSearchParams({ account_id: String(accountId), date_start: start, date_end: end });
+  return apiRequest<{ adsets: CampaignAdSetData[]; partial: boolean }>(
+    `/campaigns/${encodeURIComponent(campaignId)}/structure?${params}`,
+  );
+}
+
 export async function toggleCampaignStatus(
   accountId: number,
   entityId: string,

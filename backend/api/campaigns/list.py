@@ -5,7 +5,7 @@ Retorna campanhas com métricas de Ad Spend + Vendas unificadas.
 import logging
 import httpx
 
-from fastapi import APIRouter, Depends, Query, HTTPException
+from fastapi import APIRouter, Depends, Query, HTTPException, Path
 from sqlalchemy.orm import Session
 from typing import Optional
 
@@ -16,6 +16,9 @@ from api.auth.deps import get_current_user
 from api.campaigns.merge import merge_campaigns
 from integrations.meta_ads.service import MetaAdsService
 from integrations.meta_ads.client import MetaAuthError
+from integrations.meta_ads.adsets import fetch_adsets
+from integrations.meta_ads.ads import fetch_ads
+from integrations.meta_ads.schemas import CampaignInsights
 from integrations.vturb.plays_by_utm import fetch_vturb_stats_by_campaign
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
@@ -97,6 +100,49 @@ async def get_campaigns_data(
     unidentified = _build_unidentified(db, date_start, date_end)
 
     return {"campaigns": campaigns, "unidentified": unidentified, "partial": partial}
+
+
+@router.get("/{campaign_id}/structure")
+async def campaign_structure(
+    campaign_id: str = Path(pattern=r"^[0-9]{1,32}$"),
+    account_id: int = Query(..., gt=0),
+    date_start: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    date_end: str = Query(..., pattern=r"^\d{4}-\d{2}-\d{2}$"),
+    db: Session = Depends(get_db),
+    _=Depends(get_current_user),
+):
+    account = _get_fb_account(db, account_id)
+    if not account:
+        raise HTTPException(422, "Confira a autorização da conta de anúncio em Facebook Ads.")
+    service = MetaAdsService(account.access_token, account.account_id)
+    client = service.client
+    try:
+        entity = await client._get(campaign_id, {"fields": "name,account_id"})
+        if str(entity.get("account_id")) != client.account_id.removeprefix("act_"):
+            raise HTTPException(404, "Campanha não encontrada na conta selecionada.")
+        adsets = await fetch_adsets(client, date_start, date_end, campaign_id)
+        ads = []
+        partial = False
+        if adsets:
+            try:
+                ads = await fetch_ads(client, date_start, date_end, campaign_id)
+            except httpx.HTTPError:
+                partial = True
+    except MetaAuthError:
+        raise HTTPException(422, "Reconecte o perfil em Facebook Ads para consultar esta campanha.") from None
+    except httpx.HTTPStatusError as exc:
+        if client._is_rate_limited(exc.response):
+            raise HTTPException(429, "A Meta limitou as consultas de conjuntos. Tente novamente em alguns minutos.") from None
+        raise HTTPException(502, "A Meta não retornou os conjuntos desta campanha.") from None
+    except httpx.RequestError:
+        raise HTTPException(502, "Não foi possível consultar a Meta.") from None
+    finally:
+        await service.close()
+
+    campaign = CampaignInsights(id=campaign_id, name=entity["name"], status="")
+    transactions = _get_fb_transactions(db, date_start, date_end)
+    merged = merge_campaigns([campaign], adsets, ads, transactions)
+    return {"adsets": merged[0]["adsets"], "partial": partial}
 
 
 def _get_fb_account(db: Session, account_id: Optional[int]) -> Optional[FacebookAccount]:

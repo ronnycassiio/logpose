@@ -5,6 +5,8 @@ import {
   Table, TableBody, TableCell, TableHeader, TableRow, TableFooter,
 } from "@/components/ui/table";
 import type { CampaignData } from "@/services/campaigns";
+import { fetchCampaignStructure } from "@/services/campaigns";
+import { useCachedQuery } from "@/hooks/useCachedQuery";
 import { allColumns } from "./columnPresets";
 import { AdSetsSubTable } from "./AdSetsSubTable";
 import { CampaignModals, type CampaignModalState } from "./CampaignModals";
@@ -34,6 +36,9 @@ interface CampaignsTableProps {
   onSaveTags?: (campaignId: string, tags: string[]) => Promise<void>;
   onSaveMarker?: (campaignId: string, type: "video" | "checkout" | "product" | "platform", refId: string, refLabel: string) => Promise<void>;
   accountId?: number;
+  dateStart: string;
+  dateEnd: string;
+  partial?: boolean;
 }
 
 interface DeactivateState {
@@ -56,7 +61,7 @@ export function CampaignsTable({
   blur = { name: false, values: false, hideUnidentified: false, hiddenProducts: [] },
   tagsMap = {}, markersMap = {},
   onToggle, onBudgetChange, onSaveTags, onSaveMarker,
-  accountId,
+  accountId, dateStart, dateEnd, partial,
 }: CampaignsTableProps) {
   const navigate = useNavigate();
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -69,6 +74,19 @@ export function CampaignsTable({
   const [infoModal, setInfoModal] = useState<CampaignModalState>(ms);
   const [deactivateModal, setDeactivateModal] = useState<DeactivateState>(emptyDeactivate);
   const [deactivateLoading, setDeactivateLoading] = useState(false);
+  const expandedCampaign = data.find((campaign) => campaign.id === expandedId);
+  const fetchStructure = Boolean(expandedCampaign && accountId && (partial || !expandedCampaign.adsets.length));
+  const { data: structure, isLoading: structureLoading, error: structureError, silentReload: reloadStructure } = useCachedQuery({
+    cachePrefix: "campaigns-structure",
+    params: { accountId, campaignId: expandedId, dateStart, dateEnd },
+    enabled: fetchStructure,
+    queryFn: async () => ({
+      ...(await fetchCampaignStructure(expandedCampaign!.id, accountId!, dateStart, dateEnd)),
+      campaignId: expandedCampaign!.id,
+    }),
+  });
+  const scopedStructure = fetchStructure && structure?.campaignId === expandedId ? structure : null;
+  const scopedAdSets = scopedStructure?.adsets ?? expandedCampaign?.adsets ?? [];
 
   const visibleCols = columns.filter((c) => c !== "name");
   const blurClass = "blur-sm select-none";
@@ -78,7 +96,10 @@ export function CampaignsTable({
   /** Intercepts toggle: if deactivating, shows confirmation modal first. */
   const handleToggle = useCallback(
     async (entityId: string, entityType: "campaign" | "adset" | "ad", active: boolean) => {
-      const found = findEntityMetrics(data, entityId, entityType);
+      const campaigns = scopedStructure
+        ? data.map((campaign) => campaign.id === expandedId ? { ...campaign, adsets: scopedAdSets } : campaign)
+        : data;
+      const found = findEntityMetrics(campaigns, entityId, entityType);
       const metricsObj = found ? {
         spend: found.metrics.spend, revenue: found.metrics.revenue,
         profit: found.metrics.profit, sales: found.metrics.sales,
@@ -89,11 +110,12 @@ export function CampaignsTable({
 
       if (active) {
         await onToggle(entityId, entityType, true, found?.name, metricsObj, found?.metrics.budget);
+        if (scopedStructure && entityType !== "campaign") await reloadStructure();
         return;
       }
       if (!found) { await onToggle(entityId, entityType, false); return; }
       setDeactivateModal({ open: true, entityId, entityName: found.name, entityType, metrics: found.metrics });
-    }, [data, onToggle],
+    }, [data, expandedId, onToggle, reloadStructure, scopedAdSets, scopedStructure],
   );
 
   const confirmDeactivate = async () => {
@@ -109,6 +131,7 @@ export function CampaignsTable({
         deactivateModal.entityId, deactivateModal.entityType, false,
         deactivateModal.entityName, metricsObj, m.budget,
       );
+      if (scopedStructure && deactivateModal.entityType !== "campaign") await reloadStructure();
     }
     finally { setDeactivateLoading(false); setDeactivateModal(emptyDeactivate); }
   };
@@ -192,10 +215,23 @@ export function CampaignsTable({
                           onViewInfo={() => setInfoModal({ open: true, campaign: c })}
                         >{rowContent}</CampaignContextMenu>
                       )}
-                      {isExpanded && !isUnidentified && c.adsets.length > 0 && (
+                      {isExpanded && !isUnidentified && (
                         <TableRow key={`${c.id}-adsets`}>
                           <TableCell colSpan={visibleCols.length + 1} className="p-0">
-                            <AdSetsSubTable adSets={c.adsets} columns={columns} onToggle={handleToggle} onBudgetChange={onBudgetChange} />
+                            {structureLoading && !scopedAdSets.length ? (
+                              <p role="status" className="px-4 py-3 text-sm text-muted-foreground">Carregando conjuntos…</p>
+                            ) : structureError && !scopedAdSets.length ? (
+                              <p role="alert" className="px-4 py-3 text-sm text-destructive">{structureError}</p>
+                            ) : (
+                              <>
+                                {scopedStructure?.partial && <p className="px-4 py-2 text-xs text-muted-foreground">A Meta não retornou todos os anúncios deste conjunto de campanhas.</p>}
+                                <AdSetsSubTable adSets={scopedAdSets} columns={columns} onToggle={handleToggle}
+                                  onBudgetChange={async (...args) => {
+                                    await onBudgetChange(...args);
+                                    if (scopedStructure) await reloadStructure();
+                                  }} />
+                              </>
+                            )}
                           </TableCell>
                         </TableRow>
                       )}

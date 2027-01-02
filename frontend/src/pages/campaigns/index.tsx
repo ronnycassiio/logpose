@@ -233,6 +233,7 @@ export default function CampaignsPage() {
       ) : (
         <KpiColorsProvider value={kpiColors}>
           <CampaignsTable
+            key={`${activeAccountId}|${dateStart}|${dateEnd}`}
             data={filtered}
             columns={activePreset.columns}
             blur={blur}
@@ -245,6 +246,9 @@ export default function CampaignsPage() {
               await saveMarker(id, type, refId, refLabel);
             }}
             accountId={activeAccountId}
+            dateStart={dateStart}
+            dateEnd={dateEnd}
+            partial={partial}
           />
         </KpiColorsProvider>
       )}
