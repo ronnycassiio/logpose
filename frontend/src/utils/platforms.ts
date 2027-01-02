@@ -8,5 +8,5 @@ export const platformNames: Record<string, string> = {
 
 export const platformDescriptions: Record<WebhookPlatform, string> = {
   yampi: "Checkout de loja", zedy: "Checkout de loja", kiwify: "Produtos digitais",
-  payt: "Produtos digitais", api: "Seu próprio sistema",
+  payt: "Produtos digitais", api: "Outro sistema",
 };
