@@ -31,25 +31,13 @@ export interface FacebookAccountAPI {
   label: string;
   account_id: string;
   business_id: string | null;
+  meta_profile_id?: string | null;
   token_valid: boolean;
   created_at: string | null;
 }
 
 export async function fetchFacebookAccounts(): Promise<FacebookAccountAPI[]> {
   return apiRequest<FacebookAccountAPI[]>("/facebook/accounts");
-}
-
-export async function createFacebookAccount(
-  label: string,
-  accountId: string,
-  accessToken: string,
-  businessId?: string,
-  sourceAccountId?: number,
-): Promise<FacebookAccountAPI> {
-  return apiRequest<FacebookAccountAPI>("/facebook/accounts", {
-    method: "POST",
-    body: { label, account_id: accountId, access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId || null },
-  });
 }
 
 export async function deleteFacebookAccount(id: number): Promise<void> {
@@ -63,39 +51,6 @@ export async function updateFacebookAccountToken(
   return apiRequest<FacebookAccountAPI>(`/facebook/accounts/${id}/token`, {
     method: "PATCH",
     body: { access_token: accessToken },
-  });
-}
-
-export async function bulkCreateFacebookAccounts(
-  accounts: { label: string; account_id: string }[],
-  accessToken: string,
-  businessId?: string,
-  sourceAccountId?: number,
-): Promise<FacebookAccountAPI[]> {
-  return apiRequest<FacebookAccountAPI[]>("/facebook/accounts/bulk", {
-    method: "POST",
-    body: { accounts, access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId || null },
-  });
-}
-
-export interface DiscoveredAccount {
-  account_id: string;
-  name: string;
-}
-
-export interface DiscoverResponse {
-  accounts: DiscoveredAccount[];
-  total: number;
-}
-
-export async function discoverFacebookAccounts(
-  accessToken: string,
-  businessId: string,
-  sourceAccountId?: number,
-): Promise<DiscoverResponse> {
-  return apiRequest<DiscoverResponse>("/facebook/accounts/discover", {
-    method: "POST",
-    body: { access_token: accessToken, source_account_id: sourceAccountId, business_id: businessId },
   });
 }
 

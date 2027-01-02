@@ -1,9 +1,7 @@
 import { useCachedQuery } from "./useCachedQuery";
 import {
   fetchFacebookAccounts,
-  createFacebookAccount,
   deleteFacebookAccount,
-  bulkCreateFacebookAccounts,
   syncFacebookAccounts,
   updateFacebookAccountToken,
   type FacebookAccountAPI,
@@ -17,33 +15,8 @@ export function useFacebookAccounts() {
     queryFn: fetchFacebookAccounts,
   });
 
-  const addAccount = async (label: string, accountId: string, accessToken: string, businessId?: string, sourceAccountId?: number) => {
-    const newAccount = await createFacebookAccount(label, accountId, accessToken, businessId, sourceAccountId);
-    invalidateCacheByPrefix("facebook-accounts");
-    await reload();
-    return newAccount;
-  };
-
-  const bulkAddAccounts = async (
-    items: { label: string; account_id: string }[],
-    accessToken: string,
-    businessId?: string,
-    sourceAccountId?: number,
-  ) => {
-    const created = await bulkCreateFacebookAccounts(items, accessToken, businessId, sourceAccountId);
-    invalidateCacheByPrefix("facebook-accounts");
-    await reload();
-    return created;
-  };
-
   const removeAccount = async (id: number) => {
     await deleteFacebookAccount(id);
-    invalidateCacheByPrefix("facebook-accounts");
-    await reload();
-  };
-
-  const removeAccounts = async (ids: number[]) => {
-    await Promise.all(ids.map((id) => deleteFacebookAccount(id)));
     invalidateCacheByPrefix("facebook-accounts");
     await reload();
   };
@@ -71,10 +44,7 @@ export function useFacebookAccounts() {
     accounts: data ?? [],
     isLoading,
     error,
-    addAccount,
-    bulkAddAccounts,
     removeAccount,
-    removeAccounts,
     syncAccounts,
     updateToken,
     reload,

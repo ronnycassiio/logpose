@@ -565,10 +565,25 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
     ];
   }
 
+  if (path === "/facebook/oauth/profiles") {
+    return { enabled: true, profiles: [
+      { id: "p1", name: "Marina Duarte", expired: false },
+      { id: "p2", name: "Caio Nogueira", expired: true },
+    ] };
+  }
+
+  if (/^\/facebook\/oauth\/profiles\/[^/]+\/accounts$/.test(path)) {
+    const names = ["CA1 Cinta", "CA2 Cinta", "CA3 Escala", "CA4 Testes", "CA5 Remarketing", "CA6 Criativos", "CA7 Reserva", "CA8 Antiga"];
+    return names.map((name, index) => ({
+      id: `act_48210377${index}152`, name, currency: "BRL", status: index === 7 ? 2 : 1,
+      connected: index < 2, from_profile: index < 2,
+    }));
+  }
+
   if (path === "/facebook/accounts") {
     return [
-      { id: 1, label: "GPTracking - Oficial", account_id: "act_123456789", created_at: "2026-01-01T00:00:00" },
-      { id: 2, label: "GPTracking - Secundária", account_id: "act_987654321", created_at: "2026-02-01T00:00:00" },
+      { id: 1, label: "GPTracking - Oficial", account_id: "act_123456789", business_id: null, meta_profile_id: "p1", token_valid: true, created_at: "2026-01-01T00:00:00" },
+      { id: 2, label: "GPTracking - Secundária", account_id: "act_987654321", business_id: null, meta_profile_id: null, token_valid: true, created_at: "2026-02-01T00:00:00" },
     ];
   }
 

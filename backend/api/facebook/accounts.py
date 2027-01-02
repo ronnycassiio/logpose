@@ -44,6 +44,7 @@ class FacebookAccountResponse(BaseModel):
     label: str
     account_id: str
     business_id: str | None = None
+    meta_profile_id: str | None = None
     token_valid: bool = True
     created_at: datetime | None = None
 
