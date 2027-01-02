@@ -97,7 +97,7 @@ export function DeactivateConfirmModal({
         </div>
 
         <p className="text-xs text-muted-foreground">
-          Ao desativar, esta {label.toLowerCase()} será pausada no Facebook Ads.
+          Ao desativar, esta {label.toLowerCase()} será pausada no Meta Ads.
           Você pode reativá-la a qualquer momento.
         </p>
 

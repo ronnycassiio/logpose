@@ -40,7 +40,7 @@ def query_best_creatives(
             FacebookAccount.token_valid.is_(True)
         ).first()
         if not account:
-            return "⚠️ Nenhuma conta do Facebook Ads configurada."
+            return "⚠️ Nenhuma conta do Meta Ads configurada."
 
         service = MetaAdsService(account.access_token, account.account_id)
         loop = asyncio.new_event_loop()

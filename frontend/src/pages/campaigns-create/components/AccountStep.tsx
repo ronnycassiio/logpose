@@ -48,7 +48,7 @@ export function AccountStep({
         <CardContent className="p-12 text-center">
           <p className="text-muted-foreground mb-2">Nenhuma conta de anúncio cadastrada.</p>
           <p className="text-sm text-muted-foreground">
-            Vá em <strong>Integrações → Facebook Ads</strong> para adicionar uma conta.
+            Vá em <strong>Integrações → Meta Ads</strong> para adicionar uma conta.
           </p>
         </CardContent>
       </Card>
@@ -63,7 +63,7 @@ export function AccountStep({
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
-            <Label>Contas Facebook Ads</Label>
+            <Label>Contas Meta Ads</Label>
             <AccountMultiSelect
               accounts={accounts}
               selectedIds={selectedAccountIds}

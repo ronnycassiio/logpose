@@ -1,112 +1,47 @@
 import { useState } from "react";
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogFooter,
-} from "@/components/ui/dialog";
+import { PlatformLogo } from "@/components/PlatformLogo";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
-import { PlatformLogo } from "@/components/PlatformLogo";
 import { WEBHOOK_PLATFORMS, platformNames, type WebhookPlatform } from "@/utils/platforms";
 
-const descriptions: Record<WebhookPlatform, string> = {
-  yampi: "Checkout de loja", zedy: "Checkout de loja", kiwify: "Produtos digitais",
-  payt: "Gateway pagamento", api: "Integração direta",
-};
-
 interface CreateWebhookModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  initial: WebhookPlatform;
+  onClose: () => void;
   onCreate: (platform: WebhookPlatform, name: string) => void;
-  isLoading?: boolean;
+  isLoading: boolean;
 }
 
-export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: CreateWebhookModalProps) {
-  const [platform, setPlatform] = useState<WebhookPlatform | null>(null);
+export function CreateWebhookModal({ initial, onClose, onCreate, isLoading }: CreateWebhookModalProps) {
+  const [platform, setPlatform] = useState(initial);
   const [name, setName] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!platform || !name.trim()) return;
-    onCreate(platform, name.trim());
-    setPlatform(null);
-    setName("");
-  };
-
-  const handleClose = (v: boolean) => {
-    if (!v) { setPlatform(null); setName(""); }
-    onOpenChange(v);
-  };
-
   return (
-    <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[420px]">
+    <Dialog open onOpenChange={(open) => !open && !isLoading && onClose()}>
+      <DialogContent className="sm:max-w-[460px]">
         <DialogHeader>
-          <DialogTitle>Criar endpoint</DialogTitle>
-          <DialogDescription>
-            Selecione a plataforma e dê um nome de identificação
-          </DialogDescription>
+          <DialogTitle>Novo webhook</DialogTitle>
+          <DialogDescription>A URL para colar no checkout aparece assim que você criar</DialogDescription>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="space-y-2">
-            <Label>Plataforma</Label>
-          <div className="grid grid-cols-3 gap-3">
-              {WEBHOOK_PLATFORMS.map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  onClick={() => setPlatform(p)}
-                  disabled={isLoading}
-                  className={cn(
-                    "flex flex-col items-center gap-1 rounded-lg border-2 p-4 transition-colors cursor-pointer",
-                    platform === p
-                      ? "border-primary bg-primary/5"
-                      : "border-border hover:border-primary/30"
-                  )}
-                >
-                  <PlatformLogo platform={p} size="lg" showLabel={false} />
-                  <span className="text-sm font-semibold">
-                    {platformNames[p]}
-                  </span>
-                  <span className="text-xs text-muted-foreground">
-                    {descriptions[p]}
-                  </span>
-                </button>
-              ))}
-            </div>
+        <form className="space-y-5" onSubmit={(event) => { event.preventDefault(); if (name.trim()) onCreate(platform, name.trim()); }}>
+          <div role="group" aria-label="Plataforma" className="grid grid-cols-3 gap-2 sm:grid-cols-5">
+            {WEBHOOK_PLATFORMS.map((item) => (
+              <button key={item} type="button" aria-pressed={platform === item} disabled={isLoading} onClick={() => setPlatform(item)}
+                className="flex flex-col items-center gap-2 rounded-lg border px-2 py-3 text-[13px] transition-colors hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-primary aria-pressed:bg-accent/60 aria-pressed:font-medium">
+                <PlatformLogo platform={item} size="lg" showLabel={false} />
+                {platformNames[item]}
+              </button>
+            ))}
           </div>
-
           <div className="space-y-2">
-            <Label htmlFor="webhook-name">Nome de identificação</Label>
-            <Input
-              id="webhook-name"
-              placeholder="Ex: Yampi loja principal"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              disabled={isLoading}
-              required
-              autoComplete="off"
-            />
+            <Label htmlFor="webhook-name">Nome da loja</Label>
+            <Input id="webhook-name" autoFocus autoComplete="off" maxLength={100} required disabled={isLoading}
+              placeholder={`Ex: ${platformNames[platform]} loja principal`} value={name} onChange={(event) => setName(event.target.value)} />
           </div>
-
-          {platform && name && (
-            <div className="rounded-lg bg-muted/50 p-3">
-              <p className="text-xs font-medium text-muted-foreground mb-1">
-                URL gerada
-              </p>
-              <code className="text-xs font-mono">
-                /api/webhook/{platform}/{"<id>/<token>"}
-              </code>
-            </div>
-          )}
-
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => handleClose(false)} disabled={isLoading}>
-              Cancelar
-            </Button>
-            <Button type="submit" disabled={!platform || !name.trim() || isLoading}>
-              {isLoading ? "Criando..." : "Criar"}
-            </Button>
+            <Button type="button" variant="outline" disabled={isLoading} onClick={onClose}>Cancelar</Button>
+            <Button type="submit" disabled={!name.trim() || isLoading}>{isLoading ? "Criando" : "Criar webhook"}</Button>
           </DialogFooter>
         </form>
       </DialogContent>

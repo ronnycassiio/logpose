@@ -1,6 +1,6 @@
 /**
  * UTM parameters padrão para campanhas do GPTracking.
- * Formato idêntico ao Facebook Ads — campo único.
+ * Formato idêntico ao Meta Ads — campo único.
  */
 export const DEFAULT_UTM_PARAMS =
   "utm_source=FB&utm_campaign={{campaign.name}}|{{campaign.id}}&utm_medium={{adset.name}}|{{adset.id}}&utm_content={{ad.name}}|{{ad.id}}&utm_term={{placement}}";

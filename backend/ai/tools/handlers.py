@@ -17,7 +17,7 @@ def _handle_creatives(db, date_start, date_end, **kwargs):
 
     token, acct_id = _get_fb_credentials(db)
     if not token:
-        return "Nenhuma conta Facebook Ads configurada."
+        return "Nenhuma conta Meta Ads configurada."
 
     ds = date_start.strftime("%Y-%m-%d")
     de = date_end.strftime("%Y-%m-%d")
@@ -116,7 +116,7 @@ def _handle_recovery(db, date_start, date_end, **kwargs):
 def _handle_funnel(db, date_start, date_end, **kwargs):
     token, acct_id = _get_fb_credentials(db)
     if not token:
-        return "Nenhuma conta Facebook Ads configurada."
+        return "Nenhuma conta Meta Ads configurada."
 
     ds = date_start.strftime("%Y-%m-%d")
     de = date_end.strftime("%Y-%m-%d")

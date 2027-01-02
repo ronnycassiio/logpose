@@ -24,7 +24,7 @@ export async function deleteVturbAccount(id: number): Promise<void> {
   await apiRequest(`/vturb/accounts/${id}`, { method: "DELETE" });
 }
 
-// ─── Facebook Ads ────────────────────────────────────────────────────
+// ─── Meta Ads ────────────────────────────────────────────────────
 
 export interface FacebookAccountAPI {
   id: number;

@@ -108,7 +108,7 @@ async def campaign_workspace(
 
     async def read(account: FacebookAccount):
         if not account.token_valid:
-            return [], {}, "Reconecte o perfil em Facebook Ads."
+            return [], {}, "Reconecte o perfil em Meta Ads."
         async with limiter:
             service = MetaAdsService(account.access_token, account.account_id)
             try:
@@ -132,7 +132,7 @@ async def campaign_workspace(
                 }
                 return campaigns, metadata, None
             except MetaAuthError:
-                return [], {}, "Reconecte o perfil em Facebook Ads."
+                return [], {}, "Reconecte o perfil em Meta Ads."
             except httpx.HTTPStatusError as exc:
                 if service.client._is_rate_limited(exc.response):
                     return [], {}, "A Meta limitou temporariamente as consultas desta conta."

@@ -37,7 +37,7 @@ async def _check_entity(access_token: str, account_id: str, entity_id: str, enti
                 return "Este item não tem orçamento diário próprio. Edite no nível que controla o orçamento."
         return None
     except (httpx.HTTPError, MetaAuthError, ValueError):
-        return "Confira o acesso à conta e a autorização do perfil em Facebook Ads."
+        return "Confira o acesso à conta e a autorização do perfil em Meta Ads."
     finally:
         await client.close()
 

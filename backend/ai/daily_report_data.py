@@ -79,7 +79,7 @@ def _fetch_campaigns_today(db: Session, ds: str, de: str) -> str:
         FacebookAccount.token_valid.is_(True)
     ).first()
     if not account:
-        return "Sem conta Facebook Ads configurada."
+        return "Sem conta Meta Ads configurada."
 
     try:
         data = _run_meta(

@@ -44,7 +44,7 @@ async def get_campaigns_data(
     fb_account = _get_fb_account(db, account_id)
     if not fb_account:
         if account_id is not None:
-            raise HTTPException(422, "Confira a autorização da conta de anúncio selecionada em Facebook Ads.")
+            raise HTTPException(422, "Confira a autorização da conta de anúncio selecionada em Meta Ads.")
         return {"campaigns": [], "unidentified": _build_unidentified(db, date_start, date_end)}
 
     # 2. Buscar dados do Meta Ads
@@ -66,10 +66,10 @@ async def get_campaigns_data(
         if service.client._is_rate_limited(e.response):
             raise HTTPException(429, "A Meta limitou temporariamente as consultas desta conta. Aguarde alguns minutos e atualize a lista.") from None
         logger.warning("A Meta recusou a consulta de campanhas da conta %s (HTTP %s)", fb_account.id, e.response.status_code)
-        raise HTTPException(502, "A Meta recusou a consulta de campanhas desta conta. Confira a conexão em Facebook Ads.") from None
+        raise HTTPException(502, "A Meta recusou a consulta de campanhas desta conta. Confira a conexão em Meta Ads.") from None
     except Exception as e:
         logger.warning("Falha na consulta de campanhas da conta %s (%s)", fb_account.id, type(e).__name__)
-        raise HTTPException(502, "Não foi possível consultar as campanhas. Confira a conexão em Facebook Ads e tente novamente.") from None
+        raise HTTPException(502, "Não foi possível consultar as campanhas. Confira a conexão em Meta Ads e tente novamente.") from None
     finally:
         await service.close()
 
@@ -115,7 +115,7 @@ async def campaign_structure(
 ):
     account = _get_fb_account(db, account_id)
     if not account:
-        raise HTTPException(422, "Confira a autorização da conta de anúncio em Facebook Ads.")
+        raise HTTPException(422, "Confira a autorização da conta de anúncio em Meta Ads.")
     service = MetaAdsService(account.access_token, account.account_id)
     client = service.client
     try:
@@ -138,7 +138,7 @@ async def campaign_structure(
             except httpx.HTTPError:
                 partial = True
     except MetaAuthError:
-        raise HTTPException(422, "Reconecte o perfil em Facebook Ads para consultar esta campanha.") from None
+        raise HTTPException(422, "Reconecte o perfil em Meta Ads para consultar esta campanha.") from None
     except httpx.HTTPStatusError as exc:
         if client._is_rate_limited(exc.response):
             raise HTTPException(429, "A Meta limitou as consultas de conjuntos. Tente novamente em alguns minutos.") from None

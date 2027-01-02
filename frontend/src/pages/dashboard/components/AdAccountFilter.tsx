@@ -39,7 +39,7 @@ export function AdAccountFilter({ accounts, selected, onApply, loading, error }:
         <PopoverContent align="start" className="grid w-72 max-w-[calc(100vw-2rem)] gap-3 p-3">
           <p className="text-xs text-muted-foreground">Uma seleção inclui somente pedidos com ID de campanha atribuído a essas contas.</p>
           {error ? <p className="text-sm">Falha ao consultar as contas conectadas.</p> :
-            accounts.length === 0 ? <p className="text-sm">{loading ? "Consultando contas…" : "Nenhuma conta conectada em Facebook Ads."}</p> :
+            accounts.length === 0 ? <p className="text-sm">{loading ? "Consultando contas…" : "Nenhuma conta conectada em Meta Ads."}</p> :
             <div className="grid max-h-56 gap-1 overflow-auto">
               {accounts.map(account => <label key={account.id} className="flex min-w-0 items-center gap-2 rounded-md px-2 py-2 text-sm hover:bg-accent">
                 <input type="checkbox" className="size-4 shrink-0 accent-primary"

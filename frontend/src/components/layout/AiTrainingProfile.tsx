@@ -51,11 +51,11 @@ export function AiTrainingProfile() {
             </div>
           </div>
         </TooltipTrigger>
-        <TooltipContent side="right" className="max-w-[220px] flex flex-col gap-1">
-          <p className="text-xs font-medium">Nível de treinamento da AI</p>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            A AI aprende com suas ações nas campanhas (escalar, pausar, ajustar orçamento). 
-            Quanto mais ela aprende, melhores são as recomendações.
+        <TooltipContent side="right" sideOffset={8} className="flex max-w-64 flex-col items-start gap-1 p-3">
+          <p className="text-[13px] font-medium">Quanto a IA já aprendeu</p>
+          <p className="text-[13px] leading-5 text-muted-foreground">
+            Ela aprende quando você escala, pausa ou ajusta o orçamento das campanhas.
+            Quanto mais ações, melhores as recomendações.
           </p>
         </TooltipContent>
       </Tooltip>

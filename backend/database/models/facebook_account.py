@@ -6,7 +6,7 @@ from database.core.timezone import CREATED_AT_DEFAULT
 
 class FacebookAccount(Base):
     """
-    Conta do Facebook Ads conectada.
+    Conta do Meta Ads conectada.
     Armazena access_token para consumir a API de métricas.
     token_valid=False indica que o token está inválido e as chamadas devem ser suprimidas.
     """

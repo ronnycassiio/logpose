@@ -67,7 +67,7 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
     # Explicit selection must not silently omit a stale token.
     active = [account for account in accounts if account.token_valid]
     if (account_ids is not None and len(active) != len(accounts)) or (accounts and not active):
-        raise HTTPException(422, "Atualize o acesso das contas de anúncios em Facebook Ads.")
+        raise HTTPException(422, "Atualize o acesso das contas de anúncios em Meta Ads.")
 
     limiter = asyncio.Semaphore(3)
 
@@ -77,7 +77,7 @@ async def fetch_dashboard_meta(db: Session, start: date | None, end: date | None
                 return await _account_report(account.access_token, account.account_id, start, end,
                                              include_catalog=account_ids is not None)
         except MetaAuthError:
-            raise HTTPException(422, "A Meta recusou o acesso. Confira os tokens em Facebook Ads.") from None
+            raise HTTPException(422, "A Meta recusou o acesso. Confira os tokens em Meta Ads.") from None
         except HTTPException:
             raise
         except Exception as exc:

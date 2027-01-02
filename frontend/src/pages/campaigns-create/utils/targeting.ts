@@ -1,5 +1,5 @@
 /**
- * Opções de país e idioma para targeting do Facebook Ads.
+ * Opções de país e idioma para targeting do Meta Ads.
  * Os codes são ISO 3166-1 alpha-2 para países.
  * Os locale keys vêm da Meta Marketing API (type=adlocale).
  */

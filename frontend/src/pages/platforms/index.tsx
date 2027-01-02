@@ -1,90 +1,94 @@
 import { useState } from "react";
-import { PlatformsHeader } from "./components/PlatformsHeader";
-import { PlatformsTable } from "./components/PlatformsTable";
-import { CreateWebhookModal } from "./components/CreateWebhookModal";
-import { WebhookSecretModal } from "./components/WebhookSecretModal";
-import { ImportModal } from "./components/ImportModal";
+import { RiAddLine, RiUploadCloud2Line } from "@remixicon/react";
+import { toast } from "sonner";
 import { ConfirmDeleteModal } from "@/components/ConfirmDeleteModal";
+import { Page, PageHeader } from "@/components/PageHeader";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useWebhooks } from "@/hooks/useWebhooks";
-import type { WebhookPlatform } from "@/utils/platforms";
 import type { WebhookEndpointAPI } from "@/services/integrations";
+import type { WebhookPlatform } from "@/utils/platforms";
+import { AddPlatformPanel } from "./components/AddPlatformPanel";
+import { CreateWebhookModal } from "./components/CreateWebhookModal";
+import { ImportModal } from "./components/ImportModal";
+import { IntegrationGuide } from "./components/IntegrationGuide";
+import { WebhookCard } from "./components/WebhookCard";
+import { WebhookSecretModal } from "./components/WebhookSecretModal";
 
-export default function PlatformsPage() {
+export default function WebhooksPage() {
   const { endpoints, isLoading, addWebhook, removeWebhook, reload } = useWebhooks();
-  const [modalOpen, setModalOpen] = useState(false);
+  const [creating, setCreating] = useState<WebhookPlatform | null>(null);
+  const [guide, setGuide] = useState<WebhookPlatform | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<WebhookEndpointAPI | null>(null);
   const [secretTarget, setSecretTarget] = useState<WebhookEndpointAPI | null>(null);
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [isCreating, setIsCreating] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<WebhookEndpointAPI | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  const handleCreate = async (platform: WebhookPlatform, name: string) => {
+  const create = async (platform: WebhookPlatform, name: string) => {
+    setBusy(true);
     try {
-      setIsCreating(true);
       await addWebhook(platform, name);
-      setModalOpen(false);
+      setCreating(null);
+      toast.success("Webhook criado. Agora copie a URL e cole no checkout.");
     } catch {
-      alert("Erro ao criar webhook");
+      toast.error("Não foi possível criar o webhook");
     } finally {
-      setIsCreating(false);
+      setBusy(false);
     }
   };
 
-  const handleDeleteClick = (endpoint: WebhookEndpointAPI) => {
-    setDeleteTarget(endpoint);
-  };
-
-  const handleConfirmDelete = async () => {
+  const confirmDelete = async () => {
     if (!deleteTarget) return;
+    setBusy(true);
     try {
-      setIsDeleting(true);
       await removeWebhook(deleteTarget.id);
       setDeleteTarget(null);
     } catch {
-      alert("Erro ao excluir webhook");
+      toast.error("Não foi possível excluir o webhook");
     } finally {
-      setIsDeleting(false);
+      setBusy(false);
     }
   };
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
-      <PlatformsHeader
-        onCreateNew={() => setModalOpen(true)}
-        onImport={() => setImportOpen(true)}
-      />
-      <PlatformsTable
-        endpoints={endpoints}
-        isLoading={isLoading}
-        onDelete={handleDeleteClick}
-        onEditSecret={setSecretTarget}
-      />
-      {secretTarget && (
-        <WebhookSecretModal
-          key={secretTarget.id}
-          endpoint={secretTarget}
-          onClose={() => setSecretTarget(null)}
-          onSaved={reload}
-        />
+    <Page>
+      <PageHeader title="Webhooks" description="Os pedidos do checkout chegam por aqui">
+        <Button variant="outline" className="h-9" onClick={() => setImportOpen(true)}>
+          <RiUploadCloud2Line className="size-4" />
+          Importar dados
+        </Button>
+        <Button className="h-9" onClick={() => setCreating("yampi")}>
+          <RiAddLine className="size-4" />
+          Novo webhook
+        </Button>
+      </PageHeader>
+
+      {isLoading ? (
+        <div className="grid gap-3 xl:grid-cols-2">{[1, 2].map((item) => <Skeleton key={item} className="h-64 rounded-lg" />)}</div>
+      ) : endpoints.length > 0 && (
+        <div className="grid gap-3 xl:grid-cols-2">
+          {endpoints.map((endpoint) => (
+            <WebhookCard
+              key={endpoint.id} endpoint={endpoint}
+              onDelete={() => setDeleteTarget(endpoint)} onEditSecret={() => setSecretTarget(endpoint)}
+              onOpenGuide={() => setGuide(endpoint.platform as WebhookPlatform)}
+            />
+          ))}
+        </div>
       )}
-      <CreateWebhookModal
-        open={modalOpen}
-        onOpenChange={setModalOpen}
-        onCreate={handleCreate}
-        isLoading={isCreating}
-      />
-      <ImportModal
-        open={importOpen}
-        onOpenChange={setImportOpen}
-      />
+      {!isLoading && <AddPlatformPanel first={endpoints.length === 0} onSelect={setCreating} />}
+
+      {creating && <CreateWebhookModal initial={creating} onClose={() => setCreating(null)} onCreate={create} isLoading={busy} />}
+      {guide && <IntegrationGuide initial={guide} onClose={() => setGuide(null)} />}
+      {secretTarget && (
+        <WebhookSecretModal key={secretTarget.id} endpoint={secretTarget} onClose={() => setSecretTarget(null)} onSaved={reload} />
+      )}
+      <ImportModal open={importOpen} onOpenChange={setImportOpen} />
       <ConfirmDeleteModal
-        open={!!deleteTarget}
-        onOpenChange={(open) => !open && setDeleteTarget(null)}
-        onConfirm={handleConfirmDelete}
-        isLoading={isDeleting}
-        title="Excluir Webhook"
-        description={`Tem certeza que deseja excluir o webhook "${deleteTarget?.name}"? A URL deixará de funcionar e os dados não poderão ser recuperados.`}
+        open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)} onConfirm={confirmDelete}
+        isLoading={busy} title="Excluir webhook"
+        description={`A URL de "${deleteTarget?.name}" deixa de funcionar e os próximos pedidos dessa loja não entram mais. Isso não pode ser desfeito.`}
       />
-    </div>
+    </Page>
   );
 }

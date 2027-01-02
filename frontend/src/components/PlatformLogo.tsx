@@ -1,73 +1,40 @@
 import { RiCodeSSlashLine } from "@remixicon/react";
+import { cn } from "@/lib/utils";
 
 const PLATFORM_CONFIG = {
-  kiwify: { label: "Kiwify", logo: "/platforms/kiwify.webp", type: "image" as const },
-  payt: { label: "PayT", logo: "/platforms/payt.webp", type: "image" as const },
-  api: { label: "API", logo: null, type: "badge" as const },
-  yampi: { label: "Yampi", logo: null, type: "name" as const },
-  zedy: { label: "Zedy", logo: null, type: "name" as const },
+  yampi: { label: "Yampi", logo: "/platforms/yampi.webp" },
+  zedy: { label: "Zedy", logo: "/platforms/zedy.webp" },
+  kiwify: { label: "Kiwify", logo: "/platforms/kiwify.webp" },
+  payt: { label: "PayT", logo: "/platforms/payt.webp" },
+  api: { label: "API", logo: null },
 } as const;
 
 type Platform = keyof typeof PLATFORM_CONFIG;
 
+const sizeMap = {
+  sm: "size-5 rounded-[5px]",
+  md: "size-6 rounded-md",
+  lg: "size-9 rounded-lg",
+  xl: "size-11 rounded-[10px]",
+};
+
 interface PlatformLogoProps {
   platform: Platform;
-  size?: "sm" | "md" | "lg";
+  size?: keyof typeof sizeMap;
   showLabel?: boolean;
 }
 
-const sizeMap = {
-  sm: "size-4",
-  md: "size-5",
-  lg: "size-7",
-};
-
-const textMap = {
-  sm: "text-xs",
-  md: "text-xs",
-  lg: "text-sm",
-};
-
 export function PlatformLogo({ platform, size = "md", showLabel = true }: PlatformLogoProps) {
   const config = PLATFORM_CONFIG[platform];
-
-  if (config.type === "name") {
-    return (
-      <div className="flex items-center gap-1.5">
-        <span aria-hidden className={`${sizeMap[size]} inline-flex items-center justify-center rounded bg-primary/15 text-xs font-semibold text-primary`}>
-          {config.label[0]}
-        </span>
-        {showLabel && <span className={`${textMap[size]} font-semibold`}>{config.label}</span>}
-      </div>
-    );
-  }
-
-  if (config.type === "badge") {
-    return (
-      <div className="flex items-center gap-1.5">
-        <span
-          className={`inline-flex items-center gap-0.5 font-semibold ${textMap[size]} text-primary`}
-        >
-          <RiCodeSSlashLine className={sizeMap[size]} />
-          {config.label}
-        </span>
-      </div>
-    );
-  }
-
   return (
-    <div className="flex items-center gap-1.5">
-      <img
-        src={config.logo!}
-        alt={config.label}
-        className={`${sizeMap[size]} object-contain`}
-      />
-      {showLabel && (
-        <span className={`${textMap[size]} font-semibold`}>
-          {config.label}
-        </span>
-      )}
-    </div>
+    <span className="inline-flex items-center gap-2">
+      {config.logo
+        ? <img src={config.logo} alt={showLabel ? "" : config.label} className={cn(sizeMap[size], "shrink-0 object-contain")} />
+        : <span aria-hidden className={cn(sizeMap[size], "inline-flex shrink-0 items-center justify-center bg-accent text-accent-foreground")}>
+          <RiCodeSSlashLine className="size-1/2" />
+        </span>}
+      {showLabel && <span className="text-sm font-medium">{config.label}</span>}
+    </span>
   );
 }
 

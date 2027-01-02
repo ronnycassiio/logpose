@@ -39,7 +39,7 @@ def query_meta_campaigns(
     try:
         service = _get_meta_service(db)
         if not service:
-            return "⚠️ Nenhuma conta do Facebook Ads configurada."
+            return "⚠️ Nenhuma conta do Meta Ads configurada."
 
         now = now_sp()
         date_end = now.strftime("%Y-%m-%d")

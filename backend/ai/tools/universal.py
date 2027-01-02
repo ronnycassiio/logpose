@@ -181,7 +181,7 @@ def _handle_meta_campaigns(db, date_start, date_end, **kwargs):
     status_filter = kwargs.get("status", "all")
     token, acct_id = _get_fb_credentials(db)
     if not token:
-        return "Sem conta Facebook Ads."
+        return "Sem conta Meta Ads."
 
     ds = date_start.strftime("%Y-%m-%d")
     de = date_end.strftime("%Y-%m-%d")

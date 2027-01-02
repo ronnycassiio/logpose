@@ -82,7 +82,7 @@ export default function DashboardPage() {
 
   useEffect(() => {
     if (data?.meta_error === "token_invalid") {
-      toast.error("Token do Facebook Ads inválido", {
+      toast.error("Token do Meta Ads inválido", {
         description: "O token de acesso expirou ou o app foi deletado. Atualize o token na página de integrações.",
         duration: Infinity,
         action: {
