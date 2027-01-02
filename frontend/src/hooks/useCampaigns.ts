@@ -31,7 +31,9 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
   const activeAccountId = accounts.find((account) => account.id === selectedAccountId)?.id
     ?? accounts.find((account) => account.token_valid)?.id ?? accounts[0]?.id;
 
-  const { data, isLoading, error, reload, silentReload } = useCachedQuery<{
+  const requestKey = `${activeAccountId ?? ""}|${dateStart}|${dateEnd}`;
+  const { data: response, isLoading, error, reload, silentReload } = useCachedQuery<{
+    requestKey: string;
     campaigns: CampaignData[];
     unidentified: CampaignData | null;
     error?: string | null;
@@ -39,11 +41,15 @@ export function useCampaigns(dateStart: string, dateEnd: string) {
   }>({
     cachePrefix: "campaigns",
     params: { dateStart, dateEnd, activeAccountId },
-    queryFn: () => fetchCampaignsData(dateStart, dateEnd, activeAccountId),
+    queryFn: async () => ({
+      ...(await fetchCampaignsData(dateStart, dateEnd, activeAccountId)),
+      requestKey,
+    }),
     enabled: !!dateStart && !!dateEnd,
     autoRefreshMs: 300_000,
   });
 
+  const data = response?.requestKey === requestKey ? response : null;
   // isInitialLoading = loading + no data yet (first load only)
   const isInitialLoading = isLoading && !data;
 

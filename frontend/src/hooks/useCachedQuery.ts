@@ -59,6 +59,8 @@ export function useCachedQuery<T>(
   const stableParams = stableParamsRef.current;
 
   const cacheKey = buildCacheKey(cachePrefix, stableParams);
+  const currentKeyRef = useRef(cacheKey);
+  currentKeyRef.current = cacheKey;
   const cached = getCache<T>(cacheKey);
 
   const [data, setData] = useState<T | null>(cached);
@@ -75,6 +77,7 @@ export function useCachedQuery<T>(
 
       const key = buildCacheKey(cachePrefix, stableParams);
       const isSilent = silentRef.current;
+      const stillCurrent = () => currentKeyRef.current === key;
 
       // Serve from cache if available and not forcing refresh
       if (!skipCache) {
@@ -93,12 +96,14 @@ export function useCachedQuery<T>(
         if (!isSilent) setIsLoading(true);
         try {
           const result = (await inflight) as T;
-          setData(result);
-          setError(null);
+          if (stillCurrent()) {
+            setData(result);
+            setError(null);
+          }
         } catch (err) {
-          if (!isSilent) setError(err instanceof Error ? err.message : "Erro ao carregar dados");
+          if (!isSilent && stillCurrent()) setError(err instanceof Error ? err.message : "Erro ao carregar dados");
         } finally {
-          if (!isSilent) setIsLoading(false);
+          if (!isSilent && stillCurrent()) setIsLoading(false);
         }
         return;
       }
@@ -114,13 +119,15 @@ export function useCachedQuery<T>(
       try {
         const result = await promise;
         setCache(key, result);
-        setData(result);
+        if (stillCurrent()) setData(result);
       } catch (err) {
-        if (!isSilent) setError(err instanceof Error ? err.message : "Erro ao carregar dados");
+        if (!isSilent && stillCurrent()) setError(err instanceof Error ? err.message : "Erro ao carregar dados");
       } finally {
-        if (!isSilent) setIsLoading(false);
-        inflightRequests.delete(key);
-        silentRef.current = false;
+        if (stillCurrent()) {
+          if (!isSilent) setIsLoading(false);
+          silentRef.current = false;
+        }
+        if (inflightRequests.get(key) === promise) inflightRequests.delete(key);
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
