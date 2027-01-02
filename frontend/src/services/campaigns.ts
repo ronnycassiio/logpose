@@ -118,7 +118,7 @@ export async function fetchCampaignsData(
 
 export function fetchCampaignStructure(campaignId: string, accountId: number, start: string, end: string) {
   const params = new URLSearchParams({ account_id: String(accountId), date_start: start, date_end: end });
-  return apiRequest<{ adsets: CampaignAdSetData[]; partial: boolean }>(
+  return apiRequest<{ adsets: CampaignAdSetData[]; partial: boolean; metrics_missing: boolean }>(
     `/campaigns/${encodeURIComponent(campaignId)}/structure?${params}`,
   );
 }

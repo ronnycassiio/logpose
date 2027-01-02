@@ -1,5 +1,5 @@
 from integrations.meta_ads.client import MetaAdsClient
-from integrations.meta_ads.report import fetch_catalog_with_insights
+from integrations.meta_ads.report import cached_catalog, fetch_catalog_with_insights
 from integrations.meta_ads.schemas import AdSetInsights
 from integrations.meta_ads.helpers import (
     extract_action_value, safe_float, safe_int, calc_connect_rate,
@@ -17,7 +17,20 @@ async def fetch_adsets(
     adsets_raw, insights = await fetch_catalog_with_insights(
         client, "adsets", "adset", STRUCTURE_FIELDS, date_start, date_end, campaign_id,
     )
+    return _parse_adsets(adsets_raw, insights)
 
+
+def cached_campaign_adsets(client: MetaAdsClient, campaign_id: str) -> list[AdSetInsights] | None:
+    catalog = cached_catalog(client, campaign_id, "adsets", STRUCTURE_FIELDS)
+    if catalog is None:
+        account_catalog = cached_catalog(client, client.account_id, "adsets", STRUCTURE_FIELDS)
+        if account_catalog is None:
+            return None
+        catalog = [row for row in account_catalog if row.get("campaign_id") == campaign_id]
+    return _parse_adsets(catalog, {})
+
+
+def _parse_adsets(adsets_raw: list[dict], insights: dict[str, dict]) -> list[AdSetInsights]:
     results: list[AdSetInsights] = []
     for adset in adsets_raw:
         insight = insights.get(adset.get("id"), {})

@@ -16,7 +16,7 @@ from api.auth.deps import get_current_user
 from api.campaigns.merge import merge_campaigns
 from integrations.meta_ads.service import MetaAdsService
 from integrations.meta_ads.client import MetaAuthError
-from integrations.meta_ads.adsets import fetch_adsets
+from integrations.meta_ads.adsets import cached_campaign_adsets, fetch_adsets
 from integrations.meta_ads.ads import fetch_ads
 from integrations.meta_ads.schemas import CampaignInsights
 from integrations.vturb.plays_by_utm import fetch_vturb_stats_by_campaign
@@ -120,10 +120,17 @@ async def campaign_structure(
         entity = await client._get(campaign_id, {"fields": "name,account_id"})
         if str(entity.get("account_id")) != client.account_id.removeprefix("act_"):
             raise HTTPException(404, "Campanha não encontrada na conta selecionada.")
-        adsets = await fetch_adsets(client, date_start, date_end, campaign_id)
+        metrics_missing = False
+        try:
+            adsets = await fetch_adsets(client, date_start, date_end, campaign_id)
+        except httpx.HTTPStatusError as exc:
+            adsets = cached_campaign_adsets(client, campaign_id) if client._is_rate_limited(exc.response) else None
+            if adsets is None:
+                raise
+            metrics_missing = True
         ads = []
         partial = False
-        if adsets:
+        if adsets and not metrics_missing:
             try:
                 ads = await fetch_ads(client, date_start, date_end, campaign_id)
             except httpx.HTTPError:
@@ -142,7 +149,7 @@ async def campaign_structure(
     campaign = CampaignInsights(id=campaign_id, name=entity["name"], status="")
     transactions = _get_fb_transactions(db, date_start, date_end)
     merged = merge_campaigns([campaign], adsets, ads, transactions)
-    return {"adsets": merged[0]["adsets"], "partial": partial}
+    return {"adsets": merged[0]["adsets"], "partial": partial, "metrics_missing": metrics_missing}
 
 
 def _get_fb_account(db: Session, account_id: Optional[int]) -> Optional[FacebookAccount]:

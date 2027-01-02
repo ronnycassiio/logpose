@@ -17,11 +17,12 @@ import { BudgetModal } from "./BudgetModal";
 interface AdSetsSubTableProps {
   adSets: CampaignAdSetData[];
   columns: string[];
+  metricsMissing?: boolean;
   onToggle: (entityId: string, entityType: "campaign" | "adset" | "ad", active: boolean) => Promise<void>;
   onBudgetChange: (entityId: string, entityType: "campaign" | "adset", dailyBudget: number, entityName?: string, budgetBefore?: number, metrics?: Record<string, number>) => Promise<void>;
 }
 
-export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange }: AdSetsSubTableProps) {
+export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange, metricsMissing }: AdSetsSubTableProps) {
   const [expandedAdSetId, setExpandedAdSetId] = useState<string | null>(null);
   const [budgetAdSet, setBudgetAdSet] = useState<CampaignAdSetData | null>(null);
   const visibleCols = columns.filter((c) => c !== "name");
@@ -110,7 +111,7 @@ export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange }: Ad
                   </TableCell>
                   {visibleCols.map((col) => (
                     <TableCell key={col} className="text-right tabular-nums">
-                      {getCellValue(row, col, kpiColors)}
+                      {metricsMissing && col !== "budget" ? "—" : getCellValue(row, col, kpiColors)}
                     </TableCell>
                   ))}
                 </TableRow>

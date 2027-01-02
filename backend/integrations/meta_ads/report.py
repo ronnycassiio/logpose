@@ -16,6 +16,10 @@ async def _fetch_catalog(client: MetaAdsClient, node: str, edge: str, fields: st
     return result
 
 
+def cached_catalog(client: MetaAdsClient, node: str, edge: str, fields: str) -> list[dict] | None:
+    return get_cached(build_cache_key(client.account_id, f"{node}/{edge}-catalog", "", "", fields))
+
+
 async def fetch_catalog_with_insights(
     client: MetaAdsClient, edge: str, level: str, fields: str, date_start: str, date_end: str,
     campaign_id: str | None = None,

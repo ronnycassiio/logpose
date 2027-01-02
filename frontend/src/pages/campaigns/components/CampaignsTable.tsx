@@ -224,8 +224,10 @@ export function CampaignsTable({
                               <p role="alert" className="px-4 py-3 text-sm text-destructive">{structureError}</p>
                             ) : (
                               <>
-                                {scopedStructure?.partial && <p className="px-4 py-2 text-xs text-muted-foreground">A Meta não retornou todos os anúncios deste conjunto de campanhas.</p>}
+                                {scopedStructure?.metrics_missing && <p className="px-4 py-2 text-xs text-muted-foreground">A Meta limitou as métricas dos conjuntos. Os orçamentos ainda estão disponíveis.</p>}
+                                {scopedStructure?.partial && <p className="px-4 py-2 text-xs text-muted-foreground">A Meta não retornou todos os anúncios desta campanha.</p>}
                                 <AdSetsSubTable adSets={scopedAdSets} columns={columns} onToggle={handleToggle}
+                                  metricsMissing={scopedStructure?.metrics_missing}
                                   onBudgetChange={async (...args) => {
                                     await onBudgetChange(...args);
                                     if (scopedStructure) await reloadStructure();
