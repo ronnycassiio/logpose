@@ -46,7 +46,7 @@ export default function PlatformsPage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <PlatformsHeader
         onCreateNew={() => setModalOpen(true)}
         onImport={() => setImportOpen(true)}

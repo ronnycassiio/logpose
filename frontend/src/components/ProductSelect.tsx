@@ -48,7 +48,7 @@ export function ProductSelect({
         {hasUpsells ? (
           <>
             <SelectGroup>
-              <SelectLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/60 px-2">
+              <SelectLabel className="px-2 text-xs text-muted-foreground">
                 Produtos
               </SelectLabel>
               {products.map((p) => (
@@ -60,7 +60,7 @@ export function ProductSelect({
 
             {/* Upsells agrupados por produto */}
             <SelectGroup>
-              <SelectLabel className="text-[10px] uppercase tracking-wider text-muted-foreground/60 px-2">
+              <SelectLabel className="px-2 text-xs text-muted-foreground">
                 Upsells
               </SelectLabel>
               {products.map((p) => {
@@ -69,7 +69,7 @@ export function ProductSelect({
                 return productUpsells.map((u) => (
                   <SelectItem key={`upsell-${u.id}`} value={`upsell-${u.id}`}>
                     <span className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-muted-foreground/50">{p.name} ›</span>
+                      <span className="text-xs text-muted-foreground">{p.name} ›</span>
                       {u.name}
                     </span>
                   </SelectItem>

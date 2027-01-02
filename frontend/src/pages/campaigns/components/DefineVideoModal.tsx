@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
@@ -25,8 +26,8 @@ function formatDuration(seconds: number): string {
 
 function formatPlays(n: number | undefined | null): string {
   const val = n ?? 0;
-  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
-  if (val >= 1_000) return `${(val / 1_000).toFixed(1)}k`;
+  if (val >= 1_000_000) return `${fmtDecimal(val / 1_000_000)} mi`;
+  if (val >= 1_000) return `${fmtDecimal(val / 1000)} mil`;
   return String(val);
 }
 

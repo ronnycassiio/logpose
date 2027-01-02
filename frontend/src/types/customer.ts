@@ -28,6 +28,7 @@ export interface CustomersSummary {
   total_orders: number;
   total_spent: number;
   unique_products: number;
+  repeat_customers?: number;
   avg_ticket: number;
 }
 

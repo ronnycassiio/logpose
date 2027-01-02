@@ -163,7 +163,35 @@ def sales_summary(
         "pending": pending, "trial": trial,
         "revenue": float(revenue),
         "avg_ticket": round(avg_ticket, 2),
+        "amounts": {row_status.value: float(value or 0) for row_status, value in query.with_entities(
+            Transaction.status, func.sum(Transaction.amount)).group_by(Transaction.status).all()},
+        **sales_series(
+            approved_q.with_entities(Transaction.created_at, Transaction.amount).all(),
+            *_parse_date_range(preset, start_date, end_date)),
     }
+
+
+def sales_series(rows, start: Optional[datetime], end: Optional[datetime]) -> dict:
+    """Faturamento aprovado por hora, dia ou mês, conforme o tamanho do período. Inclui intervalos sem venda."""
+    rows = [(at, amount) for at, amount in rows if at]
+    start = start or min((at for at, _ in rows), default=None)
+    end = end or now_sp()
+    if start is None:
+        return {"series_unit": "day", "series": []}
+    days = (end.date() - start.date()).days
+    unit, pattern = ("hour", "%Y-%m-%dT%H:00:00") if days < 1 else ("day", "%Y-%m-%d") if days <= 92 else ("month", "%Y-%m")
+    buckets: dict[str, dict] = {}
+    step = timedelta(hours=1) if unit == "hour" else timedelta(days=1)
+    cursor = start.replace(minute=0, second=0, microsecond=0) if unit == "hour" else start.replace(hour=0, minute=0, second=0, microsecond=0)
+    while cursor <= end:
+        buckets.setdefault(cursor.strftime(pattern), {"revenue": 0.0, "sales": 0})
+        cursor += step
+    for at, amount in rows:
+        bucket = buckets.setdefault(at.strftime(pattern), {"revenue": 0.0, "sales": 0})
+        bucket["revenue"] += float(amount or 0)
+        bucket["sales"] += 1
+    return {"series_unit": unit, "series": [
+        {"at": key, "revenue": round(value["revenue"], 2), "sales": value["sales"]} for key, value in sorted(buckets.items())]}
 
 
 @router.get("/filter-options")

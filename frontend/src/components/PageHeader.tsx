@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
-/** Título da página e ações, no mesmo padrão em todo o painel. */
+/** Espaçamento padrão de todas as páginas, igual ao do dashboard. */
+export function Page({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn("flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6", className)}>{children}</div>;
+}
+
+/** Barra de título da página, no mesmo padrão do dashboard. */
 export function PageHeader({ title, description, children }: { title: string; description?: string; children?: ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+    <header className="flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-lg bg-card px-4 py-2.5 text-card-foreground">
       <div className="min-w-0">
-        <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-        {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
+        <h1 className="text-lg font-semibold sm:text-xl">{title}</h1>
+        {description && <p className="text-[13px] leading-5 text-muted-foreground">{description}</p>}
       </div>
       {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
-    </div>
+    </header>
   );
 }

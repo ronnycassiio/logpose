@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import {
   Dialog,
   DialogContent,
@@ -64,7 +65,7 @@ export function DeactivateConfirmModal({
     { label: "Faturamento", value: fmt(metrics.revenue), highlight: metrics.revenue > 0 },
     { label: "Investimento", value: fmt(metrics.spend) },
     { label: "Lucro", value: fmt(metrics.profit), highlight: metrics.profit > 0, isProfit: true },
-    { label: "ROAS", value: `${metrics.roas.toFixed(2)}x`, highlight: metrics.roas >= 2 },
+    { label: "ROAS", value: `${fmtDecimal(metrics.roas, 2)}x`, highlight: metrics.roas >= 2 },
     { label: "CPA", value: fmt(metrics.cpa) },
     { label: "Orçamento/dia", value: fmt(metrics.budget) },
     { label: "Cliques", value: metrics.clicks.toLocaleString("pt-BR") },

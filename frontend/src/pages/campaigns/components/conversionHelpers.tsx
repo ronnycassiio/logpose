@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -10,7 +11,7 @@ export function fmtMoney(n: number): string {
 }
 
 export function pct(n: number): string {
-  return `${n.toFixed(1)}%`;
+  return `${fmtDecimal(n, 1)}%`;
 }
 
 export function RateBadge({ rate, good }: { rate: number; good: boolean }) {

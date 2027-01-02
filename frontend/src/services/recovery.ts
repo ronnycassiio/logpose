@@ -64,6 +64,7 @@ export interface RecoveryListResponse {
 }
 
 export interface RecoverySummary {
+  open_by_type?: Record<string, { count: number; amount: number }>;
   total: number;
   recovered: number;
   pending: number;

@@ -36,6 +36,9 @@ export interface SalesSummary {
   trial: number;
   revenue: number;
   avg_ticket: number;
+  amounts?: Record<string, number>;
+  series_unit?: "hour" | "day" | "month";
+  series?: { at: string; revenue: number; sales: number }[];
 }
 
 export interface AccountOption {

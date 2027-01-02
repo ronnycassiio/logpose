@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { createPortal } from "react-dom";
 import type { FunnelStage } from "@/services/funnel";
 
@@ -13,15 +14,15 @@ function formatMetricValue(key: string, val: number): string {
     return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
   }
   if (key === "ctr" || key === "cpm" || key === "cpc") {
-    if (key === "ctr") return `${val.toFixed(2)}%`;
+    if (key === "ctr") return `${fmtDecimal(val, 2)}%`;
     return val.toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
       minimumFractionDigits: 2,
     });
   }
-  if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(1)}M`;
-  if (val >= 1000) return `${(val / 1000).toFixed(1)}k`;
+  if (val >= 1_000_000) return `${fmtDecimal(val / 1_000_000)} mi`;
+  if (val >= 1000) return `${fmtDecimal(val / 1000)} mil`;
   return val.toLocaleString("pt-BR");
 }
 
@@ -73,7 +74,7 @@ export function FunnelTooltip({ stage, conversion, mouseX, mouseY }: FunnelToolt
           {conversion !== null && (
             <TooltipRow
               label="Conversão"
-              value={`${conversion.toFixed(2)}%`}
+              value={`${fmtDecimal(conversion, 2)}%`}
               color={
                 conversion >= 50
                   ? "text-success"

@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { useState, useMemo, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { FunnelProduct } from "@/services/funnel";
@@ -10,8 +11,8 @@ interface FunnelChartProps {
 }
 
 function formatNumber(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  if (v >= 1_000_000) return `${fmtDecimal(v / 1_000_000)} mi`;
+  if (v >= 1000) return `${fmtDecimal(v / 1000)} mil`;
   return v.toLocaleString("pt-BR");
 }
 
@@ -54,7 +55,7 @@ export function FunnelChart({ funnel, anchor }: FunnelChartProps) {
   );
 
   return (
-    <Card className="border-border/40 overflow-hidden">
+    <Card className="overflow-hidden py-0">
       <CardContent className="p-0">
         <div className="overflow-x-auto w-full">
           <div className="min-w-[900px] flex flex-col">
@@ -71,33 +72,27 @@ export function FunnelChart({ funnel, anchor }: FunnelChartProps) {
               <div
                 key={stage.name}
                 className={`
-                  px-3 py-3 border-r border-border/20 last:border-r-0
+                  px-4 py-3 border-r border-border/20 last:border-r-0
                   transition-colors duration-150
                   ${isHovered ? "bg-muted/40" : ""}
                 `}
               >
-                <p className="text-[11px] text-muted-foreground font-medium truncate mb-0.5">
+                <p className="text-xs text-muted-foreground font-medium truncate mb-0.5">
                   {stage.name}
                 </p>
-                <p className="text-base font-bold tabular-nums leading-tight">
+                <p className="text-lg font-semibold tabular-nums leading-tight">
                   {formatNumber(stage.value)}
                 </p>
                 {stage.revenue != null && stage.revenue > 0 && (
-                  <p className="text-[10px] text-primary font-semibold">
+                  <p className="text-xs tabular-nums text-muted-foreground">
                     {formatCurrency(stage.revenue)}
                   </p>
                 )}
                 {conversion !== null && (
                   <p
-                    className={`text-[10px] font-bold mt-0.5 ${
-                      conversion >= 50
-                        ? "text-success"
-                        : conversion >= 20
-                          ? "text-warning"
-                          : "text-destructive"
-                    }`}
+                    className="mt-0.5 text-xs tabular-nums text-muted-foreground"
                   >
-                    ↓ {conversion.toFixed(1)}%
+                    {fmtDecimal(conversion)}% avançaram
                   </p>
                 )}
               </div>

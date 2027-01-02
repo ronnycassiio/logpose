@@ -2,7 +2,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RiEyeOffLine, RiDeleteBinLine } from "@remixicon/react";
@@ -16,7 +15,7 @@ interface VturbTableProps {
 
 function TableSkeleton() {
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="p-4 space-y-3">
           {[1, 2, 3].map((i) => (
@@ -33,7 +32,7 @@ export function VturbTable({ accounts, isLoading, onDelete }: VturbTableProps) {
 
   if (accounts.length === 0) {
     return (
-      <Card className="border-border/40 border-dashed">
+      <Card>
         <CardContent className="flex flex-col items-center justify-center py-16 text-center gap-2">
           <p className="text-sm text-muted-foreground">
             Nenhuma conta VTurb conectada.
@@ -47,7 +46,7 @@ export function VturbTable({ accounts, isLoading, onDelete }: VturbTableProps) {
   }
 
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>
@@ -78,9 +77,7 @@ export function VturbTable({ accounts, isLoading, onDelete }: VturbTableProps) {
                       : "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge variant="outline" className="bg-[var(--color-success)]/15 text-[var(--color-success)] border-transparent text-[10px] font-medium">
-                      Conectada
-                    </Badge>
+                    <span className="text-[var(--color-success)]">Conectada</span>
                   </TableCell>
                   <TableCell className="text-center">
                     <Button

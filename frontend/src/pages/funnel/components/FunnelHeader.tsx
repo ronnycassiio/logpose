@@ -1,7 +1,7 @@
 import { PageHeader } from "@/components/PageHeader";
 import {
   RiLayoutLeftLine, RiLayoutColumnLine,
-  RiStarFill, RiRefreshLine,
+  RiRefreshLine,
 } from "@remixicon/react";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
@@ -12,8 +12,6 @@ import { cn } from "@/lib/utils";
 import { DateFilter, type DatePreset } from "@/components/DateFilter";
 
 export type FunnelViewMode = "conversion" | "recovery" | "compare";
-
-const POPULAR_STAGES = ["Cliques"];
 
 interface FunnelHeaderProps {
   products: { id: string; name: string }[];
@@ -42,12 +40,12 @@ export function FunnelHeader({
   const showFilters = viewMode !== "compare";
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-3">
       <PageHeader title="Funil">
         <FunnelTabs viewMode={viewMode} onViewModeChange={onViewModeChange} />
       </PageHeader>
 
-      <div className="flex flex-wrap items-end gap-4">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg bg-card px-4 py-3">
         <DateFilter
           preset={datePreset}
           dateStart={dateStart}
@@ -59,10 +57,10 @@ export function FunnelHeader({
 
         {showFilters && products.length > 0 && (
           <>
-            <div className="space-y-1.5 min-w-[220px]">
-              <Label className="text-xs">Produto</Label>
+            <div className="w-52">
+              <Label className="mb-1 block text-xs font-medium text-muted-foreground">Produto</Label>
               <Select value={selectedProduct} onValueChange={onProductChange}>
-                <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {products.map((p) => (
                     <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
@@ -71,19 +69,16 @@ export function FunnelHeader({
               </Select>
             </div>
             {viewMode === "conversion" && (
-              <div className="space-y-1.5 min-w-[220px]">
-                <Label className="text-xs">Conversão baseada em</Label>
+              <div className="w-52">
+                <Label className="mb-1 block text-xs font-medium text-muted-foreground">Conversão em relação a</Label>
                 <Select value={anchor} onValueChange={onAnchorChange}>
-                  <SelectTrigger className="h-9"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="h-9 w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="previous">Etapa Anterior</SelectItem>
+                    <SelectItem value="previous">Etapa anterior</SelectItem>
                     {stages.map((stage) => (
                       <SelectItem key={stage} value={stage}>
                         <span className="flex items-center gap-1.5">
                           {stage}
-                          {POPULAR_STAGES.includes(stage) && (
-                            <RiStarFill className="size-3 text-amber-400" />
-                          )}
                         </span>
                       </SelectItem>
                     ))}
@@ -111,7 +106,7 @@ function FunnelTabs({
   ];
 
   return (
-    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-muted/60 border border-border/40">
+    <div className="flex items-center gap-1 p-0.5 rounded-lg bg-muted">
       {tabs.map(({ mode, label, icon: Icon }) => (
         <Button
           key={mode}

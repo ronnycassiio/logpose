@@ -291,15 +291,19 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
 
   if (path.startsWith("/sales")) {
     if (path.includes("summary")) {
+      const pick = (status: string) => salesData.filter((sale) => sale.status === status);
+      const sum = (rows: typeof salesData) => rows.reduce((total, sale) => total + sale.amount, 0);
+      const approved = pick("approved");
       return {
-        total: salesData.length,
-        approved: salesData.filter(s => s.status === 'approved').length,
-        refunded: salesData.filter(s => s.status === 'refunded').length,
-        chargebacks: salesData.filter(s => s.status === 'chargeback').length,
-        pending: salesData.filter(s => s.status === 'pending').length,
-        trial: salesData.filter(s => s.status === 'trial').length,
-        revenue: 25400,
-        avg_ticket: 297,
+        total: salesData.length, approved: approved.length, refunded: pick("refunded").length,
+        chargebacks: pick("chargeback").length, pending: pick("pending").length, trial: pick("trial").length,
+        revenue: sum(approved), avg_ticket: approved.length ? sum(approved) / approved.length : 0,
+        amounts: Object.fromEntries(["approved", "pending", "refunded", "chargeback"].map((status) => [status, sum(pick(status))])),
+        series_unit: "hour",
+        series: Array.from({ length: 16 }, (_, hour) => {
+          const rows = approved.filter((sale) => new Date(sale.date).getHours() === hour);
+          return { at: `2026-03-09T${String(hour).padStart(2, "0")}:00:00`, revenue: sum(rows), sales: rows.length };
+        }),
       };
     }
     if (path.includes("filter-options")) {
@@ -330,7 +334,9 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
       order_bumps: [],
       created_at: s.date
     }));
-    return { items: mappedSales, total: mappedSales.length, page: 1, per_page: 20 };
+    const wanted = new URLSearchParams(endpoint.split("?")[1]).get("status");
+    const rows = mappedSales.filter((sale) => !wanted || sale.status === wanted);
+    return { items: rows, total: rows.length, page: 1, per_page: 20 };
   }
 
   if (path.startsWith("/customers")) {
@@ -340,6 +346,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
          total_orders: customersData.reduce((acc, c) => acc + c.totalOrders, 0),
          total_spent: customersData.reduce((acc, c) => acc + c.totalSpent, 0),
          unique_products: 3,
+         repeat_customers: customersData.filter((c) => c.totalOrders > 1).length,
          avg_ticket: customersData.reduce((acc, c) => acc + c.totalSpent, 0) / customersData.reduce((acc, c) => acc + c.totalOrders, 0)
        };
     }
@@ -441,6 +448,7 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
          recovery_rate: 15.38,
          recovered_amount: 15000,
          lost_amount: 45000,
+         open_by_type: { abandoned_cart: { count: 98, amount: 26400 }, unpaid_pix: { count: 43, amount: 11700 }, declined_card: { count: 24, amount: 6900 } },
          by_channel: {
            whatsapp: 18,
            email: 5,

@@ -1,18 +1,19 @@
+import { fmtDecimal } from "@/utils/format";
 import { useMemo } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { FunnelProduct } from "@/services/funnel";
 
 // Theme madeira bar colors - distinct enough for comparison
 const BAR_COLORS = [
-  "oklch(0.72 0.17 50)",   // amber primary
-  "oklch(0.62 0.19 45)",   // burnt orange
-  "oklch(0.82 0.13 65)",   // warm gold
-  "oklch(0.52 0.16 42)",   // walnut
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
 ];
 
 function formatNumber(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  if (v >= 1_000_000) return `${fmtDecimal(v / 1_000_000)} mi`;
+  if (v >= 1000) return `${fmtDecimal(v / 1000)} mil`;
   return v.toLocaleString("pt-BR");
 }
 
@@ -30,7 +31,7 @@ export function CompareBarChart({ funnels, anchor }: CompareBarChartProps) {
 
   if (funnels.length === 0) {
     return (
-      <Card className="border-border/40 border-dashed">
+      <Card>
         <CardContent className="flex items-center justify-center py-16">
           <p className="text-sm text-muted-foreground">
             Selecione produtos para comparar
@@ -41,7 +42,7 @@ export function CompareBarChart({ funnels, anchor }: CompareBarChartProps) {
   }
 
   return (
-    <Card className="border-border/40">
+    <Card>
       <CardHeader className="pb-3 pt-4 px-5">
         <CardTitle className="text-base">Comparativo por Etapa</CardTitle>
       </CardHeader>
@@ -145,7 +146,7 @@ function StageComparison({
                         : "text-destructive"
                   }`}
                 >
-                  {conv.toFixed(1)}%
+                  {fmtDecimal(conv, 1)}%
                 </span>
               )}
             </div>

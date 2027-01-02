@@ -13,7 +13,7 @@ export function UsersHeader({ onInvite, canInvite }: UsersHeaderProps) {
       {canInvite && (
         <Button onClick={onInvite} className="gap-1.5 h-9">
           <RiUserAddLine className="size-4" />
-          Convidar Usuário
+          Convidar usuário
         </Button>
       )}
     </PageHeader>

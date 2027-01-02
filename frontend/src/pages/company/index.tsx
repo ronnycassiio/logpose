@@ -13,7 +13,7 @@ export default function CompanyPage() {
 
   if (loading || !settings || !dashboard) {
     return (
-      <div className="flex flex-col gap-6 p-6">
+      <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
         <Skeleton className="h-12 w-full" />
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
@@ -26,7 +26,7 @@ export default function CompanyPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <CompanyHeader onOpenSettings={() => setDrawerOpen(true)} onRefresh={reload} />
       <CompanyKpis
         data={dashboard.monthly}
@@ -35,7 +35,7 @@ export default function CompanyPage() {
         uniqueCustomersCount={dashboard.unique_customers}
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-3 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <MonthlyChart data={dashboard.monthly} settings={settings} />
         </div>

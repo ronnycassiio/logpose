@@ -57,7 +57,7 @@ export default function FunnelPage() {
 
   if (activeLoading) {
     return (
-      <div className="flex flex-col gap-6 p-6">
+      <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
         <Skeleton className="h-16 w-full" />
         <Skeleton className="h-12 w-full" />
         <Skeleton className="h-[400px] w-full" />
@@ -73,7 +73,7 @@ export default function FunnelPage() {
   const stages = currentConversionFunnel?.stages.map((s) => s.name) || [];
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <FunnelHeader
         products={products}
         selectedProduct={effectiveSelected}
@@ -133,7 +133,7 @@ export default function FunnelPage() {
 
 function EmptyState() {
   return (
-    <Card className="border-border/40 border-dashed">
+    <Card>
       <CardContent className="flex items-center justify-center py-16">
         <p className="text-sm text-muted-foreground">
           Nenhum produto cadastrado. Cadastre produtos para ver o funil.

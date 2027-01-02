@@ -117,7 +117,7 @@ export default function ProductsPage() {
 
   if (loading) {
     return (
-      <div className="flex flex-col gap-6 p-6">
+      <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
         <ProductsHeader onAddProduct={() => setModalOpen(true)} />
         <div className="flex items-center justify-center py-12">
           <div className="h-6 w-6 animate-spin rounded-full border-3 border-primary border-t-transparent" />
@@ -128,7 +128,7 @@ export default function ProductsPage() {
   }
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <ProductsHeader onAddProduct={() => setModalOpen(true)} />
 
       {error && (
@@ -138,7 +138,7 @@ export default function ProductsPage() {
       <div className="space-y-3">
         {products.length === 0 && !error && (
           <p className="text-center text-sm text-muted-foreground py-12">
-            Nenhum produto cadastrado. Clique em "Novo Produto" para começar.
+            Nenhum produto cadastrado. Clique em "Novo produto" para começar.
           </p>
         )}
         {products.map((product) => (

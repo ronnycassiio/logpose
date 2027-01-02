@@ -13,14 +13,13 @@ export interface RecoveryFunnelGeometry {
 
 // Recovery theme — green/teal palette (recovered = positive)
 const RECOVERY_COLORS = [
-  "oklch(0.72 0.14 160)",
-  "oklch(0.65 0.16 155)",
-  "oklch(0.58 0.17 150)",
-  "oklch(0.52 0.16 145)",
-  "oklch(0.46 0.14 142)",
-  "oklch(0.40 0.12 140)",
-  "oklch(0.36 0.10 138)",
-  "oklch(0.32 0.08 136)",
+  "oklch(0.68 0.13 245)",
+  "oklch(0.63 0.14 248)",
+  "oklch(0.58 0.15 251)",
+  "oklch(0.53 0.15 254)",
+  "oklch(0.48 0.14 257)",
+  "oklch(0.43 0.13 259)",
+  "oklch(0.38 0.11 261)",
 ];
 
 export const RECOVERY_SVG_W = 900;

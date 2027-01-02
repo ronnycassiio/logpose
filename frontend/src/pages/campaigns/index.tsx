@@ -1,3 +1,4 @@
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState, useMemo, useCallback, useEffect } from "react";
 import { CampaignsHeader } from "./components/CampaignsHeader";
 import { CampaignsTable } from "./components/CampaignsTable";
@@ -176,7 +177,7 @@ export default function CampaignsPage() {
   useCampaignPageData(filtered, filters, dateStart, dateEnd);
 
   return (
-    <div className="flex flex-col gap-6 p-6 min-w-0">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <CampaignsHeader
         search={search}
         onSearchChange={setSearch}
@@ -193,25 +194,20 @@ export default function CampaignsPage() {
         onOpenSettings={() => setSettingsOpen(true)}
         defaultPresetIds={DEFAULT_PRESET_IDS}
       />
-      {fbAccounts.length > 0 && (
-        <label className="flex w-fit items-center gap-2 text-sm">
-          Conta de anúncio
-          <select className="h-9 max-w-60 rounded-md border border-border bg-card px-2 text-sm"
-            value={activeAccountId ?? ""} onChange={(event) => setSelectedAccountId(event.target.value ? Number(event.target.value) : undefined)}>
-            <option value="">Todas as contas</option>
-            {fbAccounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.label}{account.token_valid ? "" : " (reconectar)"}
-              </option>
-            ))}
-          </select>
-        </label>
-      )}
-      <CampaignsKpis data={metricsForKpi} />
-      <div className="flex flex-wrap items-center gap-2">
+      <section aria-label="Filtros" className="flex flex-wrap items-center gap-2 rounded-lg bg-card px-4 py-3">
+        {fbAccounts.length > 0 && (
+          <Select value={activeAccountId ? String(activeAccountId) : "all"} onValueChange={(value) => setSelectedAccountId(value === "all" ? undefined : Number(value))}>
+            <SelectTrigger aria-label="Conta de anúncio" className="h-8 max-w-60"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Todas as contas</SelectItem>
+              {fbAccounts.map((account) => <SelectItem key={account.id} value={String(account.id)}>{account.label}{account.token_valid ? "" : " (reconectar)"}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        )}
         <QuickFiltersBadges filters={quickFilters} onChange={handleFilterChange} />
         <AddValueFilterPopover onAdd={addValueFilter} />
-      </div>
+      </section>
+      <CampaignsKpis data={metricsForKpi} />
       {!!accountErrors.length && !error && (
         <ul role="status" className="text-sm text-muted-foreground">
           {accountErrors.map((message) => <li key={message}>{message}</li>)}

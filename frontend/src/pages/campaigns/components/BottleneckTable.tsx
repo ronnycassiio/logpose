@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, TableFooter,
@@ -35,7 +36,7 @@ export function BottleneckTable({ data, hasVturb }: BottleneckTableProps) {
   );
 
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="flex items-center justify-between px-4 py-2.5 border-b border-border/40">
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
@@ -135,13 +136,13 @@ function FunnelCell({
         <span className="font-medium">{value.toLocaleString("pt-BR")}</span>
         <span className="text-[10px] text-muted-foreground/70">|</span>
         <span className="text-xs text-muted-foreground">
-          {rate.toFixed(1)}%
+          {fmtDecimal(rate, 1)}%
           <span className="text-[10px] ml-0.5 opacity-60">{rateLabel}</span>
         </span>
       </div>
       {showLoss && lost > 0 && (
         <span className="text-[10px] text-destructive font-medium animate-in fade-in slide-in-from-top-1 duration-200">
-          −{lost.toLocaleString("pt-BR")} ({lostPct.toFixed(1)}%)
+          −{lost.toLocaleString("pt-BR")} ({fmtDecimal(lostPct, 1)}%)
         </span>
       )}
     </div>

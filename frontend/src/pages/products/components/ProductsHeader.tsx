@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 
 interface ProductsHeaderProps {
@@ -6,11 +7,10 @@ interface ProductsHeaderProps {
 
 export function ProductsHeader({ onAddProduct }: ProductsHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-      <h1 className="text-xl font-semibold tracking-tight">Produtos</h1>
+    <PageHeader title="Produtos">
       <Button onClick={onAddProduct} className="gap-1.5 h-9">
-        Novo Produto
+        Novo produto
       </Button>
-    </div>
+    </PageHeader>
   );
 }

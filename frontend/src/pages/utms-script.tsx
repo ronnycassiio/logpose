@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { RiArrowDownSLine } from "@remixicon/react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,9 +25,7 @@ export function UtmScriptSection({ copy }: { copy: (text: string) => void }) {
       <CardHeader>
         <CardTitle>Script de UTMs</CardTitle>
         {data && <CardAction>
-          <Badge variant={data.last_event_at ? "default" : "outline"}>
-            {data.last_event_at ? "Último registro: " + when(data.last_event_at) : "Aguardando primeiro acesso"}
-          </Badge>
+          <span className="text-xs text-muted-foreground">{data.last_event_at ? "Último registro: " + when(data.last_event_at) : "Aguardando primeiro acesso"}</span>
         </CardAction>}
       </CardHeader>
       <CardContent className="space-y-3">
@@ -64,7 +61,7 @@ export function UtmScriptSection({ copy }: { copy: (text: string) => void }) {
                     <span className="block text-xs text-muted-foreground">Origem: {journey.source ?? "Direto"} · {when(journey.last_at)}</span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">
-                    {journey.reached_checkout && <Badge>Foi ao checkout</Badge>}
+                    {journey.reached_checkout && <span className="text-xs text-[var(--color-success)]">Foi ao checkout</span>}
                     <RiArrowDownSLine className={"size-4 text-muted-foreground transition-transform " + (open ? "rotate-180" : "")} />
                   </span>
                 </button>

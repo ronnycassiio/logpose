@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { RiMore2Fill } from "@remixicon/react";
 import { toast } from "sonner";
@@ -204,12 +205,12 @@ export default function FeesPage() {
   const removingCost = confirmDelete && editor?.kind === "products";
   const canRemove = editor?.kind === "products" ? editor.data.amount > 0 : Boolean(editableRule?.data.id);
 
-  return <div className="min-w-0 space-y-4 px-4 py-5 sm:px-6">
-    <h1 className="text-xl font-semibold">Taxas</h1>
+  return <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
+    <PageHeader title="Taxas" />
     {loadFailed ? <div role="alert" className="flex items-center gap-3 text-sm">
       Não foi possível carregar as configurações. <Button size="sm" variant="outline" onClick={reload}>Tentar novamente</Button>
     </div> : !settings ? <p role="status" className="text-sm text-muted-foreground">Carregando configurações…</p> : null}
-    {settings && <div className="grid items-start gap-4 xl:grid-cols-2">
+    {settings && <div className="grid items-start gap-3 xl:grid-cols-2">
       <div className="grid gap-4">
         <Panel title="Imposto sobre anúncios" action="Adicionar imposto Meta" onAdd={() => open({ kind: "taxes", data: initialTax })}>
           {settings.taxes.length === 0 && <p className="text-sm text-muted-foreground">Nenhum imposto Meta cadastrado.</p>}

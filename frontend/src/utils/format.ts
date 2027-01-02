@@ -55,3 +55,8 @@ export function fmtNumber(value: number): string {
 
   return value.toLocaleString("pt-BR");
 }
+
+/** Número com casas decimais fixas, com vírgula. */
+export function fmtDecimal(value: number, digits = 1): string {
+  return value.toLocaleString("pt-BR", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}

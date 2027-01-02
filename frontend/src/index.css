@@ -144,16 +144,15 @@
   }
 }
 
-/* Premium table styling */
+/* Tabelas que ocupam o card inteiro */
+@layer utilities {
+  .premium-table {
+    padding-block: 0;
+  }
+}
 @layer components {
-  .premium-table thead tr {
-    @apply border-b border-border/60 bg-muted/30;
-  }
   .premium-table tbody tr {
-    @apply border-b border-border/30 transition-colors duration-150;
-  }
-  .premium-table tbody tr:hover {
-    @apply bg-muted/40;
+    @apply border-b border-border/60 transition-colors duration-150;
   }
   .premium-table tbody tr:last-child {
     @apply border-b-0;

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { Button } from "@/components/ui/button";
 import { RefreshButton } from "@/components/RefreshButton";
 
@@ -8,9 +9,7 @@ interface CompanyHeaderProps {
 
 export function CompanyHeader({ onOpenSettings, onRefresh }: CompanyHeaderProps) {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <h1 className="text-xl font-semibold tracking-tight">Empresa</h1>
-      <div className="flex items-center gap-2">
+    <PageHeader title="Empresa">
         <RefreshButton onRefresh={onRefresh} label="Atualizar" showLabel />
         <Button
           variant="outline"
@@ -20,7 +19,6 @@ export function CompanyHeader({ onOpenSettings, onRefresh }: CompanyHeaderProps)
         >
           Custos operacionais
         </Button>
-      </div>
-    </div>
+    </PageHeader>
   );
 }

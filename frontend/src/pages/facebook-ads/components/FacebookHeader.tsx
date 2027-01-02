@@ -13,7 +13,7 @@ export function FacebookHeader({ onAddAccount }: FacebookHeaderProps) {
       <FacebookAdsGuide />
       <Button onClick={onAddAccount} className="gap-1.5 h-9">
         <RiAddCircleLine className="size-4" />
-        Adicionar Conta
+        Adicionar conta
       </Button>
     </PageHeader>
   );

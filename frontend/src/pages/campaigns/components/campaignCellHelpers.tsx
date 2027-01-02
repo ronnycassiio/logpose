@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { RiArrowUpSLine, RiArrowDownSLine } from "@remixicon/react";
 import { productsData } from "@/data/mock-products";
 import { cn } from "@/lib/utils";
@@ -108,7 +109,7 @@ export function getCellValue(
           getKpiColor(c.roas, kpiColors?.roas ?? null),
         )}
       >
-        {c.roas.toFixed(2)}x
+        {fmtDecimal(c.roas, 2)}x
       </span>
     ),
     cpa: (
@@ -122,23 +123,23 @@ export function getCellValue(
     ),
     cpc: (
       <span className={cn("font-medium", getKpiColor(c.cpc, kpiColors?.cpc ?? null))}>
-        R$ {c.cpc.toFixed(2)}
+        R$ {fmtDecimal(c.cpc, 2)}
       </span>
     ),
     ctr: (
       <span className={cn("font-medium", getKpiColor(c.ctr, kpiColors?.ctr ?? null))}>
-        {c.ctr.toFixed(2)}%
+        {fmtDecimal(c.ctr, 2)}%
       </span>
     ),
     clicks: c.clicks.toLocaleString("pt-BR"),
     impressions: c.impressions.toLocaleString("pt-BR"),
     lpv: c.landingPageViews.toLocaleString("pt-BR"),
     ic: c.initiateCheckout,
-    connectRate: `${c.connectRate.toFixed(1)}%`,
+    connectRate: `${fmtDecimal(c.connectRate, 1)}%`,
     playsVsl: c.playsVsl > 0 ? c.playsVsl.toLocaleString("pt-BR") : "—",
-    playRate: c.playRate > 0 ? `${c.playRate.toFixed(1)}%` : "—",
-    checkoutConversion: `${checkoutConv.toFixed(1)}%`,
-    checkoutToSaleRate: `${saleRate.toFixed(1)}%`,
+    playRate: c.playRate > 0 ? `${fmtDecimal(c.playRate, 1)}%` : "—",
+    checkoutConversion: `${fmtDecimal(checkoutConv, 1)}%`,
+    checkoutToSaleRate: `${fmtDecimal(saleRate, 1)}%`,
     budget: fmt(c.budget),
   };
   return map[col] ?? "—";
@@ -153,7 +154,7 @@ export function getFooterValue(data: MetricRow[], col: string): string {
     roas: () => {
       const spend = data.reduce((s, c) => s + c.spend, 0);
       return spend > 0
-        ? `${(data.reduce((s, c) => s + c.revenue, 0) / spend).toFixed(2)}x`
+        ? `${fmtDecimal(data.reduce((s, c) => s + c.revenue, 0) / spend, 2)}x`
         : "—";
     },
     clicks: () =>

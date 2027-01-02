@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { RiSearchLine, RiAddLine, RiSettings3Line } from "@remixicon/react";
 import { useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
@@ -37,9 +38,8 @@ export function CampaignsHeader({
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">Campanhas</h1>
+    <>
+      <PageHeader title="Campanhas">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
           <div className="relative w-full sm:w-auto">
             <RiSearchLine className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
@@ -78,10 +78,10 @@ export function CampaignsHeader({
             <RefreshButton onRefresh={onRefresh} />
           </div>
         </div>
-      </div>
+      </PageHeader>
 
       {/* Preset tabs */}
-      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-muted/60 border border-border/40 w-fit overflow-x-auto max-w-full">
+      <div className="flex items-center gap-1 p-0.5 rounded-lg bg-card w-fit overflow-x-auto max-w-full">
         {presets.map((preset) => {
           const isDefault = defaultPresetIds.includes(preset.id);
           return (
@@ -105,6 +105,6 @@ export function CampaignsHeader({
           <RiAddLine className="size-3.5" />
         </Button>
       </div>
-    </div>
+    </>
   );
 }

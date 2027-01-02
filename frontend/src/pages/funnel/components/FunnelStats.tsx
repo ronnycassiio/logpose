@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -5,8 +6,8 @@ import {
 import type { FunnelProduct } from "@/services/funnel";
 
 function formatNumber(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  if (v >= 1_000_000) return `${fmtDecimal(v / 1_000_000)} mi`;
+  if (v >= 1000) return `${fmtDecimal(v / 1000)} mil`;
   return v.toLocaleString("pt-BR");
 }
 
@@ -32,9 +33,9 @@ export function FunnelStats({ funnels }: FunnelStatsProps) {
   };
 
   return (
-    <Card className="border-border/40 premium-table">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">Comparativo de Etapas por Produto</CardTitle>
+    <Card className="premium-table">
+      <CardHeader className="pt-4">
+        <CardTitle className="text-sm font-semibold">Etapas por produto</CardTitle>
       </CardHeader>
       <CardContent className="p-0">
         <div className="overflow-x-auto">
@@ -67,7 +68,7 @@ export function FunnelStats({ funnels }: FunnelStatsProps) {
                               {formatNumber(stage.value)}
                             </span>
                             {stage.revenue != null && stage.revenue > 0 && (
-                              <span className="text-[10px] text-primary font-medium">
+                              <span className="text-xs tabular-nums text-muted-foreground">
                                 {formatCurrency(stage.revenue)}
                               </span>
                             )}

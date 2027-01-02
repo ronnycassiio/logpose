@@ -14,11 +14,11 @@ export function PlatformsHeader({ onCreateNew, onImport }: PlatformsHeaderProps)
       <IntegrationGuide />
       <Button variant="outline" onClick={onImport} className="gap-1.5 h-9">
         <RiUploadCloud2Line className="size-4" />
-        Importar Dados
+        Importar dados
       </Button>
       <Button onClick={onCreateNew} className="gap-1.5 h-9">
         <RiAddCircleLine className="size-4" />
-        Novo Endpoint
+        Novo endpoint
       </Button>
     </PageHeader>
   );

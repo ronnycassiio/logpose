@@ -34,7 +34,7 @@ export function RefreshButton({ onRefresh, label = "Atualizar dados", showLabel 
           <Button
             variant="outline"
             size={showLabel ? "default" : "icon"}
-            className={cn(showLabel ? "h-10 shrink-0" : "size-9 shrink-0", className)}
+            className={cn(showLabel ? "h-9 shrink-0" : "size-9 shrink-0", className)}
             aria-label={label}
             onClick={handleClick}
             disabled={spinning}

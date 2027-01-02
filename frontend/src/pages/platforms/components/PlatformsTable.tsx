@@ -3,7 +3,6 @@ import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RiFileCopyLine, RiDeleteBinLine } from "@remixicon/react";
 import { useState } from "react";
@@ -21,7 +20,7 @@ interface PlatformsTableProps {
 
 function TableSkeleton() {
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="p-4 space-y-3">
           {[1, 2, 3].map((i) => (
@@ -63,10 +62,10 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
 
   if (endpoints.length === 0) {
     return (
-      <Card className="border-border/40 border-dashed">
+      <Card>
         <CardContent className="flex flex-col items-center justify-center py-16 text-center">
           <p className="text-sm text-muted-foreground">
-            Nenhum endpoint criado. Clique em "Novo Endpoint" para começar.
+            Nenhum endpoint criado. Clique em "Novo endpoint" para começar.
           </p>
         </CardContent>
       </Card>
@@ -75,14 +74,12 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
 
   const platformBadge = (platform: string) => {
     return (
-      <Badge variant="outline" className="text-[10px] font-medium border border-border/50 gap-1 px-2 py-0.5">
-        <PlatformLogo platform={platform as WebhookPlatform} size="sm" />
-      </Badge>
+      <PlatformLogo platform={platform as WebhookPlatform} size="sm" />
     );
   };
 
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>

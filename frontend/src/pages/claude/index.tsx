@@ -65,13 +65,13 @@ export default function ClaudePage() {
   };
 
   return (
-    <div className="flex flex-col gap-6 p-4 sm:p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <PageHeader title="Claude" description="Converse com o Claude sobre seus números e, se você permitir, altere campanhas, taxas e custos por lá." />
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
-        <section className="rounded-lg bg-card p-5 sm:p-6">
-          <h2 className="text-base font-semibold">Conectar</h2>
+      <div className="grid items-start gap-3 lg:grid-cols-[3fr_2fr]">
+        <section className="rounded-lg bg-card p-4">
+          <h2 className="text-sm font-semibold">Conectar</h2>
           <label htmlFor="mcp-url" className="mt-4 block text-sm text-muted-foreground">Endereço do conector</label>
           <div className="mt-1.5 flex gap-2">
             <Input id="mcp-url" readOnly value={url} onFocus={(event) => event.target.select()} className="h-10" />
@@ -86,22 +86,22 @@ export default function ClaudePage() {
           <p className="mt-5 text-sm text-muted-foreground">O Claude nunca recebe sua senha, as chaves da Meta nem nome, e-mail, CPF ou telefone dos clientes.</p>
         </section>
 
-        <section className="px-1 lg:pt-5">
-          <h2 className="text-base font-semibold">O que dá para pedir</h2>
+        <section className="self-stretch rounded-lg bg-card p-4">
+          <h2 className="text-sm font-semibold">O que dá para pedir</h2>
           <ul className="mt-3 divide-y text-sm">
             {examples.map((example) => <li key={example} className="py-2.5">{example}</li>)}
           </ul>
         </section>
       </div>
 
-      <section>
-        <h2 className="text-base font-semibold">Conexões ativas</h2>
+      <section className="rounded-lg bg-card p-4">
+        <h2 className="text-sm font-semibold">Conexões ativas</h2>
         {!connections && !error && <Skeleton className="mt-3 h-16 w-full" />}
         {connections?.length === 0 && <p className="mt-2 text-sm text-muted-foreground">Nenhum Claude conectado ainda.</p>}
         {!!connections?.length && (
-          <ul className="mt-3 divide-y rounded-lg bg-card">
+          <ul className="mt-1 divide-y">
             {connections.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+              <li key={row.id} className="flex flex-wrap items-center justify-between gap-3 py-3 last:pb-0">
                 <div>
                   <p className="text-sm font-medium">{row.client_name}, autorizado por {row.user}</p>
                   <p className="mt-0.5 text-sm text-muted-foreground">

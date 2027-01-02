@@ -251,6 +251,7 @@ def customers_summary(
         "total_orders": int(total_orders),
         "total_spent": float(total_spent),
         "unique_products": unique_products,
+        "repeat_customers": query.filter(Customer.total_orders > 1).count(),
         "avg_ticket": round(avg_ticket, 2),
     }
 

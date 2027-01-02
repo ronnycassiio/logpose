@@ -62,7 +62,7 @@ export function PlatformChart({ data }: PlatformChartProps) {
 
   if (data.length === 0) {
     return (
-      <Card className="border-border/40">
+      <Card>
         <CardContent className="flex items-center justify-center h-[var(--dashboard-chart-height,280px)] min-h-24 text-muted-foreground">
           Sem dados
         </CardContent>
@@ -71,7 +71,7 @@ export function PlatformChart({ data }: PlatformChartProps) {
   }
 
   return (
-    <Card className="border-border/40">
+    <Card>
       <CardHeader className="pb-2">
         <CardTitle className="text-base">Plataformas</CardTitle>
         <CardDescription>Distribuição de faturamento por plataforma</CardDescription>

@@ -45,7 +45,7 @@ export function getDateRangeLabel(state: DateRangeState): string {
   if (state.preset === "custom" && state.startDate && state.endDate) {
     const start = new Date(state.startDate).toLocaleDateString("pt-BR");
     const end = new Date(state.endDate).toLocaleDateString("pt-BR");
-    return `${start} — ${end}`;
+    return `${start} a ${end}`;
   }
   return presetLabels[state.preset];
 }
@@ -73,13 +73,13 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
       <PopoverTrigger asChild>
         <Button
           variant="outline"
-          className="h-9 gap-1.5 text-xs font-medium px-3"
+          className="h-9 w-full justify-between gap-2 border-input bg-transparent px-3 text-sm font-normal"
         >
-          <RiCalendarLine className="size-3.5" />
-          {getDateRangeLabel(value)}
+          <span className="truncate">{getDateRangeLabel(value)}</span>
+          <RiCalendarLine aria-hidden className="size-4 text-muted-foreground" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[260px] p-3 space-y-3" align="end">
+      <PopoverContent className="w-[260px] p-3 space-y-3" align="start">
         <div className="space-y-1.5">
           <Label className="text-xs">Período</Label>
           <Select value={value.preset} onValueChange={handlePresetChange}>
@@ -97,7 +97,7 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
         {value.preset === "custom" && (
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-1.5">
-              <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs text-muted-foreground">
                 Início
               </Label>
               <Input
@@ -108,7 +108,7 @@ export function DateRangeFilter({ value, onChange }: DateRangeFilterProps) {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              <Label className="text-xs text-muted-foreground">
                 Fim
               </Label>
               <Input

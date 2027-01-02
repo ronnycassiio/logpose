@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
@@ -213,7 +214,7 @@ function CheckoutOption({ checkout, isSelected, onSelect }: {
           {PLATFORM_LABELS[checkout.platform] ?? checkout.platform}
         </Badge>
         <Badge variant="outline" className="text-[10px]">
-          R$ {checkout.price.toFixed(2)}
+          R$ {fmtDecimal(checkout.price, 2)}
         </Badge>
       </div>
     </button>

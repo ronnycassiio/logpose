@@ -21,7 +21,7 @@ export default function SubscriptionsPage() {
   } = useSubscriptions();
 
   return (
-    <div className="flex flex-col gap-6 p-6">
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <SubscriptionHeader onRefresh={reload} />
       <SubscriptionFilters
         filters={filters}
@@ -37,7 +37,7 @@ export default function SubscriptionsPage() {
       ) : (
         <>
           <SubscriptionKpiGrid metrics={metrics} />
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             {mrrHistoryLoading ? (
               <>
                 <Skeleton className="h-[380px] w-full" />
@@ -50,7 +50,7 @@ export default function SubscriptionsPage() {
               </>
             )}
           </div>
-          <div className="grid gap-6 lg:grid-cols-2">
+          <div className="grid gap-3 lg:grid-cols-2">
             <TrialCard trials={metrics.trials} />
             <ChurnCard
               churnRate={metrics.churn_rate}

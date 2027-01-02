@@ -16,7 +16,7 @@ export function GeminiHeader({ onAddAccount, onOpenInstructions }: GeminiHeaderP
       </Button>
       <Button onClick={onAddAccount} className="gap-1.5 h-9">
         <RiAddCircleLine className="size-4" />
-        Adicionar Chave
+        Adicionar chave
       </Button>
     </PageHeader>
   );

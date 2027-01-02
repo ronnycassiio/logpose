@@ -13,16 +13,13 @@ export interface FunnelGeometry {
 
 // Theme madeira - amber/wood gradient palette (left=bright → right=deep)
 const FUNNEL_COLORS = [
-  "oklch(0.82 0.13 65)",
-  "oklch(0.75 0.16 58)",
-  "oklch(0.68 0.18 52)",
-  "oklch(0.62 0.19 47)",
-  "oklch(0.56 0.18 43)",
-  "oklch(0.50 0.16 40)",
-  "oklch(0.44 0.14 38)",
-  "oklch(0.38 0.12 36)",
-  "oklch(0.34 0.10 35)",
-  "oklch(0.30 0.08 34)",
+  "oklch(0.68 0.13 245)",
+  "oklch(0.63 0.14 248)",
+  "oklch(0.58 0.15 251)",
+  "oklch(0.53 0.15 254)",
+  "oklch(0.48 0.14 257)",
+  "oklch(0.43 0.13 259)",
+  "oklch(0.38 0.11 261)",
 ];
 
 export const SVG_W = 900;

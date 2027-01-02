@@ -1,3 +1,4 @@
+import { fmtDecimal } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -5,8 +6,8 @@ import {
 import type { FunnelProduct } from "@/services/funnel";
 
 function formatNumber(v: number): string {
-  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1)}M`;
-  if (v >= 1000) return `${(v / 1000).toFixed(1)}k`;
+  if (v >= 1_000_000) return `${fmtDecimal(v / 1_000_000)} mi`;
+  if (v >= 1000) return `${fmtDecimal(v / 1000)} mil`;
   return v.toLocaleString("pt-BR");
 }
 
@@ -32,10 +33,10 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
   };
 
   return (
-    <Card className="border-border/40 premium-table">
-      <CardHeader className="pb-3">
-        <CardTitle className="text-base">
-          Recuperação por Produto
+    <Card className="premium-table">
+      <CardHeader className="pt-4">
+        <CardTitle className="text-sm font-semibold">
+          Recuperação por produto
         </CardTitle>
       </CardHeader>
       <CardContent className="p-0">
@@ -61,7 +62,7 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
                 const totais = f.stages[0]?.value || 0;
                 const recuperados = f.stages[1]?.value || 0;
                 const rate = totais > 0
-                  ? ((recuperados / totais) * 100).toFixed(1)
+                  ? fmtDecimal((recuperados / totais) * 100)
                   : "0.0";
 
                 return (
@@ -82,7 +83,7 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
                                 {formatNumber(stage.value)}
                               </span>
                               {stage.revenue != null && stage.revenue > 0 && (
-                                <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                                <span className="text-xs tabular-nums text-muted-foreground">
                                   {formatCurrency(stage.revenue)}
                                 </span>
                               )}

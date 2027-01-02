@@ -260,7 +260,7 @@ def recovery_summary(
                     continue
                 if account_slug and account_slug != "all" and r.webhook_slug != account_slug:
                     continue
-                all_rows.append({"recovered": False, "amount": r.amount or 0, "channel": channel})
+                all_rows.append({"recovered": False, "amount": r.amount or 0, "channel": channel, "type": r.type.value})
 
     # ── Recuperados ──
     if status_filter in ("all", "recovered"):
@@ -301,7 +301,14 @@ def recovery_summary(
     def _count_channel(channel: str) -> int:
         return sum(1 for r in recovered_rows if r["channel"] == channel)
 
+    open_by_type: dict[str, dict] = {}
+    for row in pending_rows:
+        item = open_by_type.setdefault(row["type"], {"count": 0, "amount": 0.0})
+        item["count"] += 1
+        item["amount"] = round(item["amount"] + row["amount"], 2)
+
     return {
+        "open_by_type": open_by_type,
         "total": total,
         "recovered": recovered_count,
         "pending": pending_count,

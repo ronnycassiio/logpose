@@ -1,17 +1,15 @@
-import { MetricStrip } from "@/components/MetricStrip";
+import { StatGrid } from "@/components/StatGrid";
 import type { SalesSummary } from "@/types/sale";
 import { fmtFull, fmtNumber } from "@/utils/format";
 
 export function SalesKpis({ summary, loading }: { summary: SalesSummary | null; loading: boolean }) {
   const approved = summary?.approved ?? 0;
   const total = summary?.total ?? 0;
-  const chargebacks = summary?.chargebacks ?? 0;
-  return <MetricStrip label="Resumo das vendas" loading={loading} metrics={[
-    { label: "Faturamento aprovado", value: fmtFull(summary?.revenue ?? 0) },
-    { label: "Vendas aprovadas", value: fmtNumber(approved), detail: total ? `de ${fmtNumber(total)} pedidos` : undefined },
-    { label: "Ticket médio", value: fmtFull(summary?.avg_ticket ?? 0) },
-    { label: "Pendentes", value: fmtNumber(summary?.pending ?? 0) },
-    { label: "Reembolsos", value: fmtNumber(summary?.refunded ?? 0) },
-    { label: "Chargebacks", value: fmtNumber(chargebacks), tone: chargebacks > 0 ? "negative" : undefined },
+  const lost = (summary?.refunded ?? 0) + (summary?.chargebacks ?? 0);
+  return <StatGrid label="Resumo das vendas" loading={loading && !summary} stats={[
+    { label: "Faturamento aprovado", value: fmtFull(summary?.revenue ?? 0), detail: "antes de taxas e custos" },
+    { label: "Vendas aprovadas", value: fmtNumber(approved), detail: `de ${fmtNumber(total)} ${total === 1 ? "pedido" : "pedidos"}` },
+    { label: "Ticket médio", value: fmtFull(summary?.avg_ticket ?? 0), detail: "por venda aprovada" },
+    { label: "Reembolsos e chargebacks", value: fmtNumber(lost), detail: fmtFull((summary?.amounts?.refunded ?? 0) + (summary?.amounts?.chargeback ?? 0)), tone: lost > 0 ? "negative" : undefined },
   ]} />;
 }

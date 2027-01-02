@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/PageHeader";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -46,10 +47,10 @@ export default function UtmsPage() {
   }
 
   return (
-    <div className="min-w-0 space-y-4 px-4 py-5 sm:px-6">
-      <h1 className="text-xl font-semibold">UTMs</h1>
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
+      <PageHeader title="UTMs" />
       <UtmScriptSection copy={(text) => void copy(text)} />
-      <div className="grid items-start gap-4 xl:grid-cols-2">
+      <div className="grid items-start gap-3 xl:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Meta Ads</CardTitle></CardHeader>
           <CardContent className="space-y-3">

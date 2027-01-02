@@ -2,7 +2,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { UserRowActions } from "./UserRowActions";
 import type { User } from "@/services/users";
@@ -18,15 +17,9 @@ interface UsersTableProps {
 }
 
 const roleLabels: Record<string, string> = {
-  owner: "Owner",
+  owner: "Proprietário",
   admin: "Administrador",
   viewer: "Visualizador",
-};
-
-const roleColors: Record<string, string> = {
-  owner: "bg-amber-500/15 text-amber-600 border-amber-500/20",
-  admin: "bg-chart-1/15 text-chart-1 border-chart-1/20",
-  viewer: "bg-chart-2/15 text-chart-2 border-chart-2/20",
 };
 
 const statusLabels: Record<string, string> = {
@@ -35,8 +28,8 @@ const statusLabels: Record<string, string> = {
 };
 
 const statusColors: Record<string, string> = {
-  active: "bg-[var(--color-success)]/15 text-[var(--color-success)] border-transparent",
-  pending: "bg-orange-500/15 text-orange-600 border-transparent",
+  active: "text-[var(--color-success)]",
+  pending: "text-muted-foreground",
 };
 
 export function UsersTable({
@@ -44,7 +37,7 @@ export function UsersTable({
   onResetPassword, onChangeRole, onDelete,
 }: UsersTableProps) {
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>
@@ -111,14 +104,10 @@ function UserRow({
         {user.email || <span className="italic">Aguardando convite</span>}
       </TableCell>
       <TableCell>
-        <Badge variant="outline" className={`text-[10px] font-medium border ${roleColors[user.role]}`}>
-          {roleLabels[user.role]}
-        </Badge>
+        {roleLabels[user.role]}
       </TableCell>
       <TableCell>
-        <Badge variant="outline" className={`text-[10px] font-medium ${statusColors[user.status]}`}>
-          {statusLabels[user.status]}
-        </Badge>
+        <span className={statusColors[user.status]}>{statusLabels[user.status]}</span>
       </TableCell>
       <TableCell className="tabular-nums text-muted-foreground whitespace-nowrap">
         {user.created_at

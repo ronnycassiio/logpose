@@ -3,7 +3,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -26,7 +25,7 @@ interface FacebookTableProps {
 
 function TableSkeleton() {
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="p-4 space-y-3">
           {[1, 2, 3].map((i) => (
@@ -39,25 +38,7 @@ function TableSkeleton() {
 }
 
 function StatusBadge({ tokenValid }: { tokenValid: boolean }) {
-  if (!tokenValid) {
-    return (
-      <Badge
-        variant="outline"
-        className="bg-destructive/10 text-destructive border-transparent text-[10px] font-medium gap-1"
-      >
-        <RiAlertLine className="size-3" />
-        Token inválido
-      </Badge>
-    );
-  }
-  return (
-    <Badge
-      variant="outline"
-      className="bg-[var(--color-success)]/15 text-[var(--color-success)] border-transparent text-[10px] font-medium"
-    >
-      Conectada
-    </Badge>
-  );
+  return tokenValid ? <span className="text-[var(--color-success)]">Conectada</span> : <span className="text-destructive">Precisa reconectar</span>;
 }
 
 export function FacebookTable({
@@ -67,7 +48,7 @@ export function FacebookTable({
 
   if (accounts.length === 0) {
     return (
-      <Card className="border-border/40 border-dashed">
+      <Card>
         <CardContent className="flex flex-col items-center justify-center py-16">
           <p className="text-sm text-muted-foreground">
             Nenhuma conta adicionada. Clique em "Adicionar Conta" para começar.
@@ -88,7 +69,7 @@ export function FacebookTable({
   }, [accounts]);
 
   return (
-    <Card className="border-border/40 premium-table">
+    <Card className="premium-table">
       <CardContent className="p-0">
         <div className="overflow-x-auto">
           <Table>
@@ -112,7 +93,6 @@ export function FacebookTable({
                 return (
                   <TableRow
                     key={groupKey}
-                    className={isInvalid ? "bg-destructive/5" : undefined}
                   >
                     <TableCell className="font-medium">
                       <div className="flex flex-col gap-0.5">
@@ -172,7 +152,7 @@ export function FacebookTable({
                                 <Button
                                   variant="ghost"
                                   size="icon-sm"
-                                  className="text-destructive hover:text-destructive"
+                                  className="text-muted-foreground hover:text-destructive"
                                   onClick={() => onUpdateToken(group)}
                                 >
                                   <RiAlertLine className="size-4" />
@@ -211,7 +191,7 @@ export function FacebookTable({
                               <Button
                                 variant="ghost"
                                 size="icon-sm"
-                                className="text-destructive hover:text-destructive"
+                                className="text-muted-foreground hover:text-destructive"
                                 onClick={() => onDeleteGroup(group)}
                               >
                                 <RiDeleteBinLine className="size-4" />

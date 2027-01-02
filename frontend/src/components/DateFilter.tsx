@@ -1,4 +1,3 @@
-import { RiCalendarLine } from "@remixicon/react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -38,10 +37,11 @@ export function DateFilter({
   onDateEndChange,
 }: DateFilterProps) {
   return (
-    <div className="flex items-center gap-2 flex-wrap">
-      <RiCalendarLine className="size-4 text-muted-foreground" />
+    <div className="flex flex-wrap items-end gap-2">
+      <div>
+      <span className="mb-1 block text-xs font-medium text-muted-foreground">Período</span>
       <Select value={preset} onValueChange={(v) => onPresetChange(v as DatePreset)}>
-        <SelectTrigger className="h-9 w-[170px] text-xs">
+        <SelectTrigger className="h-9 w-44 text-sm">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
@@ -50,6 +50,7 @@ export function DateFilter({
           ))}
         </SelectContent>
       </Select>
+      </div>
 
       {preset === "custom" && (
         <div className="flex items-center gap-1.5 animate-in fade-in slide-in-from-left-2 duration-200">
