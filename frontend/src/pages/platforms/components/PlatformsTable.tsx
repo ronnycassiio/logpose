@@ -1,3 +1,4 @@
+import { Panel } from "@/components/Panel";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
@@ -62,13 +63,13 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
 
   if (endpoints.length === 0) {
     return (
-      <Card>
-        <CardContent className="flex flex-col items-center justify-center py-16 text-center">
-          <p className="text-sm text-muted-foreground">
-            Nenhum endpoint criado. Clique em "Novo endpoint" para começar.
-          </p>
-        </CardContent>
-      </Card>
+      <Panel title="Nenhum checkout conectado">
+        <ol className="list-decimal space-y-2 border-t py-4 pl-9 pr-4 text-sm marker:text-muted-foreground">
+          <li>Clique em Novo endpoint e escolha o checkout</li>
+          <li>Copie a URL que aparece aqui</li>
+          <li>Cole nos webhooks do checkout. O botão de ajuda mostra o caminho em cada um</li>
+        </ol>
+      </Panel>
     );
   }
 
@@ -87,7 +88,7 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
               <TableRow>
                 <TableHead>Nome</TableHead>
                 <TableHead>Plataforma</TableHead>
-                <TableHead>URL do Webhook</TableHead>
+                <TableHead>URL do webhook</TableHead>
                 <TableHead>Última entrega</TableHead>
                 <TableHead>Criado em</TableHead>
                 <TableHead className="text-center">Ações</TableHead>
@@ -130,14 +131,14 @@ export function PlatformsTable({ endpoints, isLoading, onDelete }: PlatformsTabl
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          className="text-destructive hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive"
                           onClick={() => onDelete(ep)}
                         >
                           <RiDeleteBinLine className="size-4" />
                         </Button>
                       </div>
                       {copiedId === ep.id && (
-                        <p className="text-[10px] text-[var(--color-success)] text-center mt-0.5">
+                        <p className="text-xs text-[var(--color-success)] text-center mt-0.5">
                           Copiado!
                         </p>
                       )}

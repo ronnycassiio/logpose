@@ -44,7 +44,7 @@ export function AccountMultiSelect({
             type="button"
             className="
               flex items-center justify-between w-full px-3 py-2 text-sm
-              border rounded-md bg-background hover:bg-muted/50
+              border border-input rounded-md bg-transparent hover:bg-muted/50
               transition-colors duration-150
             "
           >
@@ -70,13 +70,13 @@ export function AccountMultiSelect({
           </div>
 
           <div className="flex items-center justify-between px-3 py-1.5 border-b">
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {filtered.length} conta{filtered.length !== 1 ? "s" : ""}
             </span>
             <button
               type="button"
               onClick={allSelected ? onClearAll : onSelectAll}
-              className="text-[11px] text-primary hover:underline"
+              className="text-xs text-primary hover:underline"
             >
               {allSelected ? "Desmarcar todas" : "Selecionar todas"}
             </button>
@@ -99,7 +99,7 @@ export function AccountMultiSelect({
                     >
                       <Checkbox checked={checked} onCheckedChange={() => onToggle(acc.id)} />
                       <span className="text-sm truncate flex-1">{acc.label}</span>
-                      <span className="text-[11px] text-muted-foreground font-mono shrink-0">
+                      <span className="text-xs text-muted-foreground font-mono shrink-0">
                         {acc.account_id}
                       </span>
                     </label>
@@ -158,7 +158,7 @@ function SelectedTags({ accounts, selectedIds, onRemove, onClearAll }: SelectedT
         <button
           type="button"
           onClick={onClearAll}
-          className="text-[11px] text-muted-foreground hover:text-destructive transition-colors"
+          className="text-xs text-muted-foreground hover:text-destructive transition-colors"
         >
           Limpar todas
         </button>

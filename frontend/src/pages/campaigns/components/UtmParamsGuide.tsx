@@ -70,7 +70,7 @@ export function UtmParamsGuide() {
           <div className="flex items-center justify-between">
             <div>
               <h4 className="text-sm font-semibold">Parâmetros UTM</h4>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Parâmetros de URL para o Meta Ads
               </p>
             </div>
@@ -97,12 +97,12 @@ export function UtmParamsGuide() {
           {/* Full template (copyable block) */}
           <button
             onClick={handleCopy}
-            className="w-full text-left rounded-lg bg-muted/70 border border-border/50
-                       p-3 text-[11px] font-mono leading-relaxed text-foreground/80
+            className="w-full text-left rounded-lg bg-muted/70 border border-border/60
+                       p-3 text-xs font-mono leading-relaxed text-foreground/80
                        break-all cursor-pointer hover:border-primary/40 hover:bg-muted
                        transition-colors group"
           >
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-sans font-medium block mb-1.5">
+            <span className="text-xs text-muted-foreground font-sans font-medium block mb-1.5">
               Clique para copiar
             </span>
             {META_UTM}
@@ -116,14 +116,14 @@ export function UtmParamsGuide() {
                 className="flex items-start gap-2 rounded-md px-2 py-1.5
                            hover:bg-muted/40 transition-colors"
               >
-                <code className="shrink-0 text-[11px] font-semibold text-primary bg-primary/10 rounded px-1.5 py-0.5">
+                <code className="shrink-0 text-xs font-semibold text-primary bg-primary/10 rounded px-1.5 py-0.5">
                   {p.key}
                 </code>
                 <div className="min-w-0">
-                  <p className="text-[11px] font-mono text-foreground/70 truncate">
+                  <p className="text-xs font-mono text-foreground/70 truncate">
                     {p.value}
                   </p>
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {p.desc}
                   </p>
                 </div>
@@ -134,7 +134,7 @@ export function UtmParamsGuide() {
 
           {/* Tip */}
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-            <p className="text-[10px] text-primary/80 leading-relaxed">
+            <p className="text-xs text-primary/80 leading-relaxed">
               <strong>Dica:</strong> O formato <code className="font-semibold">name|id</code>{" "}
               permite rastrear vendas pelo ID da campanha, mesmo se o nome mudar.
               Vendas sem ID são rastreadas pelo nome (fallback).

@@ -26,7 +26,7 @@ export function CampaignActions({ campaign, onToggle, onAdjustBudget }: Campaign
           checked={isActive}
           onCheckedChange={() => onToggle?.(campaign.id)}
         />
-        <span className={cn("text-[10px] font-medium min-w-[28px]",
+        <span className={cn("text-xs font-medium min-w-[28px]",
           isActive ? "text-[var(--color-success)]" : "text-muted-foreground"
         )}>
           {isActive ? "ON" : "OFF"}
@@ -34,7 +34,7 @@ export function CampaignActions({ campaign, onToggle, onAdjustBudget }: Campaign
       </div>
 
       {/* Budget adjust */}
-      <div className="flex items-center gap-0.5 border border-border/50 rounded-md">
+      <div className="flex items-center gap-0.5 border border-border/60 rounded-md">
         <Button
           variant="ghost"
           size="icon-xs"
@@ -43,7 +43,7 @@ export function CampaignActions({ campaign, onToggle, onAdjustBudget }: Campaign
         >
           <RiSubtractLine className="size-3" />
         </Button>
-        <span className="text-[10px] font-medium tabular-nums px-1 min-w-[40px] text-center">
+        <span className="text-xs font-medium tabular-nums px-1 min-w-[40px] text-center">
           {fmt(campaign.budget)}
         </span>
         <Button

@@ -91,7 +91,7 @@ export function AddAccountModal({
       <DialogContent className="sm:max-w-[460px] max-h-[80vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>
-            {isDuplicate ? "Duplicar Conta" : "Adicionar Conta"}
+            {isDuplicate ? "Duplicar conta" : "Adicionar conta"}
           </DialogTitle>
           <DialogDescription>
             {isDuplicate

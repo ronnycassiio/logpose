@@ -59,7 +59,7 @@ export function AccountStep({
     <>
       <Card>
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg">Configuração Inicial</CardTitle>
+          <CardTitle className="text-lg">Configuração inicial</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1.5">
@@ -74,9 +74,9 @@ export function AccountStep({
           </div>
 
           {/* Vídeo + Checkout */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
             <SelectableField
-              label="Vídeo VTurb (Opcional)"
+              label="Vídeo VTurb (opcional)"
               hint="VSL ou vídeo utilizado na campanha."
               icon={<RiVideoLine className="size-4" />}
               selectedId={form.videoId}
@@ -86,7 +86,7 @@ export function AccountStep({
               onClear={() => { onUpdate("videoId", ""); onUpdate("videoLabel", ""); }}
             />
             <SelectableField
-              label="Checkout (Opcional)"
+              label="Checkout (opcional)"
               hint="Ao definir, o produto é vinculado automaticamente."
               icon={<RiShoppingCart2Line className="size-4" />}
               selectedId={form.checkoutId}
@@ -100,7 +100,7 @@ export function AccountStep({
           {/* Produto */}
           <div className="grid grid-cols-1 gap-4">
             <SelectableField
-              label="Produto (Opcional)"
+              label="Produto (opcional)"
               hint="Definido automaticamente ao selecionar checkout."
               icon={<RiBox3Line className="size-4" />}
               selectedId={form.productId}
@@ -116,14 +116,14 @@ export function AccountStep({
       <DefineVideoModal
         open={videoModalOpen}
         onOpenChange={setVideoModalOpen}
-        campaignName="Nova Campanha"
+        campaignName="Nova campanha"
         currentVideoId={form.videoId}
         onSave={async (id, label) => { onUpdate("videoId", id); onUpdate("videoLabel", label); }}
       />
       <DefineCheckoutModal
         open={checkoutModalOpen}
         onOpenChange={setCheckoutModalOpen}
-        campaignName="Nova Campanha"
+        campaignName="Nova campanha"
         currentCheckoutId={form.checkoutId}
         onSave={async (id, label) => { onUpdate("checkoutId", id); onUpdate("checkoutLabel", label); }}
         onProductResolved={(productId, productName) => {
@@ -134,7 +134,7 @@ export function AccountStep({
       <DefineProductModal
         open={productModalOpen}
         onOpenChange={setProductModalOpen}
-        campaignName="Nova Campanha"
+        campaignName="Nova campanha"
         currentProductId={form.productId}
         onSave={async (id, label) => { onUpdate("productId", id); onUpdate("productLabel", label); }}
       />

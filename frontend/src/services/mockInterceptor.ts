@@ -431,7 +431,6 @@ export async function getMockData(endpoint: string, _options?: any): Promise<any
         ...f,
         stages: [
           { name: "Eventos Gerados", value: f.stages[3]?.value || 100 },
-          { name: "Mensagens Enviadas", value: Math.floor((f.stages[3]?.value || 100) * 0.8) },
           { name: "Recuperados", value: Math.floor((f.stages[3]?.value || 100) * 0.15), revenue: Math.floor((f.stages[3]?.value || 100) * 0.15) * 197 }
         ]
       }));

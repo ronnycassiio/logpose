@@ -43,14 +43,14 @@ export function AddProductModal({ open, onOpenChange, onAdd }: AddProductModalPr
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Novo Produto</DialogTitle>
+          <DialogTitle>Novo produto</DialogTitle>
           <DialogDescription>
             Cadastre o produto e depois adicione checkouts por plataforma.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="prod-name">Nome do Produto</Label>
+            <Label htmlFor="prod-name">Nome do produto</Label>
             <Input
               id="prod-name"
               placeholder="Ex: Ebook Fitness"
@@ -61,7 +61,7 @@ export function AddProductModal({ open, onOpenChange, onAdd }: AddProductModalPr
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="prod-logo">Logo do Produto (URL)</Label>
+            <Label htmlFor="prod-logo">Logo do produto (URL)</Label>
             <Input
               id="prod-logo"
               placeholder="https://exemplo.com/logo.png"
@@ -69,7 +69,7 @@ export function AddProductModal({ open, onOpenChange, onAdd }: AddProductModalPr
               onChange={(e) => setLogoUrl(e.target.value)}
             />
             {logoUrl.trim() && (
-              <div className="flex items-center justify-center p-3 rounded-lg border border-border/50 bg-muted/30">
+              <div className="flex items-center justify-center p-3 rounded-lg border border-border/60 bg-muted/30">
                 <img
                   src={logoUrl}
                   alt="Preview"

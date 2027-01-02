@@ -83,7 +83,7 @@ export function VturbTable({ accounts, isLoading, onDelete }: VturbTableProps) {
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      className="text-destructive hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive"
                       onClick={() => onDelete(account)}
                     >
                       <RiDeleteBinLine className="size-4" />

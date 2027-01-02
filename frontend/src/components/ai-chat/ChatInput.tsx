@@ -31,7 +31,7 @@ export function ChatInput({ onSend, isLoading }: ChatInputProps) {
   };
 
   return (
-    <div className="border-t border-border/40 px-3 py-2.5 bg-card">
+    <div className="border-t border-border/60 px-3 py-2.5 bg-card">
       <div className="flex items-end gap-2">
         <textarea
           ref={textareaRef}

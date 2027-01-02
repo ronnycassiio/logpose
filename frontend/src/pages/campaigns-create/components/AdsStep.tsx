@@ -47,7 +47,7 @@ export function AdsStep({ form, onUpdate, onAddAd, onUpdateAd, onRemoveAd, onUpd
       <Card>
         <CardContent className="py-4 flex items-center justify-between">
           <div>
-            <Label className="font-medium">Modo em Massa</Label>
+            <Label className="font-medium">Modo em massa</Label>
             <p className="text-xs text-muted-foreground mt-0.5">
               {form.batchMode
                 ? "Mesmo texto, título, link e UTM para todos os criativos"

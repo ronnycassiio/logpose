@@ -94,7 +94,7 @@ export function SettingsDrawer({
                 <div key={cost.id} className="flex items-center gap-2">
                   <span className="flex-1 text-sm truncate">{cost.name}</span>
                   <div className="relative w-28">
-                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">R$</span>
+                    <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
                     <Input
                       type="number" aria-label={`Valor mensal de ${cost.name}`} value={cost.amount}
                       onChange={(e) => handleUpdateAmount(cost.id, e.target.value)}
@@ -122,7 +122,7 @@ export function SettingsDrawer({
                 className="h-9 text-sm flex-1"
               />
               <div className="relative min-w-0">
-                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-muted-foreground">R$</span>
+                <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">R$</span>
                 <Input
                   id="cost-amount" type="number" placeholder="0" value={newAmount}
                   onChange={(e) => setNewAmount(e.target.value)}
@@ -135,9 +135,9 @@ export function SettingsDrawer({
               </Button>
             </div>
 
-            <div className="flex items-center justify-between border-t border-border/30 pt-3">
+            <div className="flex items-center justify-between border-t border-border/60 pt-3">
               <span className="text-sm font-medium text-muted-foreground">Total mensal</span>
-              <span className="text-base font-bold tabular-nums">{fmt(total)}</span>
+              <span className="text-base font-semibold tabular-nums">{fmt(total)}</span>
             </div>
           </section>
 

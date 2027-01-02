@@ -75,11 +75,11 @@ export function DateFilterBadge({ filter, onChange }: DateFilterBadgeProps) {
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-150",
+            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150",
             "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             isActive
               ? "bg-primary/15 text-primary border-primary/30 hover:bg-primary/20"
-              : "bg-muted/40 text-muted-foreground border-border/50 hover:bg-muted/70 hover:text-foreground"
+              : "bg-muted/40 text-muted-foreground border-border/60 hover:bg-muted/70 hover:text-foreground"
           )}
         >
           <RiCalendarLine className="size-3.5" />
@@ -119,7 +119,7 @@ export function DateFilterBadge({ filter, onChange }: DateFilterBadgeProps) {
             );
           })}
 
-          <div className="border-t border-border/40 my-1" />
+          <div className="border-t border-border/60 my-1" />
 
           <button
             onClick={handleCustomToggle}
@@ -136,10 +136,10 @@ export function DateFilterBadge({ filter, onChange }: DateFilterBadgeProps) {
         </div>
 
         {showCustom && (
-          <div className="border-t border-border/40 mt-1 pt-2 px-1 pb-1 space-y-2">
+          <div className="border-t border-border/60 mt-1 pt-2 px-1 pb-1 space-y-2">
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Início</label>
+                <label className="text-xs text-muted-foreground font-medium">Início</label>
                 <Input
                   type="date"
                   lang="pt-BR"
@@ -150,7 +150,7 @@ export function DateFilterBadge({ filter, onChange }: DateFilterBadgeProps) {
                 />
               </div>
               <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Fim</label>
+                <label className="text-xs text-muted-foreground font-medium">Fim</label>
                 <Input
                   type="date"
                   lang="pt-BR"

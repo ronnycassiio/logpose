@@ -76,12 +76,12 @@ export function CampaignsInlineFilters({
   };
 
   return (
-    <div className="rounded-xl border border-border/50 bg-card/80 backdrop-blur-sm p-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
+    <div className="rounded-xl border border-border/60 bg-card p-4 space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold">Filtros Avançados</h3>
+          <h3 className="text-sm font-semibold">Filtros avançados</h3>
           {activeCount > 0 && (
-            <Badge className="bg-primary/15 text-primary border-transparent text-[10px] px-1.5 py-0">
+            <Badge className="bg-primary/15 text-primary border-transparent text-xs px-1.5 py-0">
               {activeCount} {activeCount === 1 ? "ativo" : "ativos"}
             </Badge>
           )}

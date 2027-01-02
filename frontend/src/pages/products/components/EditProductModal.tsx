@@ -46,7 +46,7 @@ export function EditProductModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[520px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Editar Produto</DialogTitle>
+          <DialogTitle>Editar produto</DialogTitle>
           <DialogDescription>
             Altere o nome, logo ou nomes na plataforma do produto.
           </DialogDescription>
@@ -54,7 +54,7 @@ export function EditProductModal({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="edit-prod-name">Nome do Produto</Label>
+            <Label htmlFor="edit-prod-name">Nome do produto</Label>
             <Input
               id="edit-prod-name"
               placeholder="Ex: Ebook Fitness"
@@ -65,7 +65,7 @@ export function EditProductModal({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="edit-prod-logo">Logo do Produto (URL)</Label>
+            <Label htmlFor="edit-prod-logo">Logo do produto (URL)</Label>
             <Input
               id="edit-prod-logo"
               placeholder="https://exemplo.com/logo.png"
@@ -73,7 +73,7 @@ export function EditProductModal({
               onChange={(e) => setLogoUrl(e.target.value)}
             />
             {logoUrl.trim() && (
-              <div className="flex items-center justify-center p-3 rounded-lg border border-border/50 bg-muted/30">
+              <div className="flex items-center justify-center p-3 rounded-lg border border-border/60 bg-muted/30">
                 <img
                   src={logoUrl}
                   alt="Preview"

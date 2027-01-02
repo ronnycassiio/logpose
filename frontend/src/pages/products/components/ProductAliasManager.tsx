@@ -109,7 +109,7 @@ export function ProductAliasManager({ productId }: ProductAliasManagerProps) {
     <div className="space-y-3">
       <div className="space-y-1">
         <div className="flex items-center justify-between">
-          <Label>Nomes na Plataforma</Label>
+          <Label>Nomes na plataforma</Label>
           <Button
             type="button"
             size="sm"

@@ -1,3 +1,4 @@
+import { fmtFull } from "@/utils/format";
 import { useState, useEffect } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -57,21 +58,21 @@ export function ReasonModal({ item, onClose, onSaved }: ReasonModalProps) {
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
           <DialogTitle>
-            {item?.reason_code ? "Editar Motivo" : "Registrar Motivo"}
+            {item?.reason_code ? "Editar motivo" : "Registrar motivo"}
           </DialogTitle>
           <p className="text-sm text-muted-foreground">
             {isChargeback ? "Chargeback" : "Reembolso"} de{" "}
             <span className="font-medium text-foreground">
-              R$ {item?.amount.toFixed(2)}
+              {fmtFull(item?.amount ?? 0)}
             </span>
             {item?.product_name && (
-              <> — {item.product_name}</>
+              <>, {item.product_name}</>
             )}
           </p>
         </DialogHeader>
 
         <div className="space-y-3 py-2">
-          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <Label className="text-xs font-medium text-muted-foreground">
             Selecione o motivo
           </Label>
           <div className="space-y-1.5">
@@ -80,10 +81,10 @@ export function ReasonModal({ item, onClose, onSaved }: ReasonModalProps) {
                 key={opt.code}
                 onClick={() => setSelected(opt.code)}
                 className={cn(
-                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border text-sm text-left transition-all duration-150",
+                  "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg border text-sm text-left transition-colors duration-150",
                   selected === opt.code
                     ? "border-primary/50 bg-primary/5 text-foreground"
-                    : "border-border/50 hover:border-border hover:bg-muted/30 text-muted-foreground"
+                    : "border-border/60 hover:border-border hover:bg-muted/30 text-muted-foreground"
                 )}
               >
                 <div
@@ -127,7 +128,7 @@ export function ReasonModal({ item, onClose, onSaved }: ReasonModalProps) {
             onClick={handleSave}
             disabled={!selected || saving || (selected === "other" && !customText.trim())}
           >
-            {saving ? "Salvando..." : "Salvar Motivo"}
+            {saving ? "Salvando..." : "Salvar motivo"}
           </Button>
         </DialogFooter>
       </DialogContent>

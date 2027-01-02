@@ -21,9 +21,9 @@ export function IndividualFields({
 }: IndividualFieldsProps) {
   return (
     <>
-      {/* Texto Principal */}
+      {/* Texto principal */}
       <div className="space-y-1.5">
-        <Label className="text-xs">Texto Principal</Label>
+        <Label className="text-xs">Texto principal</Label>
         <Textarea
           placeholder="O texto que aparece acima da mídia do anúncio..."
           value={ad.primary_text}
@@ -33,7 +33,7 @@ export function IndividualFields({
       </div>
 
       {/* Título + Descrição */}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2 sm:gap-3">
         <div className="space-y-1.5">
           <Label className="text-xs">Título</Label>
           <Input
@@ -54,13 +54,13 @@ export function IndividualFields({
         </div>
       </div>
 
-      {/* Link de Destino */}
+      {/* Link de destino */}
       <LinkInput
         value={ad.link}
         onChange={(v) => onUpdate({ link: v })}
       />
 
-      {/* Esconder Anúncio — display link */}
+      {/* Esconder anúncio — display link */}
       <HiddenAdToggle
         value={ad.display_url}
         onChange={(v) => onUpdate({ display_url: v })}
@@ -87,7 +87,7 @@ export function IndividualFields({
         <div className="flex items-center justify-between">
           <Label className="text-xs">Parâmetros UTM</Label>
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] text-muted-foreground">Parâmetros Adicionais</span>
+            <span className="text-xs text-muted-foreground">Parâmetros adicionais</span>
             <Switch
               checked={showExtra}
               onCheckedChange={(v) => {
@@ -105,13 +105,13 @@ export function IndividualFields({
           disabled
           readOnly
         />
-        <p className="text-[10px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Padrão fixo com macros do Facebook. Sempre incluído automaticamente.
         </p>
 
         {showExtra && (
           <div className="space-y-1.5 pt-1">
-            <Label className="text-xs">Parâmetros Adicionais</Label>
+            <Label className="text-xs">Parâmetros adicionais</Label>
             <Input
               className="font-mono text-xs"
               placeholder="src=cloaker&token=abc123"
@@ -123,7 +123,7 @@ export function IndividualFields({
               onBlur={() => onUpdate({ extra_params: sanitizeExtraParams(ad.extra_params) })}
               autoComplete="off"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Apenas &amp; (sem ?). Parâmetros UTM fixos são ignorados automaticamente.
             </p>
           </div>

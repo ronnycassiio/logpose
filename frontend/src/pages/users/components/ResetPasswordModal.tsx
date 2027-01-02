@@ -55,14 +55,14 @@ export function ResetPasswordModal({ user, onClose, onReset }: ResetPasswordModa
     <Dialog open={!!user} onOpenChange={(o) => !o && handleClose()}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Redefinir Senha</DialogTitle>
+          <DialogTitle>Redefinir senha</DialogTitle>
           <DialogDescription>
             Defina uma nova senha para <span className="font-medium text-foreground">{user?.name}</span>.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="reset-password">Nova Senha</Label>
+            <Label htmlFor="reset-password">Nova senha</Label>
             <div className="relative">
               <Input
                 id="reset-password"
@@ -83,7 +83,7 @@ export function ResetPasswordModal({ user, onClose, onReset }: ResetPasswordModa
             </div>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="reset-confirm">Confirmar Senha</Label>
+            <Label htmlFor="reset-confirm">Confirmar senha</Label>
             <Input
               id="reset-confirm"
               type={show ? "text" : "password"}

@@ -78,9 +78,9 @@ function ResultCard({ icon, label, value }: { icon: React.ReactNode; label: stri
     <div className="rounded-lg bg-muted/50 p-3 text-center">
       <div className="flex items-center justify-center gap-1.5 text-muted-foreground mb-1">
         {icon}
-        <span className="text-[10px] font-medium uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-medium">{label}</span>
       </div>
-      <p className="text-xl font-bold">{value}</p>
+      <p className="text-xl font-semibold">{value}</p>
     </div>
   );
 }

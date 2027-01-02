@@ -58,7 +58,7 @@ export function IndividualEditPanel({ form, onUpdateAd }: IndividualEditPanelPro
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2">
-          Edição Individual
+          Edição individual
           <span className="text-xs font-normal text-muted-foreground">
             Personalize cada criativo separadamente
           </span>

@@ -49,16 +49,16 @@ export default function UtmsPage() {
   return (
     <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <PageHeader title="UTMs" />
-      <UtmScriptSection copy={(text) => void copy(text)} />
-      <div className="grid items-start gap-3 xl:grid-cols-2">
+      <UtmScriptSection copy={(text) => void copy(text)} left={
         <Card>
           <CardHeader><CardTitle>Meta Ads</CardTitle></CardHeader>
           <CardContent className="space-y-3">
             <p className="text-sm text-muted-foreground">Cole estes parâmetros no campo de parâmetros de URL do anúncio. A Meta preenche os IDs da campanha, do conjunto e do anúncio.</p>
-            <Textarea aria-label="Parâmetros de URL do Meta Ads" readOnly value={META_UTM} rows={4} className="break-all font-mono text-xs" />
+            <pre className="whitespace-pre-wrap break-all rounded-md bg-muted px-3 py-3 font-mono text-[13px] leading-5">{META_UTM}</pre>
             <Button type="button" onClick={() => void copy(META_UTM)}>Copiar parâmetros</Button>
           </CardContent>
         </Card>
+      } right={
         <Card>
           <CardHeader><CardTitle>Link orgânico ou personalizado</CardTitle></CardHeader>
           <CardContent>
@@ -86,7 +86,7 @@ export default function UtmsPage() {
             </div>}
           </CardContent>
         </Card>
-      </div>
+      } />
     </div>
   );
 }

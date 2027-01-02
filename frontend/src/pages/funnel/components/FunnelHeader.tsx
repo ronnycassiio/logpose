@@ -115,7 +115,7 @@ function FunnelTabs({
           onClick={() => onViewModeChange(mode)}
           className={cn(
             "gap-1.5 text-xs rounded-md",
-            viewMode === mode && "bg-card shadow-sm",
+            viewMode === mode && "bg-accent text-accent-foreground hover:bg-accent",
           )}
         >
           <Icon className="size-3.5" />

@@ -1,5 +1,5 @@
+import { SettingRow } from "./SettingRow";
 import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,7 +11,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { RiDeleteBin2Line, RiAlertLine } from "@remixicon/react";
 import { resetSales } from "@/services/advancedSettings";
 import { toast } from "sonner";
 
@@ -42,9 +41,9 @@ export function ResetSalesCard() {
       await resetSales();
       setOpen(false);
       setConfirmText("");
-      toast.success("Todos os dados foram resetados com sucesso.");
+      toast.success("Todos os dados foram apagados");
     } catch {
-      toast.error("Erro ao resetar vendas. Tente novamente.");
+      toast.error("Não foi possível apagar os dados. Tente de novo.");
     } finally {
       setLoading(false);
     }
@@ -52,52 +51,14 @@ export function ResetSalesCard() {
 
   return (
     <>
-      <Card className="border-destructive/30">
-        <CardHeader className="pb-4">
-          <div className="flex items-center gap-3">
-            <div className="rounded-lg bg-destructive/10 p-2">
-              <RiDeleteBin2Line className="size-5 text-destructive" />
-            </div>
-            <div className="flex-1">
-              <CardTitle className="text-base">Zona de Perigo</CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                Ações irreversíveis que afetam todos os dados
-              </p>
-            </div>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div className="flex items-center justify-between rounded-lg border border-destructive/30 bg-destructive/5 p-4">
-            <div className="space-y-0.5">
-              <p className="text-sm font-medium">Resetar todos os dados</p>
-              <p className="text-xs text-muted-foreground">
-                Remove permanentemente vendas, produtos, recuperações e clientes
-              </p>
-            </div>
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={handleOpen}
-              className="shrink-0 ml-4"
-            >
-              <RiDeleteBin2Line className="size-4 mr-1.5" />
-              Resetar
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+      <SettingRow title="Apagar todos os dados" text="Remove vendas, clientes, recuperações e produtos. Não pode ser desfeito.">
+        <Button variant="outline" size="sm" className="text-destructive hover:text-destructive" onClick={handleOpen}>Apagar dados</Button>
+      </SettingRow>
 
       <Dialog open={open} onOpenChange={handleClose}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <div className="flex items-center gap-3 mb-1">
-              <div className="rounded-lg bg-destructive/10 p-2">
-                <RiAlertLine className="size-5 text-destructive" />
-              </div>
-              <DialogTitle className="text-destructive">
-                Resetar todos os dados
-              </DialogTitle>
-            </div>
+            <DialogTitle>Apagar todos os dados</DialogTitle>
             <DialogDescription className="text-sm leading-relaxed">
               Esta ação é{" "}
               <span className="font-semibold text-foreground">
@@ -116,7 +77,7 @@ export function ResetSalesCard() {
           <div className="space-y-2 py-2">
             <Label htmlFor="reset-confirm" className="text-sm font-medium">
               Digite{" "}
-              <span className="font-mono text-destructive font-bold">
+              <span className="font-mono font-semibold">
                 {CONFIRM_WORD}
               </span>{" "}
               para continuar:
@@ -141,7 +102,7 @@ export function ResetSalesCard() {
               onClick={handleReset}
               disabled={!isConfirmValid || loading}
             >
-              {loading ? "Resetando..." : "Resetar tudo"}
+              {loading ? "Apagando..." : "Apagar tudo"}
             </Button>
           </DialogFooter>
         </DialogContent>

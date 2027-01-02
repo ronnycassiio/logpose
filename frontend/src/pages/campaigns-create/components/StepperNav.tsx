@@ -1,77 +1,31 @@
-import {
-  RiCheckLine,
-  RiBankLine,
-  RiMegaphoneLine,
-  RiFocus2Line,
-  RiBrushLine,
-  RiTaskLine,
-} from "@remixicon/react";
-import type { ComponentType } from "react";
+import { RiCheckLine } from "@remixicon/react";
+import { cn } from "@/lib/utils";
 
-interface Step {
-  label: string;
-  icon: ComponentType<{ className?: string }>;
-}
-
-const STEPS: Step[] = [
-  { label: "Conta", icon: RiBankLine },
-  { label: "Campanha", icon: RiMegaphoneLine },
-  { label: "Conjunto", icon: RiFocus2Line },
-  { label: "Anúncios", icon: RiBrushLine },
-  { label: "Revisão", icon: RiTaskLine },
-];
+const STEPS = ["Conta", "Campanha", "Conjunto", "Anúncios", "Revisão"];
 
 interface StepperNavProps {
   currentStep: number;
-  /** O step mais alto que o usuário já completou/pode acessar */
+  /** O passo mais alto que o usuário já pode acessar */
   maxReachedStep: number;
   onStepClick: (step: number) => void;
 }
 
 export function StepperNav({ currentStep, maxReachedStep, onStepClick }: StepperNavProps) {
   return (
-    <div className="flex items-center gap-1 w-full">
-      {STEPS.map((step, index) => {
-        const isActive = index === currentStep;
-        const isCompleted = index < currentStep;
-        const isDisabled = index > maxReachedStep;
-        const Icon = step.icon;
-
-        return (
-          <div key={step.label} className="flex items-center flex-1">
-            <button
-              onClick={() => !isDisabled && onStepClick(index)}
-              disabled={isDisabled}
-              className={`
-                flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium
-                transition-all duration-200 w-full justify-center
-                ${isActive
-                  ? "bg-primary text-primary-foreground shadow-md"
-                  : isCompleted
-                    ? "bg-primary/10 text-primary hover:bg-primary/20"
-                    : isDisabled
-                      ? "bg-muted/30 text-muted-foreground/40 cursor-not-allowed"
-                      : "bg-muted/50 text-muted-foreground hover:bg-muted"
-                }
-              `}
-            >
-              {isCompleted ? (
-                <RiCheckLine className="size-4" />
-              ) : (
-                <Icon className="size-4" />
-              )}
-              <span className="hidden sm:inline">{step.label}</span>
+    <nav aria-label="Passos da campanha" className="rounded-lg bg-card px-2">
+      <ol className="flex">
+        {STEPS.map((label, index) => {
+          const active = index === currentStep;
+          return <li key={label} className="flex-1">
+            <button type="button" aria-current={active ? "step" : undefined} disabled={index > maxReachedStep} onClick={() => onStepClick(index)}
+              className={cn("flex h-12 w-full items-center justify-center gap-2 border-b-2 border-transparent text-sm transition-colors focus-visible:outline-2 focus-visible:outline-ring",
+                active ? "border-primary font-medium text-foreground" : "text-muted-foreground enabled:hover:text-foreground disabled:opacity-50")}>
+              {index < currentStep ? <RiCheckLine aria-hidden className="size-4 text-primary" /> : <span className="tabular-nums">{index + 1}</span>}
+              <span className={active ? "" : "max-sm:hidden"}>{label}</span>
             </button>
-            {index < STEPS.length - 1 && (
-              <div
-                className={`h-px w-4 mx-1 shrink-0 ${
-                  isCompleted ? "bg-primary/40" : "bg-border"
-                }`}
-              />
-            )}
-          </div>
-        );
-      })}
-    </div>
+          </li>;
+        })}
+      </ol>
+    </nav>
   );
 }

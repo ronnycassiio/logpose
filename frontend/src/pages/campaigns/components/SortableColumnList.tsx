@@ -40,7 +40,7 @@ export function SortableColumnList({ items, onReorder }: SortableColumnListProps
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
-        <div className="rounded-lg border border-border/40 p-1 space-y-0.5">
+        <div className="rounded-lg border border-border/60 p-1 space-y-0.5">
           {items.map((col) => (
             <SortableColumnItem key={col} id={col} />
           ))}

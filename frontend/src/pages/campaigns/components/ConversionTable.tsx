@@ -39,8 +39,8 @@ export function ConversionTable({ campaigns, conversionData }: ConversionTablePr
   return (
     <Card className="premium-table">
       <CardContent className="p-0">
-        <div className="flex items-center px-4 py-2.5 border-b border-border/40">
-          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+        <div className="flex items-center px-4 py-2.5 border-b border-border/60">
+          <span className="text-xs font-medium text-muted-foreground">
             Conversão & Financeiro
           </span>
         </div>
@@ -116,7 +116,7 @@ function ConversionRow({ campaign, conv }: { campaign: CampaignData; conv: Campa
       </TableCell>
       <TableCell className="text-right tabular-nums font-medium">{fmt(conv.total_transactions)}</TableCell>
       <CountCell count={conv.approved_count} revenue={conv.approved_revenue} />
-      <CountCell count={conv.pending_count} revenue={conv.pending_revenue} color="text-amber-500" />
+      <CountCell count={conv.pending_count} revenue={conv.pending_revenue} color="text-muted-foreground" />
       <CountCell count={conv.refunded_count} revenue={conv.refunded_revenue} color="text-destructive" />
       <CountCell count={conv.chargeback_count} revenue={conv.chargeback_revenue} color="text-destructive" />
       <CountCell count={conv.trial_count} revenue={conv.trial_revenue} color="text-chart-3" />
@@ -139,7 +139,7 @@ function CountCell({ count, revenue, color = "" }: { count: number; revenue: num
       <div className="flex flex-col items-end">
         <span className={cn("font-medium", count > 0 && color)}>{fmt(count)}</span>
         {count > 0 && (
-          <span className={cn("text-[10px] opacity-70", color || "text-muted-foreground")}>
+          <span className={cn("text-xs opacity-70", color || "text-muted-foreground")}>
             {fmtMoney(revenue)}
           </span>
         )}

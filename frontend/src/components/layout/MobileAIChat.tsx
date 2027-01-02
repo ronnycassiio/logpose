@@ -156,7 +156,7 @@ function MobileAIChatHeader({
   onClear: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-b border-border/40 bg-card">
+    <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-card">
       <div className="flex items-center gap-3">
         <button
           onClick={onClose}
@@ -165,13 +165,13 @@ function MobileAIChatHeader({
           <RiArrowLeftLine className="size-5" />
         </button>
         <div className="flex items-center gap-2.5">
-          <div className="rounded-lg bg-blue-500/10 p-1.5">
-            <RiMessageAi3Line className="size-4 text-blue-500" />
+          <div className="rounded-lg bg-accent p-1.5">
+            <RiMessageAi3Line className="size-4 text-primary" />
           </div>
           <div>
             <h3 className="text-sm font-semibold">GPTracking AI</h3>
-            <p className="text-[10px] text-muted-foreground">
-              Assistente Inteligente
+            <p className="text-xs text-muted-foreground">
+              Assistente inteligente
             </p>
           </div>
         </div>

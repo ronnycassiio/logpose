@@ -70,14 +70,14 @@ export function AddGeminiModal({ open, onOpenChange, onAdd, isLoading }: AddGemi
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Chave Gemini</DialogTitle>
+          <DialogTitle>Adicionar chave Gemini</DialogTitle>
           <DialogDescription>
             Insira o nome, a API Key e selecione o modelo desejado
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="gemini-name">Nome de Identificação</Label>
+            <Label htmlFor="gemini-name">Nome de identificação</Label>
             <Input
               id="gemini-name"
               placeholder="Ex: Minha Chave Principal"
@@ -152,10 +152,10 @@ export function AddGeminiModal({ open, onOpenChange, onAdd, isLoading }: AddGemi
             </Popover>
           </div>
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
+            <p className="text-xs font-medium text-muted-foreground mb-1">
               Como obter a API Key
             </p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Acesse o Google AI Studio → Get API Key → Create API Key → Copie e cole no campo acima.
             </p>
           </div>

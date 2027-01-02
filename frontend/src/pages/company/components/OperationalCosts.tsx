@@ -46,7 +46,7 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center gap-2">
           <RiToolsLine className="size-4 text-primary" />
-          Custos Operacionais
+          Custos operacionais
         </CardTitle>
         <CardDescription>
           Gastos fixos mensais — subtraídos do cálculo de ROI e lucro real
@@ -82,7 +82,7 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
         </div>
 
         {/* Add new */}
-        <div className="flex items-center gap-2 border-t border-border/30 pt-4">
+        <div className="flex items-center gap-2 border-t border-border/60 pt-4">
           <Input
             placeholder="Nome do custo"
             value={newName}
@@ -113,11 +113,11 @@ export function OperationalCosts({ costs, onCostsChange }: OperationalCostsProps
         </div>
 
         {/* Total */}
-        <div className="flex items-center justify-between border-t border-border/30 pt-3">
+        <div className="flex items-center justify-between border-t border-border/60 pt-3">
           <span className="text-sm font-medium text-muted-foreground">
             Total mensal
           </span>
-          <span className="text-base font-bold tabular-nums">{fmtCompact(total)}</span>
+          <span className="text-base font-semibold tabular-nums">{fmtCompact(total)}</span>
         </div>
       </CardContent>
     </Card>

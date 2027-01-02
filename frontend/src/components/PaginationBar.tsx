@@ -25,7 +25,7 @@ export function PaginationBar({
   const pages = generatePageNumbers(page, totalPages);
 
   return (
-    <div className="flex items-center justify-between px-4 py-3 border-t border-border/40">
+    <div className="flex items-center justify-between px-4 py-3 border-t border-border/60">
       <span className="text-xs text-muted-foreground tabular-nums">
         {start}–{end} de {total} {label}
       </span>

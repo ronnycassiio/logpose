@@ -46,15 +46,15 @@ export function ChangePasswordForm() {
   };
 
   return (
-    <Card className="border-border/50">
+    <Card className="border-border/60">
       <CardHeader className="pb-4">
-        <CardTitle className="text-base">Alterar Senha</CardTitle>
+        <CardTitle className="text-base">Alterar senha</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleChangePassword} className="space-y-4">
           <PasswordField
             id="new-pw"
-            label="Nova Senha"
+            label="Nova senha"
             placeholder="Mínimo 6 caracteres"
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
@@ -63,7 +63,7 @@ export function ChangePasswordForm() {
           />
           <PasswordField
             id="confirm-pw"
-            label="Confirmar Nova Senha"
+            label="Confirmar nova senha"
             placeholder="Repita a nova senha"
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
@@ -72,13 +72,13 @@ export function ChangePasswordForm() {
           />
 
           {message.text && (
-            <p className={`text-sm ${message.type === "success" ? "text-green-500" : "text-destructive"}`}>
+            <p className={`text-sm ${message.type === "success" ? "text-success" : "text-destructive"}`}>
               {message.text}
             </p>
           )}
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Alterando..." : "Alterar Senha"}
+            {loading ? "Alterando..." : "Alterar senha"}
           </Button>
         </form>
       </CardContent>

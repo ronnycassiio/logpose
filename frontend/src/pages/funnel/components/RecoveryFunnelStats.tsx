@@ -44,7 +44,7 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-[160px] sticky left-0 bg-muted/30 z-10">
+                <TableHead className="min-w-[160px] sticky left-0 bg-card z-10">
                   Produto
                 </TableHead>
                 {allStages.map((stage) => (
@@ -63,7 +63,7 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
                 const recuperados = f.stages[1]?.value || 0;
                 const rate = totais > 0
                   ? fmtDecimal((recuperados / totais) * 100)
-                  : "0.0";
+                  : "0,0";
 
                 return (
                   <TableRow key={f.productId}>
@@ -96,13 +96,7 @@ export function RecoveryFunnelStats({ funnels }: RecoveryFunnelStatsProps) {
                     })}
                     <TableCell className="text-right tabular-nums text-sm">
                       <span
-                        className={`font-bold ${
-                          Number(rate) >= 50
-                            ? "text-success"
-                            : Number(rate) >= 20
-                              ? "text-warning"
-                              : "text-destructive"
-                        }`}
+                        className="font-medium"
                       >
                         {rate}%
                       </span>

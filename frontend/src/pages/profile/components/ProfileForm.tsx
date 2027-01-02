@@ -34,9 +34,9 @@ export function ProfileForm() {
   };
 
   return (
-    <Card className="border-border/50">
+    <Card className="border-border/60">
       <CardHeader className="pb-4">
-        <CardTitle className="text-base">Informações Pessoais</CardTitle>
+        <CardTitle className="text-base">Informações pessoais</CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleUpdateProfile} className="space-y-4">
@@ -51,7 +51,7 @@ export function ProfileForm() {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="profile-email">Email</Label>
+            <Label htmlFor="profile-email">E-mail</Label>
             <Input 
               id="profile-email" 
               type="email" 
@@ -63,13 +63,13 @@ export function ProfileForm() {
           </div>
 
           {message.text && (
-            <p className={`text-sm ${message.type === "success" ? "text-green-500" : "text-destructive"}`}>
+            <p className={`text-sm ${message.type === "success" ? "text-success" : "text-destructive"}`}>
               {message.text}
             </p>
           )}
 
           <Button type="submit" disabled={loading}>
-            {loading ? "Salvando..." : "Salvar Alterações"}
+            {loading ? "Salvando..." : "Salvar alterações"}
           </Button>
         </form>
       </CardContent>

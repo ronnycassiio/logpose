@@ -44,7 +44,7 @@ export function BottleneckToolbar({
   return (
     <div className="flex items-center gap-2 flex-wrap">
       {/* Rate mode toggle */}
-      <div className="flex items-center rounded-md border border-border/40 overflow-hidden text-xs">
+      <div className="flex items-center rounded-md border border-border/60 overflow-hidden text-xs">
         <button
           type="button"
           onClick={() => onRateModeChange("previous")}
@@ -54,7 +54,7 @@ export function BottleneckToolbar({
               : "text-muted-foreground hover:bg-muted/60"
           }`}
         >
-          Etapa Anterior
+          Etapa anterior
         </button>
         <button
           type="button"
@@ -65,7 +65,7 @@ export function BottleneckToolbar({
               : "text-muted-foreground hover:bg-muted/60"
           }`}
         >
-          A partir do Clique
+          Desde o clique
         </button>
       </div>
 
@@ -77,7 +77,7 @@ export function BottleneckToolbar({
         className="gap-1.5"
       >
         {showLosses ? <RiEyeOffLine className="size-3" /> : <RiEyeLine className="size-3" />}
-        {showLosses ? "Ocultar Perdas" : "Mostrar Perdas"}
+        {showLosses ? "Ocultar perdas" : "Mostrar perdas"}
       </Button>
 
       {/* Column visibility */}
@@ -91,14 +91,14 @@ export function BottleneckToolbar({
             <RiLayoutColumnLine className="size-3" />
             Colunas
             {hasHidden && (
-              <span className="ml-0.5 text-[10px] opacity-80">
+              <span className="ml-0.5 text-xs opacity-80">
                 ({stageLabels.length - hiddenStages.length}/{stageLabels.length})
               </span>
             )}
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="p-3 space-y-2 w-[200px]">
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+          <p className="text-xs font-semibold text-muted-foreground mb-1">
             Exibir colunas
           </p>
           {stageLabels.map((label) => {

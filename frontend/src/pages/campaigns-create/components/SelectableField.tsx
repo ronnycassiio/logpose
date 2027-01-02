@@ -29,7 +29,7 @@ export function SelectableField({
       ) : (
         <Button
           variant="outline"
-          className="w-full justify-start gap-2 text-muted-foreground"
+          className="border-input bg-transparent w-full justify-start gap-2 text-muted-foreground"
           onClick={onOpen}
         >
           {icon}

@@ -39,7 +39,7 @@ export function InviteLinkModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Convite Criado</DialogTitle>
+          <DialogTitle>Convite criado</DialogTitle>
           <DialogDescription>
             Envie o link abaixo para <span className="font-medium text-foreground">{userName}</span> para
             que configure sua conta.

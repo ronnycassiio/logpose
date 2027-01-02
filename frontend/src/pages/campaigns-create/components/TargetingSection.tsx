@@ -62,7 +62,7 @@ export function TargetingSection({
       </CardHeader>
       <CardContent className="space-y-4">
         {/* País + Idioma */}
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
           <div className="space-y-2">
             <Label>País</Label>
             <Select value={form.country} onValueChange={(v) => onUpdate("country", v)}>
@@ -81,7 +81,7 @@ export function TargetingSection({
                 <Button
                   variant="outline"
                   role="combobox"
-                  className="w-full justify-between font-normal h-9 px-3"
+                  className="border-input bg-transparent w-full justify-between font-normal h-9 px-3"
                 >
                   <span className="truncate text-sm">
                     {getLocaleLabels(form.locales)}
@@ -112,12 +112,12 @@ export function TargetingSection({
         {/* Idade + Gênero */}
         <div className="grid grid-cols-3 gap-4">
           <div className="space-y-2">
-            <Label>Idade Mínima</Label>
+            <Label>Idade mínima</Label>
             <Input type="number" min={18} max={64} value={form.ageMin}
               onChange={(e) => onUpdate("ageMin", parseInt(e.target.value) || 18)} />
           </div>
           <div className="space-y-2">
-            <Label>Idade Máxima</Label>
+            <Label>Idade máxima</Label>
             <Input type="number" min={18} max={65} value={form.ageMax}
               onChange={(e) => onUpdate("ageMax", parseInt(e.target.value) || 65)} />
             <p className="text-xs text-muted-foreground">65 = 65+</p>

@@ -73,15 +73,15 @@ export function AutoImportToggle({
   if (!autoMode) {
     return (
       <div className="flex items-center gap-2 bg-muted/40 rounded-lg px-3 py-2">
-        <RiMagicLine className="size-4 text-blue-500 shrink-0" />
+        <RiMagicLine className="size-4 text-primary shrink-0" />
         <div className="flex-1 min-w-0">
           <Label
             htmlFor="auto-import-toggle"
             className="text-sm font-medium cursor-pointer"
           >
-            Importação Automática
+            Importação automática
           </Label>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Importe todas as contas de um Business Manager
           </p>
         </div>
@@ -96,17 +96,17 @@ export function AutoImportToggle({
   }
 
   return (
-    <div className="space-y-3 bg-blue-500/5 border border-blue-500/20 rounded-lg p-3">
+    <div className="space-y-3 bg-accent border border-border rounded-lg p-3">
       <div className="flex items-center gap-2">
-        <RiMagicLine className="size-4 text-blue-500 shrink-0" />
+        <RiMagicLine className="size-4 text-primary shrink-0" />
         <div className="flex-1 min-w-0">
           <Label
             htmlFor="auto-import-toggle"
             className="text-sm font-medium cursor-pointer"
           >
-            Importação Automática
+            Importação automática
           </Label>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Importe todas as contas de um Business Manager
           </p>
         </div>
@@ -156,17 +156,17 @@ export function AutoImportToggle({
       </div>
 
       {!accessToken.trim() && (
-        <p className="text-[11px] text-amber-500">
+        <p className="text-xs text-muted-foreground">
           Preencha o Access Token acima primeiro
         </p>
       )}
 
       {error && (
-        <p className="text-[11px] text-destructive">{error}</p>
+        <p className="text-xs text-destructive">{error}</p>
       )}
 
       {foundCount !== null && (
-        <p className="text-[11px] text-emerald-500 font-medium">
+        <p className="text-xs text-success font-medium">
           ✓ {foundCount} {foundCount === 1 ? "conta encontrada" : "contas encontradas"} e adicionadas abaixo
         </p>
       )}

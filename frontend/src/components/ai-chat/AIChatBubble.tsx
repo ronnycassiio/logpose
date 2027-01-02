@@ -119,16 +119,16 @@ export function AIChatBubble({
   return (
     <div className="hidden md:block">
       {isOpen && (
-        <div className="fixed bottom-20 right-6 z-50 w-[400px] h-[560px] rounded-2xl border border-border/60 bg-background shadow-2xl flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
+        <div className="fixed bottom-20 right-6 z-50 w-[400px] h-[560px] rounded-2xl border border-border/60 bg-background shadow-md flex flex-col overflow-hidden animate-in slide-in-from-bottom-4 fade-in duration-200">
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 border-b border-border/40 bg-card">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 bg-card">
             <div className="flex items-center gap-2.5">
-              <div className="rounded-lg bg-blue-500/10 p-1.5">
-                <RiMessageAi3Line className="size-4 text-blue-500" />
+              <div className="rounded-lg bg-accent p-1.5">
+                <RiMessageAi3Line className="size-4 text-primary" />
               </div>
               <div>
                 <h3 className="text-sm font-semibold">GPTracking AI</h3>
-                <p className="text-[10px] text-muted-foreground">Assistente Inteligente</p>
+                <p className="text-xs text-muted-foreground">Assistente inteligente</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
@@ -172,7 +172,7 @@ export function AIChatBubble({
       {/* Floating Bubble */}
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="fixed bottom-6 right-6 z-50 rounded-full p-3.5 bg-primary text-primary-foreground shadow-lg hover:shadow-xl transition-all duration-200 hover:scale-105 active:scale-95 group"
+        className="fixed bottom-6 right-6 z-50 rounded-full p-3.5 bg-primary text-primary-foreground shadow-lg hover:shadow-md transition-colors duration-200 active:scale-95 group"
         title={isOpen ? "Fechar assistente" : "Abrir assistente AI"}
       >
         {isOpen ? (

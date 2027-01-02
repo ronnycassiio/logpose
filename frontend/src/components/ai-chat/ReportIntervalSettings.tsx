@@ -61,10 +61,10 @@ export function ReportIntervalSettings({ onIntervalChange }: ReportIntervalSetti
       </PopoverTrigger>
       <PopoverContent align="end" className="w-[240px] p-4 space-y-3 z-[70]">
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+          <p className="text-xs font-semibold text-muted-foreground">
             Relatório automático
           </p>
-          <p className="text-[11px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             Intervalo entre os relatórios do dia
           </p>
         </div>

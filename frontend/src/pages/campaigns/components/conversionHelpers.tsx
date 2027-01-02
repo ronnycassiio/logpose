@@ -19,7 +19,7 @@ export function RateBadge({ rate, good }: { rate: number; good: boolean }) {
     <Badge
       variant="outline"
       className={cn(
-        "text-[10px] font-medium tabular-nums",
+        "text-xs font-medium tabular-nums",
         good
           ? "text-[var(--color-success)] border-[var(--color-success)]/30"
           : "text-destructive border-destructive/30",

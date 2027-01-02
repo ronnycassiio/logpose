@@ -25,7 +25,7 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
     <Card>
       <CardHeader className="pb-3">
         <CardTitle className="text-sm flex items-center gap-2">
-          Edição em Massa
+          Edição em massa
           {form.ads.length > 0 && (
             <span className="text-xs font-normal text-muted-foreground">
               Aplica para todos os {form.ads.length} criativos
@@ -34,9 +34,9 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Texto Principal */}
+        {/* Texto principal */}
         <div className="space-y-1.5">
-          <Label className="text-xs">Texto Principal</Label>
+          <Label className="text-xs">Texto principal</Label>
           <Textarea
             placeholder="O texto que aparece acima da mídia do anúncio..."
             value={bulk.primary_text}
@@ -46,7 +46,7 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
         </div>
 
         {/* Título + Descrição */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-3 sm:grid-cols-2 sm:gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs">Título</Label>
             <Input
@@ -67,13 +67,13 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
           </div>
         </div>
 
-        {/* Link de Destino */}
+        {/* Link de destino */}
         <LinkInput
           value={bulk.link}
           onChange={(v) => onUpdateBulk({ link: v })}
         />
 
-        {/* Esconder Anúncio — display link */}
+        {/* Esconder anúncio — display link */}
         <HiddenAdToggle
           value={bulk.display_url}
           onChange={(v) => onUpdateBulk({ display_url: v })}
@@ -100,7 +100,7 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
           <div className="flex items-center justify-between">
             <Label className="text-xs">Parâmetros UTM</Label>
             <div className="flex items-center gap-1.5">
-              <span className="text-[10px] text-muted-foreground">Parâmetros Adicionais</span>
+              <span className="text-xs text-muted-foreground">Parâmetros adicionais</span>
               <Switch
                 checked={showExtra}
                 onCheckedChange={(v) => {
@@ -118,14 +118,14 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
             disabled
             readOnly
           />
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Padrão fixo com macros do Facebook. Sempre incluído automaticamente.
           </p>
 
-          {/* Parâmetros Adicionais — editável */}
+          {/* Parâmetros adicionais — editável */}
           {showExtra && (
             <div className="space-y-1.5 pt-1">
-              <Label className="text-xs">Parâmetros Adicionais</Label>
+              <Label className="text-xs">Parâmetros adicionais</Label>
               <Input
                 className="font-mono text-xs"
                 placeholder="src=cloaker&token=abc123"
@@ -137,7 +137,7 @@ export function BulkEditPanel({ form, onUpdateBulk }: BulkEditPanelProps) {
                 onBlur={() => onUpdateBulk({ extra_params: sanitizeExtraParams(bulk.extra_params) })}
                 autoComplete="off"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 Apenas &amp; (sem ?). Parâmetros UTM fixos são ignorados automaticamente.
               </p>
             </div>

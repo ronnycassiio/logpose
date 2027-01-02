@@ -54,13 +54,13 @@ export function UserRowActions({
         {canChangeRole && (
           <DropdownMenuItem onClick={onChangeRole}>
             <RiShieldUserLine className="size-4" />
-            Alterar Nível
+            Alterar nível
           </DropdownMenuItem>
         )}
         {canResetPassword && (
           <DropdownMenuItem onClick={onResetPassword}>
             <RiLockPasswordLine className="size-4" />
-            Redefinir Senha
+            Redefinir senha
           </DropdownMenuItem>
         )}
         {(canChangeRole || canResetPassword) && canDelete && (

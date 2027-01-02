@@ -84,8 +84,8 @@ export function AiInstructionsModal({
 
           {/* Additional prompt */}
           <div className="space-y-2">
-            <Label className="text-sm font-semibold">Instruções Adicionais</Label>
-            <p className="text-[11px] text-muted-foreground">
+            <Label className="text-sm font-semibold">Instruções adicionais</Label>
+            <p className="text-xs text-muted-foreground">
               Qualquer instrução extra que a AI deve seguir ao responder suas perguntas.
             </p>
             <Textarea
@@ -103,14 +103,14 @@ export function AiInstructionsModal({
 
           {/* Tip */}
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-            <p className="text-[11px] text-primary/80 leading-relaxed">
+            <p className="text-xs text-primary/80 leading-relaxed">
               <strong>Dica:</strong> Métricas desativadas usam os benchmarks padrão da AI.
               Ative e defina seus valores para personalizar as análises.
             </p>
           </div>
         </div>
 
-        <DialogFooter className="pt-4 border-t border-border/40">
+        <DialogFooter className="pt-4 border-t border-border/60">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

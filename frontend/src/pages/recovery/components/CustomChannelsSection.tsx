@@ -35,8 +35,8 @@ export function CustomChannelsSection({
     <div className="space-y-3">
       <div className="flex items-center gap-2">
         <div className="h-px flex-1 bg-border/60" />
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground px-1">
-          Canais Personalizados
+        <p className="text-xs font-semibold text-muted-foreground px-1">
+          Canais personalizados
         </p>
         <div className="h-px flex-1 bg-border/60" />
       </div>
@@ -47,13 +47,13 @@ export function CustomChannelsSection({
           {customConfigs.map((cfg) => (
             <div
               key={cfg.channel}
-              className="flex items-center justify-between rounded-lg border border-border/50 bg-muted/30 px-3 py-2"
+              className="flex items-center justify-between rounded-lg border border-border/60 bg-muted/30 px-3 py-2"
             >
               <div>
                 <p className="text-sm font-medium leading-none">
                   {cfg.label || cfg.channel}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   src contém: <code className="bg-muted px-1 rounded">{cfg.keyword}</code>
                 </p>
               </div>
@@ -73,11 +73,11 @@ export function CustomChannelsSection({
 
       {/* Formulário de adição */}
       <div className="rounded-lg border border-dashed border-border/60 p-3 space-y-3">
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           Adicione um canal personalizado (ex: "IA de Recuperação", recuperação específica).
         </p>
         <div className="space-y-1.5">
-          <Label className="text-xs">Nome do Canal</Label>
+          <Label className="text-xs">Nome do canal</Label>
           <Input
             value={form.name}
             onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
@@ -88,7 +88,7 @@ export function CustomChannelsSection({
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">
-            Valor do <code className="bg-muted px-1 rounded text-[10px]">src</code>
+            Valor do <code className="bg-muted px-1 rounded text-xs">src</code>
           </Label>
           <Input
             value={form.keyword}
@@ -106,7 +106,7 @@ export function CustomChannelsSection({
           disabled={isSaving || adding || !form.name.trim() || !form.keyword.trim()}
         >
           <RiAddLine className="size-3.5" />
-          {adding ? "Adicionando..." : "Adicionar Canal"}
+          {adding ? "Adicionando..." : "Adicionar canal"}
         </Button>
       </div>
     </div>

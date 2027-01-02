@@ -30,14 +30,14 @@ export function AiTrainingProfile() {
                 <RiMessageAi3Line className="size-3.5 text-sidebar-primary" />
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-[11px] font-semibold text-sidebar-foreground leading-tight">
+                <p className="text-xs font-semibold text-sidebar-foreground leading-tight">
                   GPTracking AI
                 </p>
-                <p className="text-[10px] text-sidebar-foreground/75 leading-tight">
+                <p className="text-xs text-sidebar-foreground/75 leading-tight">
                   {data.level}
                 </p>
               </div>
-              <span className="text-[11px] font-bold tabular-nums text-sidebar-foreground/80">
+              <span className="text-xs font-semibold tabular-nums text-sidebar-foreground/80">
                 {data.percentage}%
               </span>
             </div>
@@ -52,8 +52,8 @@ export function AiTrainingProfile() {
           </div>
         </TooltipTrigger>
         <TooltipContent side="right" className="max-w-[220px] flex flex-col gap-1">
-          <p className="text-xs font-medium">Nível de Treinamento da AI</p>
-          <p className="text-[11px] text-muted-foreground leading-relaxed">
+          <p className="text-xs font-medium">Nível de treinamento da AI</p>
+          <p className="text-xs text-muted-foreground leading-relaxed">
             A AI aprende com suas ações nas campanhas (escalar, pausar, ajustar orçamento). 
             Quanto mais ela aprende, melhores são as recomendações.
           </p>

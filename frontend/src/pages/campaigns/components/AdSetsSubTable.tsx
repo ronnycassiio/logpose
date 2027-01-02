@@ -41,7 +41,7 @@ export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange, metr
   };
 
   return (
-    <div className="bg-muted/20 border-t border-border/30">
+    <div className="bg-muted/20 border-t border-border/60">
       <Table>
         <TableHeader>
           <TableRow className="text-xs">
@@ -95,7 +95,7 @@ export function AdSetsSubTable({ adSets, columns, onToggle, onBudgetChange, metr
                       </div>
                       {hasBudget && (
                         <div className="flex items-center gap-1 pl-[3.25rem] relative z-10">
-                          <span className="text-[10px] text-muted-foreground tabular-nums">
+                          <span className="text-xs text-muted-foreground tabular-nums">
                             {fmt(as_.budget)}{as_.budget_period === "lifetime" ? " total" : "/dia"}
                           </span>
                           {as_.budget_period !== "lifetime" && <button

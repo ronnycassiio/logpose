@@ -67,7 +67,7 @@ export function MobileBottomNav({ onOpenAI }: MobileBottomNavProps) {
 
   return (
     <nav className="fixed bottom-3 left-3 right-3 z-50 md:hidden">
-      <div className="flex items-center justify-around rounded-2xl bg-card/95 backdrop-blur-xl border border-border/50 shadow-xl px-2 py-1.5">
+      <div className="flex items-center justify-around rounded-2xl bg-card border border-border/60 shadow-md px-2 py-1.5">
         {NAV_ITEMS.map((item) => {
           const isActive =
             !item.isAI &&
@@ -85,7 +85,7 @@ export function MobileBottomNav({ onOpenAI }: MobileBottomNavProps) {
                 <div className="rounded-full p-3 bg-primary text-primary-foreground shadow-lg shadow-primary/30 group-active:scale-90 transition-transform">
                   <Icon className="size-5" />
                 </div>
-                <span className="text-[10px] font-semibold mt-0.5 text-primary">
+                <span className="text-xs font-semibold mt-0.5 text-primary">
                   {item.label}
                 </span>
               </button>
@@ -115,7 +115,7 @@ export function MobileBottomNav({ onOpenAI }: MobileBottomNavProps) {
                     }`}
                   />
                   <span
-                    className={`text-[10px] mt-0.5 ${
+                    className={`text-xs mt-0.5 ${
                       isMoreActive || isMoreOpen
                         ? "font-semibold"
                         : "font-medium"
@@ -138,7 +138,7 @@ export function MobileBottomNav({ onOpenAI }: MobileBottomNavProps) {
             >
               <Icon className={`size-5 ${isActive ? "text-primary" : ""}`} />
               <span
-                className={`text-[10px] mt-0.5 ${
+                className={`text-xs mt-0.5 ${
                   isActive ? "font-semibold" : "font-medium"
                 }`}
               >

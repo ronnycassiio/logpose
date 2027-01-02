@@ -13,7 +13,7 @@ export function TaxSettings({ taxRate, onTaxChange }: TaxSettingsProps) {
       <CardHeader className="pb-2">
         <CardTitle className="text-base flex items-center gap-2">
           <RiPercentLine className="size-4 text-primary" />
-          Taxa de Impostos
+          Taxa de impostos
         </CardTitle>
         <CardDescription>
           Defina o percentual de impostos para calcular o lucro líquido real
@@ -54,7 +54,7 @@ export function TaxSettings({ taxRate, onTaxChange }: TaxSettingsProps) {
         <div className="mt-5 flex items-center gap-3">
           <div className="flex-1 h-2.5 rounded-full bg-muted/60 overflow-hidden">
             <div
-              className="h-full rounded-full bg-destructive/70 transition-all duration-500"
+              className="h-full rounded-full bg-destructive/70 transition-colors duration-500"
               style={{ width: `${Math.min(taxRate, 100)}%` }}
             />
           </div>

@@ -1,106 +1,41 @@
-import { useState, useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
-} from "@/components/ui/card";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
-import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
-import type { MonthlyFinancial, CompanySettings } from "@/types/company";
+import { axisMoney, ChartLegend, ChartTip } from "@/components/ChartTip";
+import { Panel } from "@/components/Panel";
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import type { CompanySettings, MonthlyFinancial } from "@/types/company";
 
-const chartConfig = {
-  revenue: { label: "Faturamento", color: "var(--chart-1)" },
-  spend: { label: "Investido", color: "var(--chart-4)" },
-  profit: { label: "Lucro", color: "var(--chart-2)" },
-} satisfies ChartConfig;
+const series = [
+  { key: "revenue", label: "Faturamento", color: "var(--primary)" },
+  { key: "spend", label: "Anúncios", color: "var(--input)" },
+  { key: "profit", label: "Lucro líquido", color: "var(--chart-2)" },
+] as const;
 
-function MonthlyTooltip({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  return (
-    <div className="rounded-xl border border-border/60 bg-card/95 backdrop-blur-md p-3 shadow-xl min-w-[200px]">
-      <p className="text-xs font-medium text-muted-foreground mb-2.5">{label}</p>
-      <div className="space-y-2">
-        {payload.map((entry: any) => {
-          const key = entry.dataKey as keyof typeof chartConfig;
-          return (
-            <div key={key} className="flex items-center gap-2.5">
-              <div className="flex flex-1 items-center justify-between gap-4">
-                <span className="text-xs text-muted-foreground">{chartConfig[key]?.label}</span>
-                <span className="text-sm font-semibold tabular-nums">
-                  R$ {Number(entry.value).toLocaleString("pt-BR")}
-                </span>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-interface MonthlyChartProps {
-  data: MonthlyFinancial[];
-  settings: CompanySettings;
-}
-
-export function MonthlyChart({ data, settings }: MonthlyChartProps) {
-  const availableYears = useMemo(() => {
-    const years = [...new Set(data.map((m) => m.month.slice(0, 4)))];
-    return years.sort((a, b) => b.localeCompare(a));
-  }, [data]);
-
-  const [selectedYear, setSelectedYear] = useState(availableYears[0] || String(new Date().getFullYear()));
-
-  const filteredData = data.filter((m) => m.month.startsWith(selectedYear));
-
-  const chartData = filteredData.map((m) => ({
-    ...m,
-    profit: m.revenue > 0
-      ? m.profit - settings.operational_costs.reduce((s, c) => s + c.amount, 0)
-      : 0,
-  }));
+export function MonthlyChart({ data, settings }: { data: MonthlyFinancial[]; settings: CompanySettings }) {
+  const years = useMemo(() => [...new Set(data.map((row) => row.month.slice(0, 4)))].sort((a, b) => b.localeCompare(a)), [data]);
+  const [year, setYear] = useState(years[0] || String(new Date().getFullYear()));
+  const fixed = settings.operational_costs.reduce((sum, cost) => sum + cost.amount, 0);
+  const rows = data.filter((row) => row.month.startsWith(year)).map((row) => ({ ...row, profit: row.revenue > 0 ? row.profit - fixed : 0 }));
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <div>
-            <CardTitle className="text-base">Faturamento Mensal</CardTitle>
-            <CardDescription>
-              Investido, faturamento e lucro líquido por mês
-            </CardDescription>
-          </div>
-          <Select value={selectedYear} onValueChange={setSelectedYear}>
-            <SelectTrigger className="h-9 w-[100px] text-xs">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {availableYears.map((year) => (
-                <SelectItem key={year} value={year}>
-                  {year}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-      </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[300px] w-full">
-          <BarChart data={chartData}>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
-            <YAxis
-              tickLine={false} axisLine={false} tickMargin={8}
-              tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
-            />
-            <ChartTooltip content={<MonthlyTooltip />} cursor={false} />
-            <Bar dataKey="spend" fill="var(--color-spend)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="revenue" fill="var(--color-revenue)" radius={[4, 4, 0, 0]} />
-            <Bar dataKey="profit" fill="var(--color-profit)" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ChartContainer>
-      </CardContent>
-    </Card>
+    <Panel title="Mês a mês" actions={<div className="flex flex-wrap items-center gap-4">
+      <ChartLegend items={[...series]} />
+      <Select value={year} onValueChange={setYear}>
+        <SelectTrigger aria-label="Ano" className="h-8 w-24"><SelectValue /></SelectTrigger>
+        <SelectContent>{years.map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent>
+      </Select>
+    </div>}>
+      <ChartContainer config={{}} className="aspect-auto h-80 w-full px-2 pb-3">
+        <BarChart data={rows} barGap={2} margin={{ top: 4, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.6} />
+          <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} />
+          <YAxis tickLine={false} axisLine={false} width={60} tickFormatter={axisMoney} />
+          <ChartTooltip cursor={{ fill: "var(--muted)", opacity: 0.6 }} content={({ active, payload, label }) => active && payload?.length
+            ? <ChartTip title={String(label)} rows={series.map((item) => ({ ...item, value: Number(payload[0].payload[item.key]) }))} /> : null} />
+          {series.map((item) => <Bar key={item.key} dataKey={item.key} fill={item.color} radius={[3, 3, 0, 0]} maxBarSize={20} isAnimationActive={false} />)}
+        </BarChart>
+      </ChartContainer>
+    </Panel>
   );
 }

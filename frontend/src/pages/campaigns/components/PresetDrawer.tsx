@@ -57,7 +57,7 @@ export function PresetDrawer({ open, onOpenChange, onSave, editingPreset }: Pres
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent className="sm:max-w-[380px] flex flex-col">
         <SheetHeader>
-          <SheetTitle>{isEditing ? "Editar Predefinição" : "Nova Predefinição"}</SheetTitle>
+          <SheetTitle>{isEditing ? "Editar predefinição" : "Nova predefinição"}</SheetTitle>
           <SheetDescription>
             Selecione as colunas e a ordem para criar uma visualização personalizada
           </SheetDescription>
@@ -79,7 +79,7 @@ export function PresetDrawer({ open, onOpenChange, onSave, editingPreset }: Pres
             <Label className="text-xs">
               Colunas ({selected.length - 1} selecionadas)
             </Label>
-            <div className="space-y-1 rounded-lg border border-border/40 p-2">
+            <div className="space-y-1 rounded-lg border border-border/60 p-2">
               {availableCols.map(([key, label]) => {
                 const isChecked = selected.includes(key);
                 return (
@@ -104,7 +104,7 @@ export function PresetDrawer({ open, onOpenChange, onSave, editingPreset }: Pres
           />
         </div>
 
-        <SheetFooter className="pt-4 border-t border-border/40 px-4">
+        <SheetFooter className="pt-4 border-t border-border/60 px-4">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

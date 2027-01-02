@@ -30,36 +30,21 @@ export default function SubscriptionsPage() {
       />
       {isLoading || !metrics ? (
         <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, i) => (
+          {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24 w-full" />
           ))}
         </div>
       ) : (
         <>
           <SubscriptionKpiGrid metrics={metrics} />
-          <div className="grid gap-3 lg:grid-cols-2">
-            {mrrHistoryLoading ? (
-              <>
-                <Skeleton className="h-[380px] w-full" />
-                <Skeleton className="h-[380px] w-full" />
-              </>
-            ) : (
-              <>
-                <MrrEvolutionChart data={mrrHistory} />
-                <MrrMovementChart data={mrrHistory} />
-              </>
-            )}
-          </div>
-          <div className="grid gap-3 lg:grid-cols-2">
-            <TrialCard trials={metrics.trials} />
-            <ChurnCard
-              churnRate={metrics.churn_rate}
-              renewalRate={metrics.renewal_rate}
-              avgTenure={metrics.avg_tenure_months}
-              avgCancelMonths={metrics.avg_cancel_months}
-              totalCanceled={metrics.total_canceled_period}
-            />
-          </div>
+          {mrrHistoryLoading ? <Skeleton className="h-96 w-full" /> : (
+            <div className="grid gap-3 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+              <MrrEvolutionChart data={mrrHistory} />
+              <ChurnCard metrics={metrics} />
+              <MrrMovementChart data={mrrHistory} />
+              <TrialCard trials={metrics.trials} />
+            </div>
+          )}
         </>
       )}
     </div>

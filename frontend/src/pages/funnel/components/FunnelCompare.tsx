@@ -60,9 +60,9 @@ export function FunnelCompare({
     .filter(Boolean) as FunnelProduct[];
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-3">
       {/* Horizontal product selectors + Add button */}
-      <div className="flex flex-wrap items-end gap-3 sm:gap-4 pb-2">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg bg-card px-4 py-3">
         <div className="min-w-[200px] max-w-[280px] flex-1 shrink-0">
           <ProductSelector
             label="Produto A"
@@ -105,14 +105,14 @@ export function FunnelCompare({
 
         {/* Add product button inside the row */}
         {extraSlots.length < 2 && products.length > 2 && (
-          <div className="pl-2 sm:pl-4 border-l border-border/20 ml-1 sm:ml-2 shrink-0">
+          <div className="shrink-0">
             <Button
               variant="outline"
-              className="h-9 gap-1.5 text-xs border-dashed text-muted-foreground hover:text-foreground"
+              className="h-9 gap-1.5"
               onClick={addSlot}
             >
               <RiAddLine className="size-3.5" />
-              Adicionar {extraSlots.length === 0 ? "Produto C" : "Produto D"}
+              Adicionar {extraSlots.length === 0 ? "produto C" : "produto D"}
             </Button>
           </div>
         )}
@@ -141,8 +141,8 @@ function ProductSelector({
     : products;
 
   return (
-    <div className="space-y-1.5 w-full">
-      <Label className="text-xs">{label}</Label>
+    <div className="w-full">
+      <Label className="mb-1 block text-xs font-medium text-muted-foreground">{label}</Label>
       <Select value={value} onValueChange={onChange}>
         <SelectTrigger className="h-9 w-full">
           <span className="truncate flex-1 text-left pr-2 text-sm">

@@ -19,14 +19,14 @@ export function PageDataToggle({ snapshot, enabled, onToggle }: PageDataTogglePr
       <button
         onClick={() => onToggle(!enabled)}
         className={`
-          w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11px] transition-all duration-200
+          w-full flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs transition-colors duration-200
           ${enabled
-            ? "bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20"
+            ? "bg-accent text-primary dark:text-primary border border-border"
             : "bg-muted/50 text-muted-foreground border border-transparent hover:bg-muted/80"
           }
         `}
       >
-        <RiDatabase2Line className={`size-3.5 shrink-0 ${enabled ? "text-blue-500" : ""}`} />
+        <RiDatabase2Line className={`size-3.5 shrink-0 ${enabled ? "text-primary" : ""}`} />
         <span className="flex-1 text-left truncate">
           {enabled ? (
             <>

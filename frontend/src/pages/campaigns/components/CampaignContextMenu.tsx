@@ -37,19 +37,19 @@ export function CampaignContextMenu({
           {isActive ? (
             <>
               <RiPauseCircleLine className="size-4 text-muted-foreground" />
-              Desativar Campanha
+              Desativar campanha
             </>
           ) : (
             <>
               <RiPlayCircleLine className="size-4 text-muted-foreground" />
-              Ativar Campanha
+              Ativar campanha
             </>
           )}
         </ContextMenuItem>
         {isCbo && (
           <ContextMenuItem onClick={onEditBudget} className="gap-2">
             <RiMoneyDollarCircleLine className="size-4 text-muted-foreground" />
-            Editar Orçamento
+            Editar orçamento
           </ContextMenuItem>
         )}
         <ContextMenuSeparator />
@@ -59,24 +59,24 @@ export function CampaignContextMenu({
         </ContextMenuItem>
         <ContextMenuItem onClick={onDefineVideo} className="gap-2">
           <RiVideoLine className="size-4 text-muted-foreground" />
-          Definir Vídeo
+          Definir vídeo
         </ContextMenuItem>
         <ContextMenuItem onClick={onDefineCheckout} className="gap-2">
           <RiShoppingBag2Line className="size-4 text-muted-foreground" />
-          Definir Checkout
+          Definir checkout
         </ContextMenuItem>
         <ContextMenuItem onClick={onDefineProduct} className="gap-2">
           <RiBox3Line className="size-4 text-muted-foreground" />
-          Definir Produto
+          Definir produto
         </ContextMenuItem>
         <ContextMenuSeparator />
         <ContextMenuItem onClick={onExportCampaign} className="gap-2">
           <RiFileDownloadLine className="size-4 text-muted-foreground" />
-          Exportar Campanha
+          Exportar campanha
         </ContextMenuItem>
         <ContextMenuItem onClick={onDuplicateCampaign} className="gap-2">
           <RiFileCopyLine className="size-4 text-muted-foreground" />
-          Duplicar Campanha
+          Duplicar campanha
         </ContextMenuItem>
         <ContextMenuItem onClick={onViewInfo} className="gap-2">
           <RiInformationLine className="size-4 text-muted-foreground" />

@@ -1,153 +1,64 @@
-import {
-  Accordion, AccordionContent, AccordionItem, AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { useState } from "react";
+import { RiArrowDownSLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
-import { RiAddLine, RiDeleteBinLine, RiPencilLine } from "@remixicon/react";
-import { ProductTable } from "./ProductTable";
-import { PlatformLogo } from "@/components/PlatformLogo";
-import {
-  CheckoutIdentifierCell, PlatformCell, ConversionCell,
-  ProductAvatar, KpiPill,
-} from "./ProductCells";
 import type { ProductView } from "@/types/product";
+import { fmtDecimal, fmtFull, fmtNumber } from "@/utils/format";
+import { platformNames } from "@/utils/platforms";
+import { CheckoutIdentifierCell, ProductAvatar } from "./ProductCells";
+import { ProductTable } from "./ProductTable";
 
-function fmt(v: number): string {
-  return v.toLocaleString("pt-BR", {
-    style: "currency", currency: "BRL", minimumFractionDigits: 0,
-  });
-}
+type ItemKind = "checkout" | "orderBump" | "upsell";
 
 interface ProductAccordionProps {
   product: ProductView;
   onAddItem: (productId: number) => void;
   onEditProduct: (product: ProductView) => void;
   onDeleteProduct: (productId: number) => void;
-  onEditItem: (item: { productId: number; itemId: number; type: "checkout" | "orderBump" | "upsell" }) => void;
+  onEditItem: (item: { productId: number; itemId: number; type: ItemKind }) => void;
 }
+
+const sum = (rows: { revenue: number }[]) => rows.reduce((total, row) => total + row.revenue, 0);
+const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
 export function ProductAccordion({ product, onAddItem, onEditProduct, onDeleteProduct, onEditItem }: ProductAccordionProps) {
-  const totalSales = product.checkouts.reduce((s, c) => s + c.sales, 0);
-  const totalRevenue = product.checkouts.reduce((s, c) => s + c.revenue, 0);
-  const obRevenue = product.orderBumps.reduce((s, c) => s + c.revenue, 0);
-  const upRevenue = product.upsells.reduce((s, c) => s + c.revenue, 0);
-  const grandTotal = totalRevenue + obRevenue + upRevenue;
-
-  const platforms = [...new Set(product.checkouts.map((c) => c.platform))];
+  const [open, setOpen] = useState(false);
+  const sales = product.checkouts.reduce((total, row) => total + row.sales, 0);
+  const revenue = sum(product.checkouts) + sum(product.orderBumps) + sum(product.upsells);
+  const platforms = [...new Set(product.checkouts.map((row) => platformNames[row.platform] ?? row.platform))].join(", ");
+  const edit = (type: ItemKind) => (itemId: number) => onEditItem({ productId: product.id, itemId, type });
 
   return (
-    <Card className="group/card border-border/40 overflow-hidden hover:border-border/60 transition-colors">
-      <Accordion type="single" collapsible>
-        <AccordionItem value={String(product.id)} className="border-none">
-          <AccordionTrigger className="px-5 py-4 hover:no-underline hover:bg-muted/20 transition-colors">
-            <div className="flex items-center justify-between w-full pr-3">
-              <div className="flex items-center gap-4">
-                <ProductAvatar name={product.name} logoUrl={product.logoUrl} />
-                <div className="text-left">
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-semibold text-sm">{product.name}</span>
-                    <button
-                      type="button"
-                      className="relative z-10 opacity-0 group-hover/card:opacity-100 transition-opacity p-1 rounded-md hover:bg-muted/60"
-                      onClick={(e) => { e.stopPropagation(); e.preventDefault(); onEditProduct(product); }}
-                      title="Editar produto"
-                    >
-                      <RiPencilLine className="size-3.5 text-muted-foreground" />
-                    </button>
-                    {platforms.map((p) => (
-                      <Badge key={p} variant="outline" className="text-[10px] font-medium border border-border/50 gap-1 px-2 py-0.5">
-                        <PlatformLogo platform={p} size="sm" />
-                      </Badge>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-3 mt-1 text-xs text-muted-foreground">
-                    <span>{product.checkouts.length} checkouts</span>
-                  </div>
-                </div>
-              </div>
-              <div className="hidden sm:flex items-center gap-8 text-right">
-                <KpiPill label="Vendas" value={String(totalSales)} />
-                <KpiPill label="Total" value={fmt(grandTotal)} accent />
-              </div>
-            </div>
-          </AccordionTrigger>
-          <AccordionContent className="px-5 pb-5">
-            <ProductAccordionContent product={product} onAddItem={onAddItem} onDeleteProduct={onDeleteProduct} onEditItem={onEditItem} />
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
-    </Card>
-  );
-}
-
-// ── Accordion internal content ──────────────────────────────
-
-function ProductAccordionContent({
-  product, onAddItem, onDeleteProduct, onEditItem,
-}: {
-  product: ProductView;
-  onAddItem: (id: number) => void;
-  onDeleteProduct: (id: number) => void;
-  onEditItem: (item: { productId: number; itemId: number; type: "checkout" | "orderBump" | "upsell" }) => void;
-}) {
-  return (
-    <div className="space-y-5 pt-2">
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-          Itens do Produto
+    <li>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="flex w-full items-center gap-4 px-4 py-3 text-left transition-colors hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+        <ProductAvatar name={product.name} logoUrl={product.logoUrl} />
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{product.name}</span>
+          <span className="block truncate text-[13px] text-muted-foreground">{platforms ? `${platforms}, ` : ""}{plural(product.checkouts.length, "checkout", "checkouts")}</span>
         </span>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" className="gap-1.5 text-xs"
-            onClick={(e) => { e.stopPropagation(); onAddItem(product.id); }}
-          >
-            <RiAddLine className="size-3.5" /> Adicionar
-          </Button>
-          <Button variant="outline" size="sm"
-            className="gap-1.5 text-xs text-destructive hover:bg-destructive/10"
-            onClick={(e) => { e.stopPropagation(); onDeleteProduct(product.id); }}
-          >
-            <RiDeleteBinLine className="size-3.5" /> Excluir
-          </Button>
-        </div>
-      </div>
+        <span className="w-20 shrink-0 text-right max-sm:hidden"><span className="block text-xs text-muted-foreground">Vendas</span><span className="text-sm font-medium tabular-nums">{fmtNumber(sales)}</span></span>
+        <span className="w-32 shrink-0 text-right"><span className="block text-xs text-muted-foreground">Faturamento</span><span className="text-sm font-medium tabular-nums">{fmtFull(revenue)}</span></span>
+        <RiArrowDownSLine aria-hidden className={`size-5 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
 
-      <ProductTable
-        title="Checkouts"
-        columns={["Identificação", "Plataforma", "Preço", "Vendas", "Faturamento", "Abandonos", "Conversão"]}
-        rows={product.checkouts.map((c) => [
-          <CheckoutIdentifierCell key={c.id} url={c.url} checkoutCode={c.checkoutCode} platform={c.platform} name={c.name} />,
-          <PlatformCell key={`p-${c.id}`} platform={c.platform} />,
-          fmt(c.price), String(c.sales), fmt(c.revenue),
-          String(c.abandons), `${c.conversionRate.toFixed(1)}%`,
-        ])}
-        rowIds={product.checkouts.map((c) => c.id)}
-        onRowEdit={(id) => onEditItem({ productId: product.id, itemId: id, type: "checkout" })}
-      />
-      {product.orderBumps.length > 0 && (
-        <ProductTable
-          title="Order Bumps"
-          columns={["Nome", "Preço", "Vendas", "Faturamento", "Conversão"]}
-          rows={product.orderBumps.map((o) => [
-            o.name, fmt(o.price), String(o.sales), fmt(o.revenue),
-            <ConversionCell key={o.id} rate={o.conversionRate} />,
-          ])}
-          rowIds={product.orderBumps.map((o) => o.id)}
-          onRowEdit={(id) => onEditItem({ productId: product.id, itemId: id, type: "orderBump" })}
-        />
-      )}
-      {product.upsells.length > 0 && (
-        <ProductTable
-          title="Upsells"
-          columns={["Nome", "Preço", "Vendas", "Faturamento", "Conversão"]}
-          rows={product.upsells.map((u) => [
-            u.name, fmt(u.price), String(u.sales), fmt(u.revenue),
-            <ConversionCell key={u.id} rate={u.conversionRate} />,
-          ])}
-          rowIds={product.upsells.map((u) => u.id)}
-          onRowEdit={(id) => onEditItem({ productId: product.id, itemId: id, type: "upsell" })}
-        />
-      )}
-    </div>
+      {open && <div className="border-t border-border/60 pb-2">
+        <div className="flex flex-wrap gap-2 px-4 pt-3">
+          <Button variant="outline" size="sm" onClick={() => onAddItem(product.id)}>Adicionar item</Button>
+          <Button variant="outline" size="sm" onClick={() => onEditProduct(product)}>Editar produto</Button>
+          <Button variant="ghost" size="sm" className="text-destructive hover:text-destructive" onClick={() => onDeleteProduct(product.id)}>Excluir</Button>
+        </div>
+        {product.checkouts.length === 0 && <p className="px-4 py-4 text-sm text-muted-foreground">Adicione um checkout para acompanhar as vendas deste produto</p>}
+        {product.checkouts.length > 0 && <ProductTable title="Checkouts" columns={["Checkout", "Plataforma", "Preço", "Vendas", "Abandonos", "Conversão", "Faturamento"]}
+          rowIds={product.checkouts.map((row) => row.id)} onRowEdit={edit("checkout")}
+          rows={product.checkouts.map((row) => [
+            <CheckoutIdentifierCell url={row.url} checkoutCode={row.checkoutCode} platform={row.platform} name={row.name} />,
+            platformNames[row.platform] ?? row.platform, fmtFull(row.price), fmtNumber(row.sales), fmtNumber(row.abandons), `${fmtDecimal(row.conversionRate)}%`, fmtFull(row.revenue),
+          ])} />}
+        {([["Order bumps", product.orderBumps, "orderBump"], ["Upsells", product.upsells, "upsell"]] as const).map(([title, rows, type]) => rows.length > 0 && (
+          <ProductTable key={type} title={title} columns={["Nome", "Preço", "Vendas", "Conversão", "Faturamento"]} rowIds={rows.map((row) => row.id)} onRowEdit={edit(type)}
+            rows={rows.map((row) => [row.name, fmtFull(row.price), fmtNumber(row.sales), `${fmtDecimal(row.conversionRate)}%`, fmtFull(row.revenue)])} />
+        ))}
+      </div>}
+    </li>
   );
 }

@@ -22,7 +22,7 @@ export function RecoveryStageHeader({
 }: RecoveryStageHeaderProps) {
   return (
     <div
-      className="grid border-b border-border/30 w-full"
+      className="grid border-b border-border/60 w-full"
       style={{ gridTemplateColumns: `repeat(${stages.length}, 1fr)` }}
     >
       {stages.map((stage, i) => {
@@ -32,7 +32,7 @@ export function RecoveryStageHeader({
           <div
             key={stage.name}
             className={`
-              px-4 py-3 border-r border-border/20 last:border-r-0
+              px-4 py-3 border-r border-border/60 last:border-r-0
               transition-colors duration-150
               ${isHovered ? "bg-muted/40" : ""}
             `}

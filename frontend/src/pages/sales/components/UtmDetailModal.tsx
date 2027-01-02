@@ -23,11 +23,11 @@ export function UtmDetailModal({ sale, onClose }: UtmDetailModalProps) {
     <Dialog open={!!sale} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>Rastreamento da Venda</DialogTitle>
+          <DialogTitle>Rastreamento da venda</DialogTitle>
         </DialogHeader>
         <div className="space-y-3">
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <p className="text-xs font-medium text-muted-foreground">
               Transação
             </p>
             {sale.platform === "payt" ? (
@@ -35,7 +35,7 @@ export function UtmDetailModal({ sale, onClose }: UtmDetailModalProps) {
                 href={`https://app.payt.com.br/admin/vendas/${sale.external_id}`} 
                 target="_blank" 
                 rel="noreferrer"
-                className="mt-0.5 text-sm font-medium font-mono text-blue-500 hover:underline"
+                className="mt-0.5 text-sm font-medium font-mono text-primary hover:underline"
               >
                 {sale.external_id}
               </a>
@@ -47,7 +47,7 @@ export function UtmDetailModal({ sale, onClose }: UtmDetailModalProps) {
           <div className="grid grid-cols-2 gap-3">
             {details.map((d) => (
               <div key={d.label} className="rounded-lg bg-muted/50 p-3">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {d.label}
                 </p>
                 <p className="mt-0.5 text-sm font-medium break-all">{d.value}</p>
@@ -57,7 +57,7 @@ export function UtmDetailModal({ sale, onClose }: UtmDetailModalProps) {
 
           {sale.order_bumps && Array.isArray(sale.order_bumps) && sale.order_bumps.length > 0 && (
             <div className="rounded-lg bg-muted/50 p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-2">
+              <p className="text-xs font-medium text-muted-foreground mb-2">
                 Order Bumps
               </p>
               <div className="space-y-1">

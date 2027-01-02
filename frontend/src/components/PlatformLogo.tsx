@@ -23,7 +23,7 @@ const sizeMap = {
 };
 
 const textMap = {
-  sm: "text-[11px]",
+  sm: "text-xs",
   md: "text-xs",
   lg: "text-sm",
 };
@@ -34,7 +34,7 @@ export function PlatformLogo({ platform, size = "md", showLabel = true }: Platfo
   if (config.type === "name") {
     return (
       <div className="flex items-center gap-1.5">
-        <span aria-hidden className={`${sizeMap[size]} inline-flex items-center justify-center rounded bg-primary/15 text-xs font-bold text-primary`}>
+        <span aria-hidden className={`${sizeMap[size]} inline-flex items-center justify-center rounded bg-primary/15 text-xs font-semibold text-primary`}>
           {config.label[0]}
         </span>
         {showLabel && <span className={`${textMap[size]} font-semibold`}>{config.label}</span>}
@@ -46,7 +46,7 @@ export function PlatformLogo({ platform, size = "md", showLabel = true }: Platfo
     return (
       <div className="flex items-center gap-1.5">
         <span
-          className={`inline-flex items-center gap-0.5 font-bold tracking-widest uppercase ${textMap[size]} text-primary`}
+          className={`inline-flex items-center gap-0.5 font-semibold ${textMap[size]} text-primary`}
         >
           <RiCodeSSlashLine className={sizeMap[size]} />
           {config.label}

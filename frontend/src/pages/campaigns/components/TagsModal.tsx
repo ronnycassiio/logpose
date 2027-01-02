@@ -56,7 +56,7 @@ export function TagsModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Tags da Campanha</DialogTitle>
+          <DialogTitle>Tags da campanha</DialogTitle>
           <DialogDescription className="break-all">
             {campaignName}
           </DialogDescription>
@@ -88,8 +88,8 @@ export function TagsModal({
             onBlur={() => { if (inputValue.trim()) addTag(inputValue); }}
             disabled={isLoading}
           />
-          <p className="text-[10px] text-muted-foreground">
-            Separe por <kbd className="px-1 py-0.5 bg-muted rounded text-[9px] font-mono">vírgula</kbd> ou pressione <kbd className="px-1 py-0.5 bg-muted rounded text-[9px] font-mono">Enter</kbd> para adicionar.
+          <p className="text-xs text-muted-foreground">
+            Separe por <kbd className="px-1 py-0.5 bg-muted rounded text-xs font-mono">vírgula</kbd> ou pressione <kbd className="px-1 py-0.5 bg-muted rounded text-xs font-mono">Enter</kbd> para adicionar.
           </p>
         </div>
 
@@ -98,7 +98,7 @@ export function TagsModal({
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={isLoading}>
-            {isLoading ? "Salvando..." : "Salvar Tags"}
+            {isLoading ? "Salvando..." : "Salvar tags"}
           </Button>
         </DialogFooter>
       </DialogContent>

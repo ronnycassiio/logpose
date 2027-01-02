@@ -44,7 +44,7 @@ export function CompareBarChart({ funnels, anchor }: CompareBarChartProps) {
   return (
     <Card>
       <CardHeader className="pb-3 pt-4 px-5">
-        <CardTitle className="text-base">Comparativo por Etapa</CardTitle>
+        <CardTitle className="text-base">Comparativo por etapa</CardTitle>
       </CardHeader>
       <CardContent className="px-5 pb-5 space-y-5">
         {allStages.map((stageName) => (
@@ -58,7 +58,7 @@ export function CompareBarChart({ funnels, anchor }: CompareBarChartProps) {
         ))}
 
         {/* Legend */}
-        <div className="flex flex-wrap gap-4 pt-2 border-t border-border/30">
+        <div className="flex flex-wrap gap-4 pt-2 border-t border-border/60">
           {funnels.map((f, i) => (
             <div key={f.productId} className="flex items-center gap-2">
               <div
@@ -95,7 +95,7 @@ function StageComparison({
 
   return (
     <div className="space-y-2">
-      <p className="text-xs font-semibold text-foreground">{stageName}</p>
+      <p className="text-sm font-medium">{stageName}</p>
       <div className="space-y-1.5">
         {funnels.map((f, fi) => {
           const stage = f.stages.find((s) => s.name === stageName);
@@ -115,40 +115,12 @@ function StageComparison({
           }
 
           return (
-            <div key={f.productId} className="flex items-center gap-3">
-              <div className="flex-1 h-7 bg-muted/30 rounded-md overflow-hidden">
-                <div
-                  className="h-full rounded-md flex items-center px-2.5 transition-all duration-300"
-                  style={{
-                    width: `${Math.max(widthPct, 2)}%`,
-                    backgroundColor: color,
-                  }}
-                >
-                  {widthPct > 15 && (
-                    <span className="text-[11px] font-bold text-white tabular-nums">
-                      {formatNumber(value)}
-                    </span>
-                  )}
-                </div>
-              </div>
-              {widthPct <= 15 && (
-                <span className="text-xs font-semibold tabular-nums text-foreground min-w-[40px]">
-                  {formatNumber(value)}
-                </span>
-              )}
-              {conv !== null && (
-                <span
-                  className={`text-[10px] font-bold tabular-nums min-w-[48px] text-right ${
-                    conv >= 50
-                      ? "text-success"
-                      : conv >= 20
-                        ? "text-warning"
-                        : "text-destructive"
-                  }`}
-                >
-                  {fmtDecimal(conv, 1)}%
-                </span>
-              )}
+            <div key={f.productId} className="flex items-center gap-3 text-sm tabular-nums">
+              <span aria-hidden className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+                <span className="block h-full rounded-full" style={{ width: `${Math.max(widthPct, 1)}%`, backgroundColor: color }} />
+              </span>
+              <span className="w-16 text-right font-medium">{formatNumber(value)}</span>
+              <span className="w-16 text-right text-muted-foreground">{conv === null ? "" : `${fmtDecimal(conv)}%`}</span>
             </div>
           );
         })}

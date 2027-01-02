@@ -40,7 +40,7 @@ export function CampaignNameCell({
           <span className={cn("font-medium text-[var(--color-warning)]", blurName && blurClass)}>
             {campaign.name}
           </span>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Vendas sem campanha atribuída
           </span>
         </div>
@@ -84,7 +84,7 @@ export function CampaignNameCell({
             <TooltipProvider>
               <Tooltip>
                 <TooltipTrigger asChild>
-                  <span className="inline-flex items-center gap-0.5 text-[10px] text-[var(--color-warning)] cursor-help">
+                  <span className="inline-flex items-center gap-0.5 text-xs text-[var(--color-warning)] cursor-help">
                     <RiQuestionLine className="size-3" />
                   </span>
                 </TooltipTrigger>
@@ -96,14 +96,14 @@ export function CampaignNameCell({
           )}
         </div>
         <div className="group/budget flex flex-wrap items-center gap-1.5">
-          {accountLabel && <span className="text-[11px] text-muted-foreground">{accountLabel}</span>}
+          {accountLabel && <span className="text-xs text-muted-foreground">{accountLabel}</span>}
           {isAbo ? (
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               Orçamento ABO
             </span>
           ) : (
             <>
-              <span className="text-[11px] text-muted-foreground tabular-nums">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 {fmt(campaign.budget)}{budgetPeriod === "lifetime" ? " total" : "/dia"}
               </span>
               {budgetPeriod !== "lifetime" && <button
@@ -121,13 +121,13 @@ export function CampaignNameCell({
                 <Badge
                   key={tag}
                   variant="outline"
-                  className="text-[9px] px-1.5 py-0 h-4 font-normal border-border/50"
+                  className="text-xs px-1.5 py-0 h-4 font-normal border-border/60"
                 >
                   {tag}
                 </Badge>
               ))}
               {remainingCount > 0 && (
-                <span className="text-[9px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   +{remainingCount}
                 </span>
               )}

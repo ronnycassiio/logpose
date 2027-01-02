@@ -101,7 +101,7 @@ export function DefineCheckoutModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[520px]">
         <DialogHeader>
-          <DialogTitle>Definir Checkout</DialogTitle>
+          <DialogTitle>Definir checkout</DialogTitle>
           <DialogDescription className="truncate">
             {campaignName}
           </DialogDescription>
@@ -162,7 +162,7 @@ export function DefineCheckoutModal({
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={!selectedId || saving}>
-            {saving ? "Salvando..." : "Definir Checkout"}
+            {saving ? "Salvando..." : "Definir checkout"}
           </Button>
         </div>
       </DialogContent>
@@ -203,17 +203,17 @@ function CheckoutOption({ checkout, isSelected, onSelect }: {
             {displayName}
           </span>
           {subtitle && (
-            <span className="text-[10px] text-muted-foreground break-all line-clamp-2 mt-0.5 leading-tight" title={subtitle}>
+            <span className="text-xs text-muted-foreground break-all line-clamp-2 mt-0.5 leading-tight" title={subtitle}>
               {subtitle}
             </span>
           )}
         </div>
       </div>
       <div className="flex items-center gap-1.5 pl-6 sm:pl-0 shrink-0">
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           {PLATFORM_LABELS[checkout.platform] ?? checkout.platform}
         </Badge>
-        <Badge variant="outline" className="text-[10px]">
+        <Badge variant="outline" className="text-xs">
           R$ {fmtDecimal(checkout.price, 2)}
         </Badge>
       </div>

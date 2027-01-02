@@ -14,7 +14,7 @@ export function CheckoutFields({ url, setUrl, platform, setPlatform, checkoutCod
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label htmlFor="edit-name">Nome do Checkout</Label>
+        <Label htmlFor="edit-name">Nome do checkout</Label>
         <Input
           id="edit-name" placeholder="Ex: Checkout Principal"
           value={name} onChange={(e) => setName(e.target.value)}
@@ -42,7 +42,7 @@ export function CheckoutFields({ url, setUrl, platform, setPlatform, checkoutCod
       </div>
       {isPayt && (
         <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-          <Label htmlFor="edit-checkout-code">Código do Checkout</Label>
+          <Label htmlFor="edit-checkout-code">Código do checkout</Label>
           <Input
             id="edit-checkout-code" placeholder="Ex: RB75VZ"
             value={checkoutCode} onChange={(e) => setCheckoutCode(e.target.value)}

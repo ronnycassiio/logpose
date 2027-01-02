@@ -26,7 +26,7 @@ export function PresetTab({ preset, isActive, isDefault, onClick, onEdit, onDele
       onClick={onClick}
       className={cn(
         "text-xs rounded-md px-3",
-        isActive && "bg-card shadow-sm font-semibold"
+        isActive && "bg-accent text-accent-foreground hover:bg-accent"
       )}
     >
       {preset.name}

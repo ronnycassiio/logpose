@@ -51,7 +51,7 @@ export function FacebookTable({
       <Card>
         <CardContent className="flex flex-col items-center justify-center py-16">
           <p className="text-sm text-muted-foreground">
-            Nenhuma conta adicionada. Clique em "Adicionar Conta" para começar.
+            Nenhuma conta adicionada. Clique em "Adicionar conta" para começar.
           </p>
         </CardContent>
       </Card>
@@ -98,7 +98,7 @@ export function FacebookTable({
                       <div className="flex flex-col gap-0.5">
                         <span>{groupLabel}</span>
                         {hasBm && (
-                          <span className="text-[10px] text-muted-foreground font-mono font-normal">
+                          <span className="text-xs text-muted-foreground font-mono font-normal">
                             {group.length} conta{group.length > 1 ? "s" : ""}
                           </span>
                         )}

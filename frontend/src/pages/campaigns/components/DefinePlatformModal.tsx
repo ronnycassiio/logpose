@@ -44,7 +44,7 @@ export function DefinePlatformModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Definir Plataforma</DialogTitle>
+          <DialogTitle>Definir plataforma</DialogTitle>
           <DialogDescription className="truncate">
             {campaignName}
           </DialogDescription>
@@ -78,7 +78,7 @@ export function DefinePlatformModal({
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={!selectedId || saving}>
-            {saving ? "Salvando..." : "Definir Plataforma"}
+            {saving ? "Salvando..." : "Definir plataforma"}
           </Button>
         </div>
       </DialogContent>

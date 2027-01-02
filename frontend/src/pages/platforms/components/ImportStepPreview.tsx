@@ -155,10 +155,10 @@ function ProductConfigCard({
   onUpdateType, onUpdateParent, onUpdateProductId, fmt,
 }: ProductConfigCardProps) {
   return (
-    <div className="rounded-lg border border-border/50 p-3 space-y-2.5 overflow-hidden">
+    <div className="rounded-lg border border-border/60 p-3 space-y-2.5 overflow-hidden">
       <div className="overflow-hidden">
         <p className="text-sm font-medium truncate w-full" title={product.name}>{product.name}</p>
-        <p className="text-[11px] text-muted-foreground truncate">
+        <p className="text-xs text-muted-foreground truncate">
           {product.sales_count} vendas · {fmt(product.total_revenue)} · Ticket {fmt(product.ticket)}
         </p>
       </div>
@@ -212,7 +212,7 @@ function ProductConfigCard({
         )}
 
         {config?.type === "upsell" && (
-          <Badge className="text-[10px] h-6 bg-blue-500/10 text-blue-600 border-blue-500/20 shrink-0">
+          <Badge className="text-xs h-6 bg-accent text-primary border-border shrink-0">
             <RiArrowUpLine className="size-3 mr-0.5" /> Upsell
           </Badge>
         )}
@@ -226,9 +226,9 @@ function KpiCard({ icon, label, value }: { icon: React.ReactNode; label: string;
     <div className="rounded-lg bg-muted/50 p-3 text-center overflow-hidden">
       <div className="flex items-center justify-center gap-1.5 text-muted-foreground mb-1">
         {icon}
-        <span className="text-[10px] font-medium uppercase tracking-wider">{label}</span>
+        <span className="text-xs font-medium">{label}</span>
       </div>
-      <p className="text-sm font-bold leading-tight break-all">{value}</p>
+      <p className="text-sm font-semibold leading-tight break-all">{value}</p>
     </div>
   );
 }

@@ -46,8 +46,8 @@ export function ChatMessages({ messages, isLoading, messagesEndRef, onExecuteAct
   if (messages.length === 0 && !isLoading) {
     return (
       <div className="flex-1 overflow-y-auto px-4 py-6 flex flex-col items-center justify-center gap-4 text-center">
-        <div className="rounded-full bg-blue-500/10 p-4">
-          <RiMessageAi3Line className="size-8 text-blue-500" />
+        <div className="rounded-full bg-accent p-4">
+          <RiMessageAi3Line className="size-8 text-primary" />
         </div>
         <div>
           <h4 className="font-semibold text-sm">Olá, CEO! 👋</h4>
@@ -60,7 +60,7 @@ export function ChatMessages({ messages, isLoading, messagesEndRef, onExecuteAct
             <button
               key={q.text}
               onClick={() => onSend?.(q.text)}
-              className="w-full text-left text-[11px] text-muted-foreground bg-muted/50 rounded-lg px-3 py-2.5 cursor-pointer hover:bg-primary/10 hover:text-foreground transition-all duration-150 border border-transparent hover:border-primary/20"
+              className="w-full text-left text-xs text-muted-foreground bg-muted/50 rounded-lg px-3 py-2.5 cursor-pointer hover:bg-primary/10 hover:text-foreground transition-colors duration-150 border border-transparent hover:border-primary/20"
             >
               {q.emoji} {q.text}
             </button>
@@ -150,12 +150,12 @@ function MarkdownContent({ text }: { text: string }) {
           const match = /language-(\w+)/.exec(className || '');
           const inline = !match;
           return !inline && match ? (
-            <Suspense fallback={<pre className="rounded-md my-2 text-[11px] bg-muted/50 p-3 overflow-x-auto"><code>{String(children)}</code></pre>}>
+            <Suspense fallback={<pre className="rounded-md my-2 text-xs bg-muted/50 p-3 overflow-x-auto"><code>{String(children)}</code></pre>}>
               <SyntaxHighlighter
                 style={draculaStyle ?? {}}
                 language={match[1]}
                 PreTag="div"
-                className="rounded-md !my-2 !text-[11px]"
+                className="rounded-md !my-2 !text-xs"
                 {...props}
               >
                 {String(children).replace(/\n$/, '')}
@@ -171,10 +171,10 @@ function MarkdownContent({ text }: { text: string }) {
         ul: ({ children, ...props }: any) => <ul className="list-disc pl-4 mb-2" {...props}>{children}</ul>,
         ol: ({ children, ...props }: any) => <ol className="list-decimal pl-4 mb-2" {...props}>{children}</ol>,
         li: ({ children, ...props }: any) => <li className="mb-1" {...props}>{children}</li>,
-        h1: ({ children, ...props }: any) => <h1 className="text-lg font-bold mb-2 mt-3" {...props}>{children}</h1>,
-        h2: ({ children, ...props }: any) => <h2 className="text-base font-bold mb-2 mt-3" {...props}>{children}</h2>,
-        h3: ({ children, ...props }: any) => <h3 className="text-sm font-bold mb-2 mt-2" {...props}>{children}</h3>,
-        a: ({ children, ...props }: any) => <a className="text-blue-500 hover:underline" target="_blank" rel="noopener noreferrer" {...props}>{children}</a>,
+        h1: ({ children, ...props }: any) => <h1 className="text-lg font-semibold mb-2 mt-3" {...props}>{children}</h1>,
+        h2: ({ children, ...props }: any) => <h2 className="text-base font-semibold mb-2 mt-3" {...props}>{children}</h2>,
+        h3: ({ children, ...props }: any) => <h3 className="text-sm font-semibold mb-2 mt-2" {...props}>{children}</h3>,
+        a: ({ children, ...props }: any) => <a className="text-primary hover:underline" target="_blank" rel="noopener noreferrer" {...props}>{children}</a>,
       }}
     >
       {text}

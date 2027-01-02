@@ -24,11 +24,11 @@ export function MetricRuleEditor({
   };
 
   return (
-    <div className="rounded-lg border border-border/40 p-3 space-y-3">
+    <div className="rounded-lg border border-border/60 p-3 space-y-3">
       <div className="flex items-center justify-between">
         <div>
           <Label className="text-sm font-semibold">{label}</Label>
-          <p className="text-[11px] text-muted-foreground">{hint}</p>
+          <p className="text-xs text-muted-foreground">{hint}</p>
         </div>
         <Switch checked={isEnabled} onCheckedChange={onToggle} />
       </div>

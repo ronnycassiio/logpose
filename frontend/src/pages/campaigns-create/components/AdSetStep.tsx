@@ -42,13 +42,13 @@ export function AdSetStep({
     <div className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-lg">Conjunto de Anúncios</CardTitle>
+          <CardTitle className="text-lg">Conjunto de anúncios</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          {/* Nome do Conjunto + Quantidade */}
+          {/* Nome do conjunto + Quantidade */}
           <div className="grid grid-cols-[1fr_120px] gap-3">
             <div className="space-y-2">
-              <Label>Nome do Conjunto</Label>
+              <Label>Nome do conjunto</Label>
               <Input
                 value={form.adsetName}
                 onChange={(e) => onUpdate("adsetName", e.target.value)}

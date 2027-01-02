@@ -42,7 +42,7 @@ export function FunnelStats({ funnels }: FunnelStatsProps) {
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead className="min-w-[160px] sticky left-0 bg-muted/30 z-10">
+                <TableHead className="min-w-[160px] sticky left-0 bg-card z-10">
                   Produto
                 </TableHead>
                 {allStages.map((stage) => (

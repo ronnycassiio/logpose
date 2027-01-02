@@ -1,107 +1,25 @@
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import {
-  Card, CardContent, CardDescription, CardHeader, CardTitle,
-} from "@/components/ui/card";
-import { ChartContainer, ChartTooltip, type ChartConfig } from "@/components/ui/chart";
-import { RiMoneyDollarBoxLine } from "@remixicon/react";
+import { axisMoney, ChartTip } from "@/components/ChartTip";
+import { Panel } from "@/components/Panel";
+import { ChartContainer, ChartTooltip } from "@/components/ui/chart";
 import type { MrrHistoryPoint } from "@/services/stripe";
+import { monthName, monthShort } from "../months";
 
-const chartConfig = {
-  mrr: { label: "MRR", color: "var(--chart-1)" },
-} satisfies ChartConfig;
-
-function CustomTooltip({ active, payload, label }: any) {
-  if (!active || !payload?.length) return null;
-  const [year, month] = (label as string).split("-");
-  const date = new Date(Number(year), Number(month) - 1);
-  const monthStr = date.toLocaleDateString("pt-BR", {
-    month: "long", year: "numeric",
-  });
-
+export function MrrEvolutionChart({ data }: { data: MrrHistoryPoint[] }) {
   return (
-    <div className="rounded-xl border border-border/60 bg-card/95 backdrop-blur-md p-3 shadow-xl min-w-[180px]">
-      <p className="text-xs font-medium text-muted-foreground mb-2 capitalize">{monthStr}</p>
-      <div className="flex items-center gap-2.5">
-        <div
-          className="flex size-7 items-center justify-center rounded-full"
-          style={{ backgroundColor: "color-mix(in oklch, var(--chart-1), transparent 85%)" }}
-        >
-          <RiMoneyDollarBoxLine className="size-3.5" style={{ color: "var(--chart-1)" }} />
-        </div>
-        <div className="flex flex-1 items-center justify-between gap-4">
-          <span className="text-xs text-muted-foreground">MRR</span>
-          <span className="text-sm font-semibold tabular-nums">
-            R$ {Number(payload[0].value).toLocaleString("pt-BR")}
-          </span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface MrrEvolutionChartProps {
-  data: MrrHistoryPoint[];
-}
-
-export function MrrEvolutionChart({ data }: MrrEvolutionChartProps) {
-  if (data.length === 0) {
-    return (
-      <Card>
-        <CardContent className="flex items-center justify-center h-[340px] text-muted-foreground">
-          Sem dados de histórico
-        </CardContent>
-      </Card>
-    );
-  }
-
-  return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Evolução do MRR</CardTitle>
-        <CardDescription>
-          Receita Recorrente Mensal ao longo dos últimos meses
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="px-2 pt-4 sm:px-6 sm:pt-6">
-        <ChartContainer config={chartConfig} className="aspect-auto h-[280px] w-full">
-          <AreaChart data={data}>
-            <defs>
-              <linearGradient id="fillMrr" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor="var(--color-mrr)" stopOpacity={0.8} />
-                <stop offset="95%" stopColor="var(--color-mrr)" stopOpacity={0.05} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid vertical={false} strokeDasharray="3 3" />
-            <XAxis
-              dataKey="month"
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              minTickGap={32}
-              tickFormatter={(v) => {
-                const [y, m] = v.split("-");
-                return new Date(Number(y), Number(m) - 1).toLocaleDateString("pt-BR", {
-                  month: "short",
-                });
-              }}
-            />
-            <YAxis
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
-              tickFormatter={(v) => `R$${(v / 1000).toFixed(0)}k`}
-            />
-            <ChartTooltip content={<CustomTooltip />} cursor={false} />
-            <Area
-              dataKey="mrr"
-              type="monotone"
-              fill="url(#fillMrr)"
-              stroke="var(--color-mrr)"
-              strokeWidth={2.5}
-            />
+    <Panel title="Evolução da receita recorrente">
+      {data.length === 0 ? <p className="flex min-h-64 flex-1 items-center justify-center px-4 pb-4 text-sm text-muted-foreground">O histórico aparece depois do primeiro mês com assinaturas</p> : (
+        <ChartContainer config={{}} className="aspect-auto min-h-72 w-full flex-1 px-2 pb-3">
+          <AreaChart data={data} margin={{ top: 4, right: 16, bottom: 0, left: 0 }}>
+            <CartesianGrid vertical={false} stroke="var(--border)" strokeOpacity={0.6} />
+            <XAxis dataKey="month" tickLine={false} axisLine={false} tickMargin={8} minTickGap={24} tickFormatter={monthShort} />
+            <YAxis tickLine={false} axisLine={false} width={60} tickFormatter={axisMoney} />
+            <ChartTooltip cursor={{ stroke: "var(--border)" }} content={({ active, payload, label }) => active && payload?.length
+              ? <ChartTip title={monthName(String(label))} rows={[{ label: "Receita recorrente", value: Number(payload[0].value) }]} /> : null} />
+            <Area dataKey="mrr" type="monotone" fill="var(--primary)" fillOpacity={0.1} stroke="var(--primary)" strokeWidth={2} isAnimationActive={false} />
           </AreaChart>
         </ChartContainer>
-      </CardContent>
-    </Card>
+      )}
+    </Panel>
   );
 }

@@ -144,7 +144,7 @@ export function EditItemModal({ open, onOpenChange, onSave, onDelete, item }: Ed
         </form>
 
         {onDelete && (
-          <div className="border-t border-border/40 pt-4 mt-2">
+          <div className="border-t border-border/60 pt-4 mt-2">
             <Button
               type="button"
               variant="ghost"

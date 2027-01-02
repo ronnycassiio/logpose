@@ -57,7 +57,7 @@ export function KpiColorSection({ entry, onChange }: KpiColorSectionProps) {
           </div>
         </div>
       ))}
-      <p className="text-[10px] text-muted-foreground/70 pl-[72px]">
+      <p className="text-xs text-muted-foreground/70 pl-[72px]">
         Deixe vazio para sem limite
       </p>
     </div>

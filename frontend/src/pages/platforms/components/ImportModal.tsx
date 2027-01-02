@@ -80,9 +80,9 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
   };
 
   const titles: Record<ImportStep, string> = {
-    platform: "Importação Inteligente",
-    preview: advancedMode ? "Modo Avançado — Configurar Grupos" : "Configurar Produtos",
-    result: "Resultado da Importação",
+    platform: "Importação inteligente",
+    preview: advancedMode ? "Modo avançado — Configurar Grupos" : "Configurar produtos",
+    result: "Resultado da importação",
   };
 
   return (
@@ -113,12 +113,12 @@ export function ImportModal({ open, onOpenChange }: ImportModalProps) {
           <>
             {/* Toggle de modo avançado */}
             <div className="flex items-center gap-2 bg-muted/40 rounded-lg px-3 py-2 mb-1">
-              <RiFlashlightLine className="size-4 text-amber-500 shrink-0" />
+              <RiFlashlightLine className="size-4 text-muted-foreground shrink-0" />
               <div className="flex-1 min-w-0">
                 <Label htmlFor="advanced-toggle" className="text-sm font-medium cursor-pointer">
-                  Modo Avançado
+                  Modo avançado
                 </Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Agrupe variantes e vincule upsells a múltiplos produtos
                 </p>
               </div>

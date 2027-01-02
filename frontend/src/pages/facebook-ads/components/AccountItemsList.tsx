@@ -35,7 +35,7 @@ export function AccountItemsList({ items, onChange, disabled }: AccountItemsList
   return (
     <div className="space-y-2">
       <Label>
-        Contas Importadas
+        Contas importadas
         <span className="ml-1.5 text-xs text-muted-foreground">
           ({items.length} {items.length === 1 ? "conta" : "contas"})
         </span>
@@ -55,7 +55,7 @@ export function AccountItemsList({ items, onChange, disabled }: AccountItemsList
                 placeholder="Nome da conta"
                 autoComplete="off"
               />
-              <span className="text-[10px] font-mono text-muted-foreground/70 shrink-0 select-none">
+              <span className="text-xs font-mono text-muted-foreground/70 shrink-0 select-none">
                 {item.account_id}
               </span>
               <button

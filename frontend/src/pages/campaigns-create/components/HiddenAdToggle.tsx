@@ -11,7 +11,7 @@ interface HiddenAdToggleProps {
 }
 
 /**
- * Toggle de "Esconder Anúncio" com input de display link.
+ * Toggle de "Esconder anúncio" com input de display link.
  * O display link é exibido no anúncio no lugar do link real, dificultando
  * que concorrentes encontrem os criativos.
  */
@@ -48,7 +48,7 @@ export function HiddenAdToggle({ value, onChange }: HiddenAdToggleProps) {
         <div className="flex items-center gap-1.5">
           <RiEyeOffLine className="size-3.5 text-muted-foreground" />
           <Label className="text-xs cursor-pointer" htmlFor="hidden-ad-toggle">
-            Esconder Anúncio
+            Esconder anúncio
           </Label>
           <TooltipProvider delayDuration={200}>
             <Tooltip>
@@ -98,11 +98,11 @@ export function HiddenAdToggle({ value, onChange }: HiddenAdToggleProps) {
             />
           </div>
           {showError && (
-            <p className="text-[11px] text-destructive">
+            <p className="text-xs text-destructive">
               URL inválida. Exemplo: cloaker.com/oferta
             </p>
           )}
-          <p className="text-[10px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Esse link aparece no anúncio no lugar do link real (display link). Use qualquer domínio válido.
           </p>
         </div>

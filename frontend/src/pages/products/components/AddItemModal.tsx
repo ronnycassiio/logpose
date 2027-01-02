@@ -96,7 +96,7 @@ export function AddItemModal({ open, onOpenChange, onAdd, productName }: AddItem
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Item</DialogTitle>
+          <DialogTitle>Adicionar item</DialogTitle>
           <DialogDescription>
             Adicione um checkout, order bump ou upsell para <strong>{productName}</strong>
           </DialogDescription>
@@ -109,12 +109,12 @@ export function AddItemModal({ open, onOpenChange, onAdd, productName }: AddItem
                 <button
                   key={t} type="button" onClick={() => setType(t)}
                   className={cn(
-                    "flex flex-col items-center gap-1 rounded-lg border-2 p-3 transition-all cursor-pointer",
+                    "flex flex-col items-center gap-1 rounded-lg border-2 p-3 transition-colors cursor-pointer",
                     type === t ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
                   )}
                 >
                   <span className="text-xs font-semibold">{typeConfig[t].label}</span>
-                  <span className="text-[9px] text-muted-foreground text-center leading-tight">
+                  <span className="text-xs text-muted-foreground text-center leading-tight">
                     {typeConfig[t].desc}
                   </span>
                 </button>
@@ -150,7 +150,7 @@ export function AddItemModal({ open, onOpenChange, onAdd, productName }: AddItem
 
               {isPaytCheckout && (
                 <div className="space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
-                  <Label htmlFor="checkout-code">Código do Checkout</Label>
+                  <Label htmlFor="checkout-code">Código do checkout</Label>
                   <Input
                     id="checkout-code"
                     placeholder="Ex: RB75VZ"
@@ -158,7 +158,7 @@ export function AddItemModal({ open, onOpenChange, onAdd, productName }: AddItem
                     onChange={(e) => setCheckoutCode(e.target.value)}
                     className="font-mono"
                   />
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Código usado pela PayT para identificar o checkout (encontrado no XLSX)
                   </p>
                 </div>
@@ -166,14 +166,14 @@ export function AddItemModal({ open, onOpenChange, onAdd, productName }: AddItem
 
               {type === "checkout" && (
                 <div className="space-y-2">
-                  <Label htmlFor="checkout-name">Nome do Checkout</Label>
+                  <Label htmlFor="checkout-name">Nome do checkout</Label>
                   <Input
                     id="checkout-name"
                     placeholder="Ex: Checkout Principal"
                     value={checkoutName}
                     onChange={(e) => setCheckoutName(e.target.value)}
                   />
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Nome para identificar facilmente este checkout
                   </p>
                 </div>

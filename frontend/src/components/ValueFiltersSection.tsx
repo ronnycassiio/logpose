@@ -45,8 +45,8 @@ export function ValueFiltersSection({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
-          Filtros por Valor
+        <span className="text-xs font-medium text-muted-foreground">
+          Filtros por valor
         </span>
         <Button variant="outline" size="sm" onClick={onAdd} className="text-xs gap-1">
           <RiAddCircleLine className="size-3.5" />

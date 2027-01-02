@@ -1,3 +1,7 @@
+import { Panel } from "@/components/Panel";
+import { StatGrid } from "@/components/StatGrid";
+import { Skeleton } from "@/components/ui/skeleton";
+import { fmtFull, fmtNumber } from "@/utils/format";
 import { useState } from "react";
 import { ProductsHeader } from "./components/ProductsHeader";
 import { ProductAccordion } from "./components/ProductAccordion";
@@ -113,16 +117,21 @@ export default function ProductsPage() {
 
   // ── Render ──────────────────────────────────────────────────
 
+  const totals = products.reduce((sum, product) => {
+    const extras = [...product.orderBumps, ...product.upsells].reduce((total, row) => total + row.revenue, 0);
+    return {
+      revenue: sum.revenue + extras + product.checkouts.reduce((total, row) => total + row.revenue, 0), extras: sum.extras + extras,
+      sales: sum.sales + product.checkouts.reduce((total, row) => total + row.sales, 0),
+      abandons: sum.abandons + product.checkouts.reduce((total, row) => total + row.abandons, 0),
+    };
+  }, { revenue: 0, extras: 0, sales: 0, abandons: 0 });
   const currentProduct = products.find((p) => p.id === itemModal.productId);
 
   if (loading) {
     return (
       <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
         <ProductsHeader onAddProduct={() => setModalOpen(true)} />
-        <div className="flex items-center justify-center py-12">
-          <div className="h-6 w-6 animate-spin rounded-full border-3 border-primary border-t-transparent" />
-          <span className="ml-3 text-sm text-muted-foreground">Carregando produtos...</span>
-        </div>
+        <Skeleton className="h-64 w-full" />
       </div>
     );
   }
@@ -135,23 +144,29 @@ export default function ProductsPage() {
         <p className="text-sm text-destructive bg-destructive/10 rounded-lg p-3">{error}</p>
       )}
 
-      <div className="space-y-3">
-        {products.length === 0 && !error && (
-          <p className="text-center text-sm text-muted-foreground py-12">
-            Nenhum produto cadastrado. Clique em "Novo produto" para começar.
-          </p>
-        )}
-        {products.map((product) => (
-          <ProductAccordion
-            key={product.id}
-            product={product}
-            onAddItem={(id) => setItemModal({ open: true, productId: id })}
-            onEditProduct={(p) => setEditModal({ open: true, product: p })}
-            onDeleteProduct={requestDeleteProduct}
-            onEditItem={handleOpenEditItem}
-          />
-        ))}
-      </div>
+      {products.length > 0 && <StatGrid label="Resumo dos produtos" stats={[
+        { label: "Faturamento dos produtos", value: fmtFull(totals.revenue), detail: "com order bumps e upsells" },
+        { label: "Vendas", value: fmtNumber(totals.sales), detail: `em ${products.length} ${products.length === 1 ? "produto" : "produtos"}` },
+        { label: "Carrinhos abandonados", value: fmtNumber(totals.abandons) },
+        { label: "Extras por venda", value: fmtFull(totals.sales ? totals.extras / totals.sales : 0), detail: "em order bumps e upsells" },
+      ]} />}
+
+      <Panel title="Produtos cadastrados" meta={products.length ? String(products.length) : undefined}>
+        {products.length === 0 ? !error && (
+          <p className="border-t px-4 py-14 text-center text-sm text-muted-foreground">Cadastre um produto para acompanhar checkouts, order bumps e upsells</p>
+        ) : <ul className="divide-y divide-border/60 border-t">
+          {products.map((product) => (
+            <ProductAccordion
+              key={product.id}
+              product={product}
+              onAddItem={(id) => setItemModal({ open: true, productId: id })}
+              onEditProduct={(p) => setEditModal({ open: true, product: p })}
+              onDeleteProduct={requestDeleteProduct}
+              onEditItem={handleOpenEditItem}
+            />
+          ))}
+        </ul>}
+      </Panel>
 
       <AddProductModal open={modalOpen} onOpenChange={setModalOpen} onAdd={handleAdd} />
       <EditProductModal

@@ -42,7 +42,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Criar Endpoint</DialogTitle>
+          <DialogTitle>Criar endpoint</DialogTitle>
           <DialogDescription>
             Selecione a plataforma e dê um nome de identificação
           </DialogDescription>
@@ -58,7 +58,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
                   onClick={() => setPlatform(p)}
                   disabled={isLoading}
                   className={cn(
-                    "flex flex-col items-center gap-1 rounded-lg border-2 p-4 transition-all cursor-pointer",
+                    "flex flex-col items-center gap-1 rounded-lg border-2 p-4 transition-colors cursor-pointer",
                     platform === p
                       ? "border-primary bg-primary/5"
                       : "border-border hover:border-primary/30"
@@ -68,7 +68,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
                   <span className="text-sm font-semibold">
                     {platformNames[p]}
                   </span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {descriptions[p]}
                   </span>
                 </button>
@@ -77,7 +77,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="webhook-name">Nome de Identificação</Label>
+            <Label htmlFor="webhook-name">Nome de identificação</Label>
             <Input
               id="webhook-name"
               placeholder="Ex: Yampi loja principal"
@@ -91,7 +91,7 @@ export function CreateWebhookModal({ open, onOpenChange, onCreate, isLoading }: 
 
           {platform && name && (
             <div className="rounded-lg bg-muted/50 p-3">
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
+              <p className="text-xs font-medium text-muted-foreground mb-1">
                 URL gerada
               </p>
               <code className="text-xs font-mono">

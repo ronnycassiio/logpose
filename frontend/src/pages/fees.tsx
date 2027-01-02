@@ -18,7 +18,7 @@ import { fmtFull } from "@/utils/format";
 const endpoint = "/financial-settings";
 const scopes = { all: "Todas as contas", currency: "Por moeda", accounts: "Contas específicas" };
 const methods = { all: "Todas", card: "Cartão de Crédito", pix: "Pix", boleto: "Boleto" };
-const bases = { gross: "Valor de Faturamento", commission: "Valor da Comissão" };
+const bases = { gross: "Valor de faturamento", commission: "Valor da comissão" };
 const types = { percentage: "Porcentagem", fixed: "Valor fixo" };
 const taxBases = { invoice: "Sobre a fatura da Meta (padrão no Brasil)", spend: "Direto sobre o gasto" };
 /** 12,15% da fatura equivalem a 13,83% do gasto que a Meta mostra. */
@@ -232,7 +232,7 @@ export default function FeesPage() {
           {settings.fees.length ? <ul className="space-y-2">{settings.fees.map(fee => <Row key={fee.id} name={fee.name}
             details={[
               ["Taxa", fee.type === "fixed" ? fmtFull(Number(fee.value)) : percentage(fee.value)],
-              ["Forma de Pagamento", methods[fee.method]],
+              ["Forma de pagamento", methods[fee.method]],
               ...(fee.type === "percentage" ? [["Regra", bases[fee.basis]] as const] : []),
               ...(fee.included_in_commission ? [["Já cobrada pelo checkout", "Sim"] as const] : []),
             ]}
@@ -274,7 +274,7 @@ export default function FeesPage() {
       onConfirm={() => void removeFromList()} isLoading={busy} title={"Excluir " + (deleting?.name ?? "taxa") + "?"}
       description="Ela deixa de ser descontada no cálculo do lucro. Esta ação não pode ser desfeita." />
     <Sheet open={Boolean(editor)} onOpenChange={next => { if (!next && !busy) setEditor(undefined); }}>
-      <SheetContent side="right" overlayClassName="bg-black/20 supports-backdrop-filter:backdrop-blur-none"
+      <SheetContent side="right" overlayClassName="bg-black/20 supports-backdrop-filter:"
         className="gap-0 bg-card text-card-foreground data-[side=right]:w-full data-[side=right]:sm:max-w-[29rem] data-[side=right]:data-open:slide-in-from-right-full data-[side=right]:data-closed:slide-out-to-right-full">
         <SheetHeader className="shrink-0 gap-2 border-b px-5 py-5 pr-12">
           <SheetTitle className="text-base font-semibold">{title}</SheetTitle>

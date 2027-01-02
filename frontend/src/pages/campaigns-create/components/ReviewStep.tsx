@@ -1,3 +1,4 @@
+import { fmtFull } from "@/utils/format";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
@@ -75,10 +76,10 @@ export function ReviewStep({ form, onUpdate, accounts }: ReviewStepProps) {
         </CardHeader>
         <CardContent className="space-y-1.5 text-sm">
           <ReviewRow label="Nome" value={form.campaignName} />
-          <ReviewRow label="Orçamento Diário" value={`R$ ${form.dailyBudget.toFixed(2)}`} />
+          <ReviewRow label="Orçamento diário" value={fmtFull(form.dailyBudget)} />
           <ReviewRow label="Estratégia" value={strategyLabel} />
           {form.bidAmount && (
-            <ReviewRow label={bidFieldLabel(form.bidStrategy)} value={`R$ ${form.bidAmount.toFixed(2)}`} />
+            <ReviewRow label={bidFieldLabel(form.bidStrategy)} value={fmtFull(form.bidAmount)} />
           )}
           {form.roasFloor && <ReviewRow label="ROAS Mínimo" value={`${form.roasFloor}x`} />}
           {form.videoLabel && <ReviewRow label="Vídeo" value={form.videoLabel} />}
@@ -91,7 +92,7 @@ export function ReviewStep({ form, onUpdate, accounts }: ReviewStepProps) {
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-1.5">
-            <RiFocus2Line className="size-4" /> Conjunto de Anúncios
+            <RiFocus2Line className="size-4" /> Conjunto de anúncios
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-1.5 text-sm">

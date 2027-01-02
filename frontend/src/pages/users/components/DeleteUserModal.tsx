@@ -29,7 +29,7 @@ export function DeleteUserModal({ user, onClose, onDelete }: DeleteUserModalProp
     <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Remover Usuário</DialogTitle>
+          <DialogTitle>Remover usuário</DialogTitle>
           <DialogDescription>
             Tem certeza que deseja remover{" "}
             <span className="font-medium text-foreground">{user?.name}</span>?

@@ -23,7 +23,7 @@ export function IndividualTabBar({ ads, activeTab, onTabChange }: IndividualTabB
             key={index}
             onClick={() => onTabChange(index)}
             className={cn(
-              "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap border",
+              "flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors whitespace-nowrap border",
               "hover:bg-accent/50 hover:text-foreground",
               isActive
                 ? "bg-primary/10 border-primary/30 text-primary shadow-sm"

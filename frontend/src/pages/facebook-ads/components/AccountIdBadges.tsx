@@ -113,8 +113,8 @@ export function AccountIdBadges({ accountIds, onChange, disabled, hideList }: Ac
         </Button>
       </div>
 
-      <p className="text-[10px] text-muted-foreground">
-        Pressione <kbd className="px-1 py-0.5 bg-muted rounded text-[9px] font-mono">Enter</kbd> ou clique no <span className="font-bold">+</span> para adicionar. Adicione múltiplas contas para cadastrá-las com o mesmo token.
+      <p className="text-xs text-muted-foreground">
+        Pressione <kbd className="px-1 py-0.5 bg-muted rounded text-xs font-mono">Enter</kbd> ou clique no <span className="font-semibold">+</span> para adicionar. Adicione múltiplas contas para cadastrá-las com o mesmo token.
       </p>
     </div>
   );

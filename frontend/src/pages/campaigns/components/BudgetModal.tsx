@@ -61,7 +61,7 @@ export function BudgetModal({
     <Dialog open={open} onOpenChange={(next) => { if (!saving) onOpenChange(next); }}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Alterar Orçamento</DialogTitle>
+          <DialogTitle>Alterar orçamento</DialogTitle>
           <DialogDescription
             className="line-clamp-2 break-words"
             title={campaignName}

@@ -49,7 +49,7 @@ export function FunnelTooltip({ stage, conversion, mouseX, mouseY }: FunnelToolt
         top: mouseY - 12,
       }}
     >
-      <div className="bg-popover border border-border/60 rounded-lg shadow-xl px-4 py-3 min-w-[200px] max-w-[280px]">
+      <div className="bg-popover border border-border/60 rounded-lg shadow-md px-4 py-3 min-w-[200px] max-w-[280px]">
         <p className="text-sm font-semibold text-foreground mb-2">
           {stage.name}
         </p>
@@ -88,7 +88,7 @@ export function FunnelTooltip({ stage, conversion, mouseX, mouseY }: FunnelToolt
           {/* Extra meta data */}
           {hasExtra && (
             <>
-              <div className="border-t border-border/40 my-1.5" />
+              <div className="border-t border-border/60 my-1.5" />
               {Object.entries(meta!).map(([key, val]) => (
                 <TooltipRow
                   key={key}

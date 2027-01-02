@@ -135,8 +135,8 @@ function MetricCard({
   isProfit?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-0.5 rounded-lg border border-border/50 p-2.5">
-      <span className="text-[10px] text-muted-foreground uppercase tracking-wider">
+    <div className="flex flex-col gap-0.5 rounded-lg border border-border/60 p-2.5">
+      <span className="text-xs text-muted-foreground">
         {label}
       </span>
       <span

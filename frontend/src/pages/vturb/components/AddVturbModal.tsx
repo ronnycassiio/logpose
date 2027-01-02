@@ -34,14 +34,14 @@ export function AddVturbModal({ open, onOpenChange, onAdd, isLoading }: AddVturb
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Conta VTurb</DialogTitle>
+          <DialogTitle>Adicionar conta VTurb</DialogTitle>
           <DialogDescription>
             Insira o nome de identificação e a API Key do VTurb Analytics
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="vturb-name">Nome de Identificação</Label>
+            <Label htmlFor="vturb-name">Nome de identificação</Label>
             <Input
               id="vturb-name"
               placeholder="Ex: Minha Conta VTurb"
@@ -66,10 +66,10 @@ export function AddVturbModal({ open, onOpenChange, onAdd, isLoading }: AddVturb
             />
           </div>
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
+            <p className="text-xs font-medium text-muted-foreground mb-1">
               Como obter a API Key
             </p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Acesse o VTurb → Configurações da Conta → API do Analytics → Pressione para
               gerar a chave → Copie e cole no campo acima.
             </p>

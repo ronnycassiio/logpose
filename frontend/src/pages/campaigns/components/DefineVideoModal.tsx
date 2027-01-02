@@ -83,7 +83,7 @@ export function DefineVideoModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
-          <DialogTitle>Definir Vídeo</DialogTitle>
+          <DialogTitle>Definir vídeo</DialogTitle>
           <DialogDescription className="truncate">
             {campaignName}
           </DialogDescription>
@@ -148,17 +148,17 @@ export function DefineVideoModal({
                         <span className="font-medium break-words line-clamp-2 leading-tight" title={p.name}>
                           {p.name}
                         </span>
-                        <span className="text-[11px] text-muted-foreground mt-0.5 leading-tight" title={`${p.account_name} · ID: ${p.id}`}>
+                        <span className="text-xs text-muted-foreground mt-0.5 leading-tight" title={`${p.account_name} · ID: ${p.id}`}>
                           {p.account_name} · ID: {p.id.slice(0, 8)}...
                         </span>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 pl-6 sm:pl-0 shrink-0">
-                      <Badge variant="outline" className="text-[10px] gap-1">
+                      <Badge variant="outline" className="text-xs gap-1">
                         <RiPlayLine className="size-3" />
                         {formatPlays(p.plays_30d)}
                       </Badge>
-                      <Badge variant="outline" className="text-[10px]">
+                      <Badge variant="outline" className="text-xs">
                         {formatDuration(p.duration)}
                       </Badge>
                     </div>
@@ -174,7 +174,7 @@ export function DefineVideoModal({
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={!selectedId || saving}>
-            {saving ? "Salvando..." : "Definir Vídeo"}
+            {saving ? "Salvando..." : "Definir vídeo"}
           </Button>
         </div>
       </DialogContent>

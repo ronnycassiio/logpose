@@ -13,13 +13,13 @@ import {
 const SECTIONS = [
   {
     value: "app",
-    label: "1. Criar App de Desenvolvedor",
+    label: "1. Criar app de Desenvolvedor",
     steps: [
       'Acesse developers.facebook.com e faça login com sua conta Meta',
-      'Clique em "Meus Apps" → "Criar App"',
+      'Clique em "Meus Apps" → "Criar app"',
       'Em tipo, selecione "Outro" e clique em "Avançar"',
       'Selecione "Business" como categoria e clique em "Avançar"',
-      'Dê um nome ao app (ex: "GPTracking Integration") e clique em "Criar App"',
+      'Dê um nome ao app (ex: "GPTracking Integration") e clique em "Criar app"',
       'Associe o app ao seu Business Manager quando solicitado',
     ],
   },
@@ -85,8 +85,8 @@ function StepsList({ steps }: { steps: string[] }) {
   return (
     <ol className="space-y-1.5 pl-1">
       {steps.map((step, i) => (
-        <li key={i} className="flex items-start gap-2 text-[11px] leading-relaxed">
-          <span className="shrink-0 flex size-5 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] text-[10px] font-bold mt-0.5">
+        <li key={i} className="flex items-start gap-2 text-xs leading-relaxed">
+          <span className="shrink-0 flex size-5 items-center justify-center rounded-full bg-[#1877F2]/10 text-[#1877F2] text-xs font-semibold mt-0.5">
             {i + 1}
           </span>
           <span className="text-foreground/80">{step}</span>
@@ -118,14 +118,14 @@ export function FacebookAdsGuide() {
         <div className="p-4 space-y-3">
           <div>
             <h4 className="text-sm font-semibold">Como configurar o Facebook Ads</h4>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Siga o passo a passo para obter o Access Token e o Ad Account ID
             </p>
           </div>
 
           <Accordion type="single" collapsible className="w-full">
             {SECTIONS.map((section) => (
-              <AccordionItem key={section.value} value={section.value} className="border-border/50">
+              <AccordionItem key={section.value} value={section.value} className="border-border/60">
                 <AccordionTrigger className="text-xs font-semibold py-2.5 hover:no-underline">
                   {section.label}
                 </AccordionTrigger>
@@ -137,14 +137,14 @@ export function FacebookAdsGuide() {
           </Accordion>
 
           <div className="rounded-lg border border-[#1877F2]/20 bg-[#1877F2]/5 p-2.5 space-y-1.5">
-            <p className="text-[10px] text-[#1877F2]/80 leading-relaxed">
+            <p className="text-xs text-[#1877F2]/80 leading-relaxed">
               <strong>Dica:</strong> Use um Usuário de Sistema em vez do seu usuário pessoal para garantir que o token não expire e não fique vinculado a uma pessoa.
             </p>
             <a
               href="https://developers.facebook.com/apps"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-[10px] text-[#1877F2] hover:underline"
+              className="inline-flex items-center gap-1 text-xs text-[#1877F2] hover:underline"
             >
               <RiExternalLinkLine className="size-3" />
               Abrir Facebook for Developers

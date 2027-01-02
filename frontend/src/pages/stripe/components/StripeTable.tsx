@@ -2,7 +2,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RiEyeOffLine, RiDeleteBinLine } from "@remixicon/react";
@@ -78,18 +77,13 @@ export function StripeTable({ accounts, isLoading, onDelete }: StripeTableProps)
                       : "—"}
                   </TableCell>
                   <TableCell>
-                    <Badge
-                      variant="outline"
-                      className="bg-[var(--color-success)]/15 text-[var(--color-success)] border-transparent text-[10px] font-medium"
-                    >
-                      Conectada
-                    </Badge>
+                    <span className="text-[var(--color-success)]">Conectada</span>
                   </TableCell>
                   <TableCell className="text-center">
                     <Button
                       variant="ghost"
                       size="icon-sm"
-                      className="text-destructive hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive"
                       onClick={() => onDelete(account)}
                     >
                       <RiDeleteBinLine className="size-4" />

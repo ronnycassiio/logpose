@@ -8,11 +8,11 @@ export default function AdvancedSettingsPage() {
     <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
       <PageHeader title="Opções avançadas" description="Ative ou desative módulos do sistema" />
 
-      <div className="grid gap-3 lg:grid-cols-2">
+      <section className="divide-y divide-border/60 rounded-lg bg-card">
         <StripeFeatureCard />
-        <ResetSalesCard />
         <MockModeCard />
-      </div>
+        <ResetSalesCard />
+      </section>
     </div>
   );
 }

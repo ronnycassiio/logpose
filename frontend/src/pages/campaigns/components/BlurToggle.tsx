@@ -73,7 +73,7 @@ export function BlurToggle({ blur, onBlurChange, unidentifiedProducts = [] }: Bl
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="p-3 space-y-3 w-[260px]">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <p className="text-xs font-semibold text-muted-foreground">
           Ocultar dados
         </p>
         <div className="flex items-center gap-2">
@@ -129,7 +129,7 @@ export function BlurToggle({ blur, onBlurChange, unidentifiedProducts = [] }: Bl
                   className="text-xs cursor-pointer text-muted-foreground"
                 >
                   {p.name}
-                  <span className="ml-1 text-[10px] opacity-60">({p.sales})</span>
+                  <span className="ml-1 text-xs opacity-60">({p.sales})</span>
                 </Label>
               </div>
             ))}

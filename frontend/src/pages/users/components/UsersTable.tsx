@@ -44,7 +44,7 @@ export function UsersTable({
             <TableHeader>
               <TableRow>
                 <TableHead>Nome</TableHead>
-                <TableHead>Email</TableHead>
+                <TableHead>E-mail</TableHead>
                 <TableHead>Nível</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead className="tabular-nums">Criado em</TableHead>

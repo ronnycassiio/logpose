@@ -28,10 +28,10 @@ export function AdsSubTable({ ads, columns, onToggle }: AdsSubTableProps) {
   }
 
   return (
-    <div className="bg-muted/10 border-t border-border/20">
+    <div className="bg-muted/10 border-t border-border/60">
       <Table>
         <TableHeader>
-          <TableRow className="text-[10px]">
+          <TableRow className="text-xs">
             <TooltipTableHead colKey="name" label="Anúncio" className="pl-20 min-w-[180px]" />
             {visibleCols.map((col) => (
               <TooltipTableHead key={col} colKey={col} label={allColumns[col] || col} className="text-right" />

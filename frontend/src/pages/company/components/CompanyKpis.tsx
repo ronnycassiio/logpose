@@ -1,7 +1,7 @@
-import { KpiCard } from "@/pages/dashboard/components/KpiCard";
+import { StatGrid, type Stat } from "@/components/StatGrid";
 import { calcCompanyKpis } from "@/utils/company-kpis";
-import { fmtCompact } from "@/utils/format";
-import type { MonthlyFinancial, CompanySettings } from "@/types/company";
+import { fmtDecimal, fmtFull, fmtNumber } from "@/utils/format";
+import type { CompanySettings, MonthlyFinancial } from "@/types/company";
 
 interface CompanyKpisProps {
   data: MonthlyFinancial[];
@@ -10,69 +10,23 @@ interface CompanyKpisProps {
   uniqueCustomersCount: number;
 }
 
+const tone = (value: number): Stat["tone"] => value > 0 ? "positive" : value < 0 ? "negative" : undefined;
+
 export function CompanyKpis({ data, settings, totalSalesCount, uniqueCustomersCount }: CompanyKpisProps) {
   const k = calcCompanyKpis(data, settings, totalSalesCount, uniqueCustomersCount);
   const year = data.at(-1)?.month.slice(0, 4) ?? new Date().getFullYear();
-
-  const kpis = [
-    {
-      title: "Faturamento anual",
-      value: fmtCompact(k.totalRevenue),
-      rawValue: k.totalRevenue,
-      subtitle: `${k.currentMonth} meses ativos`,
-      variant: "default" as const,
-    },
-    {
-      title: "Lucro líquido",
-      value: fmtCompact(k.netProfit),
-      rawValue: k.netProfit,
-      subtitle: "Após custos operacionais",
-      variant: k.netProfit > 0 ? ("profit" as const) : ("loss" as const),
-    },
-    {
-      title: "Ticket médio",
-      value: fmtCompact(k.aov),
-      rawValue: k.aov,
-      subtitle: `${k.totalSales} vendas no período`,
-      variant: "default" as const,
-    },
-    {
-      title: "Compras por cliente",
-      value: k.repurchaseRate.toLocaleString("pt-BR", { maximumFractionDigits: 2 }),
-      variant: "default" as const,
-    },
-    {
-      title: "ROI",
-      value: `${k.realRoi.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`,
-      subtitle: "Com custos operacionais",
-      variant: k.realRoi > 0 ? ("profit" as const) : ("loss" as const),
-    },
-    {
-      title: "Investido",
-      value: fmtCompact(k.totalSpend),
-      rawValue: k.totalSpend,
-      variant: "default" as const,
-    },
-    {
-      title: `Projeção ${year}`,
-      value: fmtCompact(k.projectedAnnualRevenue),
-      rawValue: k.projectedAnnualRevenue,
-      subtitle: `Média/mês: ${fmtCompact(k.avgMonthlyRevenue)}`,
-      variant: "default" as const,
-    },
-    {
-      title: "Crescimento",
-      value: `${k.growthRate >= 0 ? "+" : ""}${k.growthRate.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%`,
-      subtitle: "vs mês anterior",
-      variant: k.growthRate >= 0 ? ("profit" as const) : ("loss" as const),
-    },
-  ];
-
-  return (
-    <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
-      {kpis.map((kpi) => (
-        <KpiCard key={kpi.title} {...kpi} />
-      ))}
-    </div>
-  );
+  return <>
+    <StatGrid label="Resultado do ano" stats={[
+      { label: "Lucro líquido", value: fmtFull(k.netProfit), tone: tone(k.netProfit), detail: "depois de anúncios, taxas e custos operacionais" },
+      { label: "Faturamento do ano", value: fmtFull(k.totalRevenue), detail: `em ${k.currentMonth} ${k.currentMonth === 1 ? "mês" : "meses"}` },
+      { label: "Investido em anúncios", value: fmtFull(k.totalSpend) },
+      { label: "ROI", value: `${fmtDecimal(k.realRoi)}%`, tone: tone(k.realRoi), detail: "com custos operacionais" },
+    ]} />
+    <StatGrid label="Ritmo da operação" stats={[
+      { label: `Projeção para ${year}`, value: fmtFull(k.projectedAnnualRevenue), detail: `média de ${fmtFull(k.avgMonthlyRevenue)} por mês` },
+      { label: "Crescimento", value: `${k.growthRate > 0 ? "+" : ""}${fmtDecimal(k.growthRate)}%`, tone: tone(k.growthRate), detail: "em relação ao mês anterior" },
+      { label: "Ticket médio", value: fmtFull(k.aov), detail: `em ${fmtNumber(k.totalSales)} vendas` },
+      { label: "Compras por cliente", value: fmtDecimal(k.repurchaseRate, 2), detail: `${fmtNumber(uniqueCustomersCount)} clientes` },
+    ]} />
+  </>;
 }

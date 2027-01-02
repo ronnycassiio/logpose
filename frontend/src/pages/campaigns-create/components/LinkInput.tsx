@@ -15,7 +15,7 @@ interface LinkInputProps {
  * - Validação visual (borda vermelha) se URL inválida
  * - Strip de query params (? e tudo depois)
  */
-export function LinkInput({ value, onChange, label = "Link de Destino" }: LinkInputProps) {
+export function LinkInput({ value, onChange, label = "Link de destino" }: LinkInputProps) {
   const [touched, setTouched] = useState(false);
 
   // Remove https:// do display (o prefixo visual é fixo)
@@ -54,10 +54,10 @@ export function LinkInput({ value, onChange, label = "Link de Destino" }: LinkIn
         />
       </div>
       {showError && (
-        <p className="text-[11px] text-destructive">URL inválida. Exemplo: suaoferta.com/checkout</p>
+        <p className="text-xs text-destructive">URL inválida. Exemplo: suaoferta.com/checkout</p>
       )}
-      <p className="text-[10px] text-muted-foreground">
-        Apenas a URL base. Parâmetros ?x=x devem ser adicionados em "Parâmetros Adicionais".
+      <p className="text-xs text-muted-foreground">
+        Apenas a URL base. Parâmetros ?x=x devem ser adicionados em "Parâmetros adicionais".
       </p>
     </div>
   );

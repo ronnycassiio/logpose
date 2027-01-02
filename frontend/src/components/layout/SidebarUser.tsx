@@ -59,7 +59,7 @@ export function SidebarUser() {
                 <span className="truncate font-medium text-[13px]">
                   {user?.name || "Admin"}
                 </span>
-                <span className="truncate text-[11px] text-sidebar-foreground/60">
+                <span className="truncate text-xs text-sidebar-foreground/60">
                   {user?.role === "owner" ? "Owner" : user?.role === "admin" ? "Administrador" : user?.role === "viewer" ? "Visualizador" : ""}
                 </span>
               </div>
@@ -96,13 +96,13 @@ export function SidebarUser() {
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={(e) => { e.preventDefault(); toggleFull(); }}>
               <RiMoneyDollarCircleLine className="size-4" />
-              <span className="flex-1">Valores Reais</span>
+              <span className="flex-1">Valores reais</span>
               <Switch checked={showFull} className="scale-75 pointer-events-none" />
             </DropdownMenuItem>
             {user?.role === "owner" && (
               <DropdownMenuItem onClick={() => navigate("/advanced-settings")}>
                 <RiSettings3Line className="size-4" />
-                Opções Avançadas
+                Opções avançadas
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onClick={() => navigate("/profile")}>
@@ -111,7 +111,7 @@ export function SidebarUser() {
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setDark(!isDark)}>
               {isDark ? <RiSunLine className="size-4" /> : <RiMoonLine className="size-4" />}
-              {isDark ? "Modo Claro" : "Modo Escuro"}
+              {isDark ? "Modo claro" : "Modo escuro"}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={handleLogout}>

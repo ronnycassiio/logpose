@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import type { CustomerAPI } from "@/types/customer";
 
 function fmt(v: number): string {
-  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 0 });
+  return v.toLocaleString("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2 });
 }
 
 function fmtDate(iso: string | null): string {
@@ -23,32 +23,32 @@ export function CustomerDetailModal({ customer, onClose }: CustomerDetailModalPr
 
   const details = [
     { label: "Nome", value: customer.name || "—" },
-    { label: "Email", value: customer.email },
+    { label: "E-mail", value: customer.email },
     { label: "Telefone", value: customer.phone || "—" },
     { label: "CPF", value: customer.cpf || "—" },
-    { label: "Total Gasto", value: fmt(customer.total_spent) },
+    { label: "Total gasto", value: fmt(customer.total_spent) },
     { label: "Pedidos", value: String(customer.total_orders) },
-    { label: "Primeira Compra", value: fmtDate(customer.first_purchase_at) },
-    { label: "Última Compra", value: fmtDate(customer.last_purchase_at) },
+    { label: "Primeira compra", value: fmtDate(customer.first_purchase_at) },
+    { label: "Última compra", value: fmtDate(customer.last_purchase_at) },
   ];
 
   return (
     <Dialog open={!!customer} onOpenChange={(v) => !v && onClose()}>
       <DialogContent className="sm:max-w-[440px]">
         <DialogHeader>
-          <DialogTitle>Detalhes do Cliente</DialogTitle>
+          <DialogTitle>Detalhes do cliente</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-              ID do Cliente
+            <p className="text-xs font-medium text-muted-foreground">
+              ID do cliente
             </p>
             {customer.platform === "payt" && customer.external_id ? (
               <a 
                 href={`https://app.payt.com.br/admin/clientes/${customer.external_id}/edit`} 
                 target="_blank" 
                 rel="noreferrer"
-                className="mt-0.5 text-sm font-medium font-mono text-blue-500 hover:underline"
+                className="mt-0.5 text-sm font-medium font-mono text-primary hover:underline"
               >
                 {customer.external_id}
               </a>
@@ -60,7 +60,7 @@ export function CustomerDetailModal({ customer, onClose }: CustomerDetailModalPr
           <div className="grid grid-cols-2 gap-3">
             {details.map((d) => (
               <div key={d.label} className="rounded-lg bg-muted/50 p-3">
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {d.label}
                 </p>
                 <p className="mt-0.5 text-sm font-medium break-all">{d.value}</p>
@@ -70,8 +70,8 @@ export function CustomerDetailModal({ customer, onClose }: CustomerDetailModalPr
 
           {customer.products.length > 0 && (
             <div>
-              <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-2">
-                Produtos Comprados
+              <p className="text-xs font-medium text-muted-foreground mb-2">
+                Produtos comprados
               </p>
               <div className="flex flex-wrap gap-1.5">
                 {customer.products.map((product) => (

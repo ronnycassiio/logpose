@@ -37,7 +37,7 @@ export function CampaignInfoModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Informações da Campanha</DialogTitle>
+          <DialogTitle>Informações da campanha</DialogTitle>
           <DialogDescription className="truncate" title={campaignName}>
             {campaignName}
           </DialogDescription>
@@ -146,13 +146,13 @@ interface InfoSectionProps {
 
 function InfoSection({ icon, label, hasData, emptyText, children }: InfoSectionProps) {
   return (
-    <div className="rounded-lg border border-border/50 p-3.5 space-y-2 overflow-hidden">
+    <div className="rounded-lg border border-border/60 p-3.5 space-y-2 overflow-hidden">
       <div className="flex items-center gap-2">
         <span className="text-muted-foreground shrink-0">{icon}</span>
         <span className="text-sm font-medium truncate">{label}</span>
         <Badge
           variant={hasData ? "default" : "secondary"}
-          className="text-[10px] px-1.5 py-0 h-4 ml-auto shrink-0"
+          className="text-xs px-1.5 py-0 h-4 ml-auto shrink-0"
         >
           {hasData ? "Definido" : "Pendente"}
         </Badge>
@@ -178,7 +178,7 @@ function InfoCard({ title, subtitle, actionLabel, actionUrl }: InfoCardProps) {
         <span className="text-sm font-medium break-words line-clamp-2" title={title}>
           {title}
         </span>
-        <span className="text-[11px] text-muted-foreground break-all line-clamp-2 mt-0.5" title={subtitle}>
+        <span className="text-xs text-muted-foreground break-all line-clamp-2 mt-0.5" title={subtitle}>
           {subtitle}
         </span>
       </div>

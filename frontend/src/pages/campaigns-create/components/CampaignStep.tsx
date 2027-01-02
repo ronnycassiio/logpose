@@ -28,13 +28,13 @@ export function CampaignStep({ form, onUpdate }: CampaignStepProps) {
   return (
     <Card>
       <CardHeader className="pb-4">
-        <CardTitle className="text-lg">Configurar Campanha</CardTitle>
+        <CardTitle className="text-lg">Configurar campanha</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
         {/* Nome + Quantidade */}
         <div className="grid grid-cols-[1fr_130px] gap-3">
           <div className="space-y-2">
-            <Label>Nome da Campanha</Label>
+            <Label>Nome da campanha</Label>
             <Input
               placeholder="Ex: Oferta Black Friday"
               value={form.campaignName}
@@ -70,7 +70,7 @@ export function CampaignStep({ form, onUpdate }: CampaignStepProps) {
 
         {/* Orçamento diário */}
         <div className="space-y-2">
-          <Label>Orçamento Diário (R$)</Label>
+          <Label>Orçamento diário (R$)</Label>
           <Input
             type="number"
             min={1}
@@ -85,16 +85,16 @@ export function CampaignStep({ form, onUpdate }: CampaignStepProps) {
           </p>
         </div>
 
-        {/* Estratégia de Lance — Tab Buttons */}
+        {/* Estratégia de lance — Tab Buttons */}
         <div className="space-y-2">
-          <Label>Estratégia de Lance</Label>
+          <Label>Estratégia de lance</Label>
           <div className="grid grid-cols-4 gap-1.5 p-1 bg-muted/50 rounded-lg">
             {BID_STRATEGY_OPTIONS.map((opt) => (
               <div key={opt.value} className="relative">
                 <button
                   onClick={() => onUpdate("bidStrategy", opt.value)}
                   className={`
-                    w-full px-3 py-2 rounded-md text-xs font-medium transition-all duration-200
+                    w-full px-3 py-2 rounded-md text-xs font-medium transition-colors duration-200
                     ${form.bidStrategy === opt.value
                       ? "bg-primary text-primary-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground hover:bg-background/60"

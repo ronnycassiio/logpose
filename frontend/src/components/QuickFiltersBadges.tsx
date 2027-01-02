@@ -83,7 +83,7 @@ function DropdownBadge({
       <Badge
         variant="secondary"
         className={cn(
-          "gap-1.5 pr-1 py-1 px-2.5 text-xs font-medium cursor-default transition-all",
+          "gap-1.5 pr-1 py-1 px-2.5 text-xs font-medium cursor-default transition-colors",
           isActive && "bg-primary/15 text-primary border-primary/30 hover:bg-primary/20"
         )}
       >
@@ -103,11 +103,11 @@ function DropdownBadge({
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-all duration-150",
+            "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors duration-150",
             "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
             isActive
               ? "bg-primary/15 text-primary border-primary/30 hover:bg-primary/20"
-              : "bg-muted/40 text-muted-foreground border-border/50 hover:bg-muted/70 hover:text-foreground"
+              : "bg-muted/40 text-muted-foreground border-border/60 hover:bg-muted/70 hover:text-foreground"
           )}
         >
           {displayLabel}

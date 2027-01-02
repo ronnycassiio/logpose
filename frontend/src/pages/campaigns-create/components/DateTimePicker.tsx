@@ -77,7 +77,7 @@ export function DateTimePicker({ value, onChange }: DateTimePickerProps) {
           <PopoverTrigger asChild>
             <Button
               variant="outline"
-              className="w-full justify-between font-normal"
+              className="border-input bg-transparent w-full justify-between font-normal"
             >
               {dateLabel}
               <RiCalendarLine className="size-4 text-muted-foreground" />

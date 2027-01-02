@@ -55,7 +55,7 @@ export function ImportStepPlatform({
               onClick={() => { setPlatform(p); setFile(null); setFileVendas(null); setFileOrigem(null); onWebhookSlugChange?.(undefined); }}
               disabled={isLoading}
               className={cn(
-                "flex flex-col items-center gap-1 rounded-lg border-2 p-4 transition-all cursor-pointer",
+                "flex flex-col items-center gap-1 rounded-lg border-2 p-4 transition-colors cursor-pointer",
                 platform === p
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/30",
@@ -63,7 +63,7 @@ export function ImportStepPlatform({
             >
               <PlatformLogo platform={p} size="lg" showLabel={false} />
               <span className="text-sm font-semibold">{p === "payt" ? "PayT" : "Kiwify"}</span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {p === "kiwify" ? "1 arquivo CSV" : "2 arquivos XLSX"}
               </span>
             </button>
@@ -141,7 +141,7 @@ export function ImportStepPlatform({
         {isLoading ? (
           <><RiLoader4Line className="size-4 animate-spin" /> Processando...</>
         ) : (
-          <><RiUploadCloud2Line className="size-4" /> Analisar Arquivo</>
+          <><RiUploadCloud2Line className="size-4" /> Analisar arquivo</>
         )}
       </Button>
     </div>
@@ -173,7 +173,7 @@ function FileDropZone({
         onDragLeave={() => setDragOver(false)}
         onDrop={handleDrop}
         className={cn(
-          "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-5 cursor-pointer transition-all",
+          "flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-5 cursor-pointer transition-colors",
           dragOver ? "border-primary bg-primary/5" : "border-border/60 hover:border-primary/30",
           file && "border-primary/50 bg-primary/5",
           disabled && "opacity-50 pointer-events-none",

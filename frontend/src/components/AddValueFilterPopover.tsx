@@ -58,8 +58,8 @@ export function AddValueFilterPopover({ onAdd }: AddValueFilterPopoverProps) {
       <PopoverTrigger asChild>
         <button
           className={cn(
-            "inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs font-medium transition-all duration-150",
-            "border-border/50 text-muted-foreground hover:bg-muted/70 hover:text-foreground hover:border-border"
+            "inline-flex items-center gap-1 rounded-md border border-dashed px-2 py-1 text-xs font-medium transition-colors duration-150",
+            "border-border/60 text-muted-foreground hover:bg-muted/70 hover:text-foreground hover:border-border"
           )}
         >
           <RiAddLine className="size-3.5" />
@@ -67,7 +67,7 @@ export function AddValueFilterPopover({ onAdd }: AddValueFilterPopoverProps) {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" sideOffset={4} className="w-[300px] p-3 space-y-3">
-        <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+        <p className="text-xs font-semibold text-muted-foreground">
           Filtrar por valor
         </p>
         <div className="flex items-center gap-2">

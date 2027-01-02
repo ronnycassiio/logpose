@@ -39,10 +39,7 @@ export default function CompanyPage() {
         <div className="lg:col-span-2">
           <MonthlyChart data={dashboard.monthly} settings={settings} />
         </div>
-        <GrowthForecast
-          data={dashboard.monthly}
-          settings={settings}
-        />
+        <GrowthForecast data={dashboard.monthly} />
       </div>
 
       <SettingsDrawer

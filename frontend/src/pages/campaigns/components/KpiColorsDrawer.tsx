@@ -74,12 +74,12 @@ export function KpiColorsDrawer({
             return (
               <div
                 key={key}
-                className="rounded-lg border border-border/40 p-3 space-y-3"
+                className="rounded-lg border border-border/60 p-3 space-y-3"
               >
                 <div className="flex items-center justify-between">
                   <div>
                     <Label className="text-sm font-semibold">{label}</Label>
-                    <p className="text-[11px] text-muted-foreground">{hint}</p>
+                    <p className="text-xs text-muted-foreground">{hint}</p>
                   </div>
                   <Switch
                     checked={isEnabled}
@@ -98,7 +98,7 @@ export function KpiColorsDrawer({
           })}
 
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-2.5">
-            <p className="text-[11px] text-primary/80 leading-relaxed">
+            <p className="text-xs text-primary/80 leading-relaxed">
               <strong>Dica:</strong> KPIs desativados serão exibidos com a cor
               padrão (sem destaque). Ative para definir os limites de verde,
               amarelo e vermelho.
@@ -106,7 +106,7 @@ export function KpiColorsDrawer({
           </div>
         </div>
 
-        <SheetFooter className="pt-4 border-t border-border/40">
+        <SheetFooter className="pt-4 border-t border-border/60">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

@@ -49,7 +49,7 @@ export function InviteModal({ open, onOpenChange, onInvite, currentUserRole }: I
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Convidar Usuário</DialogTitle>
+          <DialogTitle>Convidar usuário</DialogTitle>
           <DialogDescription>
             Informe o nome e o nível de acesso. Um link de convite será gerado.
           </DialogDescription>
@@ -67,7 +67,7 @@ export function InviteModal({ open, onOpenChange, onInvite, currentUserRole }: I
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="invite-role">Nível de Acesso</Label>
+            <Label htmlFor="invite-role">Nível de acesso</Label>
             <Select value={role} onValueChange={setRole}>
               <SelectTrigger id="invite-role">
                 <SelectValue />
@@ -88,7 +88,7 @@ export function InviteModal({ open, onOpenChange, onInvite, currentUserRole }: I
               Cancelar
             </Button>
             <Button type="submit" disabled={!name.trim() || loading}>
-              {loading ? "Criando..." : "Criar Convite"}
+              {loading ? "Criando..." : "Criar convite"}
             </Button>
           </DialogFooter>
         </form>

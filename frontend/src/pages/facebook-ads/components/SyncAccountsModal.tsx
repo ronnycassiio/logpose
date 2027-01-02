@@ -68,7 +68,7 @@ export function SyncAccountsModal({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <RiRefreshLine className="size-5 text-[#1877F2]" />
-            Sincronizar Contas
+            Sincronizar contas
           </DialogTitle>
           <DialogDescription>
             Busca todas as contas de anúncio do Business Manager e adiciona as novas automaticamente.
@@ -107,22 +107,22 @@ export function SyncAccountsModal({
           )}
 
           {result && (
-            <div className="rounded-lg bg-muted/40 border border-border/40 p-3 space-y-1.5">
-              <p className="text-sm font-medium text-emerald-500">
+            <div className="rounded-lg bg-muted/40 border border-border/60 p-3 space-y-1.5">
+              <p className="text-sm font-medium text-success">
                 ✓ Sincronização concluída
               </p>
               <div className="grid grid-cols-3 gap-2 text-center">
                 <div>
-                  <p className="text-lg font-bold tabular-nums">{result.total_found}</p>
-                  <p className="text-[11px] text-muted-foreground">Encontradas</p>
+                  <p className="text-lg font-semibold tabular-nums">{result.total_found}</p>
+                  <p className="text-xs text-muted-foreground">Encontradas</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold tabular-nums text-emerald-500">{result.added}</p>
-                  <p className="text-[11px] text-muted-foreground">Adicionadas</p>
+                  <p className="text-lg font-semibold tabular-nums text-success">{result.added}</p>
+                  <p className="text-xs text-muted-foreground">Adicionadas</p>
                 </div>
                 <div>
-                  <p className="text-lg font-bold tabular-nums text-muted-foreground">{result.skipped}</p>
-                  <p className="text-[11px] text-muted-foreground">Já existentes</p>
+                  <p className="text-lg font-semibold tabular-nums text-muted-foreground">{result.skipped}</p>
+                  <p className="text-xs text-muted-foreground">Já existentes</p>
                 </div>
               </div>
             </div>

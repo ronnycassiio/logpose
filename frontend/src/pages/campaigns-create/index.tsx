@@ -1,8 +1,8 @@
+import { PageHeader } from "@/components/PageHeader";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { RiArrowLeftLine, RiArrowRightLine, RiRocketLine, RiDownloadLine, RiUploadLine } from "@remixicon/react";
 import { useFacebookAccounts } from "@/hooks/useFacebookAccounts";
 import { useCampaignForm } from "./hooks/useCampaignForm";
 import { usePixels, usePages, useInterestSearch, useMultiAccountMeta } from "./hooks/useMetaData";
@@ -95,36 +95,23 @@ export default function CampaignsCreatePage() {
     if (step <= maxReachedStep) goToStep(step);
   }, [maxReachedStep, goToStep]);
 
+  const count = (value: number, one: string, many: string) => `${value} ${value === 1 ? one : many}`;
+  const summary = [
+    form.accountIds.length > 0 && count(form.accountIds.length, "conta", "contas"), count(form.campaignCount, "campanha", "campanhas"),
+    maxReachedStep >= 2 && count(form.adsetCount, "conjunto", "conjuntos"), form.ads.length > 0 && count(form.ads.length, "anúncio", "anúncios"),
+  ].filter(Boolean).join(", ");
+
   return (
-    <div className="flex flex-col gap-5 p-6 max-w-4xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Button variant="ghost" size="sm" onClick={() => navigate("/campaigns")}>
-            <RiArrowLeftLine className="size-4 mr-1" /> Voltar
-          </Button>
-          <h1 className="text-xl font-bold">Nova Campanha</h1>
-          <span className="font-mono text-sm bg-muted px-2.5 py-1 rounded-md text-muted-foreground tracking-wide">
-            {form.campaignCount}-{maxReachedStep >= 2 ? form.adsetCount : "x"}-{form.ads.length > 0 ? form.ads.length : "x"}
-          </span>
-          {form.accountIds.length > 1 && (
-            <span className="font-mono text-xs bg-primary/10 text-primary px-2 py-1 rounded-md">
-              ×{form.accountIds.length} contas
-            </span>
-          )}
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={() => handleImportCampaign(updateField)}>
-            <RiUploadLine className="size-4 mr-1" /> Importar
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => handleExportCampaign(form)} disabled={!form.campaignName}>
-            <RiDownloadLine className="size-4 mr-1" /> Exportar
-          </Button>
-        </div>
-      </div>
+    <div className="flex min-w-0 flex-col gap-3 px-4 py-5 sm:px-5 xl:px-6">
+      <PageHeader title="Nova campanha" description={summary}>
+        <Button variant="ghost" size="sm" onClick={() => navigate("/campaigns")}>Voltar</Button>
+        <Button variant="outline" size="sm" onClick={() => handleImportCampaign(updateField)}>Importar</Button>
+        <Button variant="outline" size="sm" onClick={() => handleExportCampaign(form)} disabled={!form.campaignName}>Exportar</Button>
+      </PageHeader>
 
       <StepperNav currentStep={currentStep} maxReachedStep={maxReachedStep} onStepClick={safeGoToStep} />
 
-      <div className="min-h-[400px] overflow-auto">
+      <div className="min-h-96">
         {currentStep === 0 && (
           <AccountStep accounts={accounts} selectedAccountIds={form.accountIds}
             onToggleAccount={handleToggleAccount} onSelectAll={handleSelectAll}
@@ -143,18 +130,14 @@ export default function CampaignsCreatePage() {
         {currentStep === 4 && <ReviewStep form={form} onUpdate={updateField} accounts={accounts} />}
       </div>
 
-      <div className="flex justify-between pt-2 border-t">
-        <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}>
-          <RiArrowLeftLine className="size-4 mr-1" /> Anterior
+      <div className="flex justify-between rounded-lg bg-card px-4 py-3">
+        <Button variant="outline" onClick={prevStep} disabled={currentStep === 0}> Anterior
         </Button>
         {currentStep < 4 ? (
           <Button onClick={nextStep} disabled={!isStepValid(currentStep)}>
-            Próximo <RiArrowRightLine className="size-4 ml-1" />
-          </Button>
+            Próximo </Button>
         ) : (
-          <Button onClick={handlePublish} disabled={isPublishing} className="bg-primary">
-            <RiRocketLine className="size-4 mr-1" />
-            {isPublishing ? "Publicando..." : "Publicar Campanha"}
+          <Button onClick={handlePublish} disabled={isPublishing} > {isPublishing ? "Publicando..." : "Publicar campanha"}
           </Button>
         )}
       </div>

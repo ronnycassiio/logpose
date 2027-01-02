@@ -60,7 +60,7 @@ export function ConfigDrawer({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="w-[400px] sm:w-[440px] flex flex-col">
         <SheetHeader>
-          <SheetTitle>Configuração de Canais</SheetTitle>
+          <SheetTitle>Configuração de canais</SheetTitle>
           <SheetDescription>
             Defina qual valor o campo <code className="text-xs bg-muted px-1 rounded">src</code> deve
             conter para classificar cada canal de recuperação.
@@ -87,7 +87,7 @@ export function ConfigDrawer({
                     className="h-9 text-sm"
                     disabled={isSaving}
                   />
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     Se o src contiver:{" "}
                     <code className="bg-muted px-1 rounded">{draft[cfg.channel] || "—"}</code>
                   </p>
@@ -96,7 +96,7 @@ export function ConfigDrawer({
             })}
           </div>
 
-          {/* Canais Personalizados */}
+          {/* Canais personalizados */}
           <CustomChannelsSection
             customConfigs={customConfigs}
             onAdd={onAddCustom}
@@ -106,11 +106,11 @@ export function ConfigDrawer({
 
           {/* Info */}
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
+            <p className="text-xs font-medium text-muted-foreground mb-1">
               Como funciona
             </p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              O campo <code className="bg-muted px-1 rounded text-[10px]">src</code> da transação é
+            <p className="text-xs text-muted-foreground leading-relaxed">
+              O campo <code className="bg-muted px-1 rounded text-xs">src</code> da transação é
               comparado com os valores acima. O que não for identificado será classificado como{" "}
               <strong>Outro</strong>.
             </p>
@@ -124,7 +124,7 @@ export function ConfigDrawer({
             className="w-full gap-1.5"
           >
             <RiCheckLine className="size-4" />
-            {isSaving ? "Salvando..." : "Salvar Configuração"}
+            {isSaving ? "Salvando..." : "Salvar configuração"}
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -60,7 +60,7 @@ export function DefineProductModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Definir Produto</DialogTitle>
+          <DialogTitle>Definir produto</DialogTitle>
           <DialogDescription className="truncate">
             {campaignName}
           </DialogDescription>
@@ -131,7 +131,7 @@ export function DefineProductModal({
             Cancelar
           </Button>
           <Button onClick={handleSave} disabled={!selectedId || saving}>
-            {saving ? "Salvando..." : "Definir Produto"}
+            {saving ? "Salvando..." : "Definir produto"}
           </Button>
         </div>
       </DialogContent>

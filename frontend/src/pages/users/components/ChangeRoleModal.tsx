@@ -39,14 +39,14 @@ export function ChangeRoleModal({ user, onClose, onChangeRole }: ChangeRoleModal
     <Dialog open={!!user} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Alterar Nível de Acesso</DialogTitle>
+          <DialogTitle>Alterar nível de acesso</DialogTitle>
           <DialogDescription>
             Altere o nível de <span className="font-medium text-foreground">{user?.name}</span>.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="change-role">Novo Nível</Label>
+            <Label htmlFor="change-role">Novo nível</Label>
             <Select value={role} onValueChange={setRole}>
               <SelectTrigger id="change-role">
                 <SelectValue />

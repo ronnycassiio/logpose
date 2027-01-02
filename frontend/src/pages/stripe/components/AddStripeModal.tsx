@@ -34,14 +34,14 @@ export function AddStripeModal({ open, onOpenChange, onAdd, isLoading }: AddStri
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[420px]">
         <DialogHeader>
-          <DialogTitle>Adicionar Conta Stripe</DialogTitle>
+          <DialogTitle>Adicionar conta Stripe</DialogTitle>
           <DialogDescription>
             Insira o nome de identificação e a Secret Key do Stripe
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="stripe-name">Nome de Identificação</Label>
+            <Label htmlFor="stripe-name">Nome de identificação</Label>
             <Input
               id="stripe-name"
               placeholder="Ex: Stripe Produção"
@@ -66,10 +66,10 @@ export function AddStripeModal({ open, onOpenChange, onAdd, isLoading }: AddStri
             />
           </div>
           <div className="rounded-lg bg-muted/50 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground mb-1">
+            <p className="text-xs font-medium text-muted-foreground mb-1">
               Como obter a Secret Key
             </p>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               Acesse o Stripe Dashboard → Developers → API Keys → Copie a Secret Key
               (sk_live_...) e cole no campo acima.
             </p>
